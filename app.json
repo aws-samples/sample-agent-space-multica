@@ -44,7 +44,7 @@
   "links": [
     {
       "label": "Source",
-      "url": "https://github.com/<owner>/<repo>"
+      "url": "https://github.com/aws-samples/sample-agent-space-multica"
     },
     {
       "label": "README",
