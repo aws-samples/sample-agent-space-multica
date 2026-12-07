@@ -1,0 +1,16 @@
+{
+  "id": "agent-space-tasks",
+  "version": 4,
+  "title": "Agent Space tasks",
+  "description": "The Multica hand-offs this Bot launched through the Agent Space app: each task's status, latest attempt and runtime, a line of what the agent returned, and which tasks wait on the user (confirm a result, decide on a stalled or failed task). The steps of one flow show as one group, in step order. Every value is the record the Agent Space backend writes to this Bot's custom fold (agent_space_multica__tasks); no model turn redraws it.",
+  "source": "user",
+  "fields": {
+    "connection": { "type": "string", "source": { "fold": "custom", "path": "latest.agent_space_multica__tasks.data.connection" } },
+    "total": { "type": "number", "source": { "fold": "custom", "path": "latest.agent_space_multica__tasks.data.total" } },
+    "open": { "type": "number", "source": { "fold": "custom", "path": "latest.agent_space_multica__tasks.data.open" } },
+    "needs_you": { "type": "number", "source": { "fold": "custom", "path": "latest.agent_space_multica__tasks.data.needs_you" } },
+    "rows": { "type": "array", "source": { "fold": "custom", "path": "latest.agent_space_multica__tasks.data.rows" } },
+    "updated_at": { "type": "string", "source": { "fold": "custom", "path": "latest.agent_space_multica__tasks.at" } },
+    "page": { "type": "string", "source": { "fold": "custom", "path": "latest.agent_space_multica__tasks.data.page" } }
+  }
+}

@@ -1,0 +1,28 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+# EC2 runner share unit (stack-runner.yaml): same behaviour as the AgentCore bridge's asx-acb-share (V2).
+# After the daemon registers, add ASX_ACB_SHARED_WITH to the runtime's shared_with (owner PAT, idempotent).
+# Exit 1 (unit "failed") when the runtime does not appear in time or the PATCH is refused; see share.log.
+[Unit]
+Description=Agent Space for Multica EC2 runner: share the registered runtime with the listed members
+After=asx-runner-daemon.service network-online.target
+Wants=asx-runner-daemon.service network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=mdaemon
+Group=mdaemon
+EnvironmentFile=/etc/asx-runner/bridge.env
+ExecStart=/opt/asx-runner/venv/bin/python3 -I /opt/asx-runner/lib/asx_acb_host.py share
+TimeoutStartSec=1200
+StandardOutput=append:/var/log/asx-runner/share.log
+StandardError=append:/var/log/asx-runner/share.log
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/asx-runner /var/log/asx-runner
+
+[Install]
+WantedBy=multi-user.target

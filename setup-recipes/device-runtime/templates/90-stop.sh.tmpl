@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# 90-device-runtime-stop: stop the Multica daemon on this computer. Writes: local.
+# Written by a Crew agent from the Agent Space setup recipe device-runtime. Read it before you run it.
+set -euo pipefail
+confirm() { printf '%s\nType yes to continue: ' "$1"; read -r answer; [ "$answer" = yes ] || { echo "Not confirmed; nothing was changed."; exit 1; }; }
+confirm "This stops the Multica daemon on this computer. The runtime stays in Multica and shows offline."
+"{{cli_path}}" daemon stop

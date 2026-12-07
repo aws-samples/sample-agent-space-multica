@@ -1,0 +1,28 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+# AgentCore bridge share unit (stack C).
+# V2: after the daemon registers, add ASX_ACB_SHARED_WITH to the runtime's shared_with (owner PAT, idempotent).
+# Exit 1 (unit "failed") when the runtime does not appear in time or the PATCH is refused; see share.log.
+[Unit]
+Description=Agent Space for Multica AgentCore bridge: share the registered runtime with the listed members
+After=asx-acb-daemon.service network-online.target
+Wants=asx-acb-daemon.service network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=mbridge
+Group=mbridge
+EnvironmentFile=/etc/asx-acb/bridge.env
+ExecStart=/opt/asx-acb/venv/bin/python3 -I /opt/asx-acb/lib/asx_acb_host.py share
+TimeoutStartSec=1200
+StandardOutput=append:/var/log/asx-acb/share.log
+StandardError=append:/var/log/asx-acb/share.log
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/asx-acb /var/log/asx-acb
+
+[Install]
+WantedBy=multi-user.target

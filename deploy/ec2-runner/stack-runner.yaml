@@ -1,0 +1,346 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+# EC2 runner (reference template): one EC2 instance that runs `multica daemon` with a real Claude Code executor,
+# calling Bedrock with the instance role. Adapt it to your own needs. It is deployed by the same reference script as
+# the AgentCore path (../agentcore-bridge/deployment/provision.sh, PLATFORM=ec2), after stack A (artifact bucket,
+# runner bundle upload) and b3 (owner PAT in Secrets Manager). Owner and environment tags come from the stack tags.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Agent Space for Multica EC2 runner (reference template; adapt it to your own needs): one EC2 instance whose UserData installs
+  the runner bundle and starts `multica daemon` under systemd as device ec2-<deployment>-rt-<purpose>. Claude Code
+  calls one Bedrock inference profile with the instance role. The owner PAT is read at run time from Secrets
+  Manager. No inbound port; no SSM.
+
+Parameters:
+  DeploymentId:
+    Type: String
+    AllowedPattern: "^asx-acd-[0-9]{8}t[0-9]{4}z$"
+    Description: Same id as stack A (resource names, tags).
+  DeploymentName:
+    Type: String
+    AllowedPattern: "^[a-z0-9]([a-z0-9-]{0,18}[a-z0-9])?$"
+    Description: Short deployment name, e.g. demo. Device name = ec2-<DeploymentName>-rt-<Purpose>.
+  Purpose:
+    Type: String
+    AllowedPattern: "^[a-z0-9]([a-z0-9-]{0,18}[a-z0-9])?$"
+  ExpiresAt:
+    Type: String
+    AllowedPattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+  MulticaServerUrl:
+    Type: String
+    AllowedPattern: "^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$"
+    Description: Multica API base URL as seen from the runner subnet (for example an internal ALB).
+  MulticaAppUrl:
+    Type: String
+    Default: ""
+    AllowedPattern: "^$|^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$"
+  MulticaWorkspaceId:
+    Type: String
+    AllowedPattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+  OwnerPatSecretArn:
+    Type: String
+    AllowedPattern: "^arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+$"
+    Description: Full ARN of the secret that holds the dedicated runtime-owner PAT. Only the ARN is passed here.
+  SharedWith:
+    Type: String
+    Default: none
+    AllowedPattern: "^none$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(,[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})*$"
+    Description: Multica user ids added to the runtime's shared_with after registration; none keeps it private.
+  ModelId:
+    Type: String
+    AllowedPattern: "^[A-Za-z0-9.:_-]+$"
+    Description: The one Bedrock inference profile Claude Code may call (the instance role allows only this one).
+  FoundationModelId:
+    Type: String
+    AllowedPattern: "^[A-Za-z0-9.:_-]+$"
+    Description: >-
+      The foundation model behind ModelId. The role allows it in any region, but only through ModelId
+      (bedrock:InferenceProfileArn), so however many regions the profile routes to, every one works.
+  Region:
+    Type: String
+    AllowedPattern: "^[a-z]{2}(-[a-z]+)+-[0-9]$"
+    Description: This stack's region (Bedrock calls go here).
+  ArtifactBucket:
+    Type: String
+    Description: BucketName output of stack A.
+  RunnerBundleKey:
+    Type: String
+    AllowedPattern: "^asx-acd-[0-9]{8}t[0-9]{4}z/runner-bundle\\.tgz$"
+  RunnerBundleVersionId:
+    Type: String
+    AllowedPattern: "^[A-Za-z0-9._-]{1,1024}$"
+  RunnerBundleSha256:
+    Type: String
+    AllowedPattern: "^[0-9a-f]{64}$"
+    Description: sha256 printed by build_bridge_bundle.py --kind runner; UserData refuses a bundle that does not match.
+  MulticaCliUrl:
+    Type: String
+    Default: https://github.com/multica-ai/multica/releases/download/v0.11.0/multica-cli-0.11.0-linux-amd64.tar.gz
+    AllowedPattern: "^https://[A-Za-z0-9./_-]+\\.tar\\.gz$"
+  MulticaCliSha256:
+    Type: String
+    Default: 0d5150c8257d814c29b82e091d2da393deb5fc0306d8c391fda66c557e0993ea
+    AllowedPattern: "^[0-9a-f]{64}$"
+  ClaudeWheelUrl:
+    Type: String
+    Default: https://files.pythonhosted.org/packages/34/80/6c8478d1947276686aafac14ad86baa0cfc12b361c11fba4d03f2d046976/claude_agent_sdk-0.2.189-py3-none-manylinux_2_17_x86_64.whl
+    AllowedPattern: "^https://files\\.pythonhosted\\.org/[A-Za-z0-9./_-]+\\.whl$"
+    Description: claude-agent-sdk wheel (linux x86_64) whose bundled Claude Code binary the runner installs.
+  ClaudeWheelSha256:
+    Type: String
+    Default: b26a6a30a4e2cb025a6f5c95e1ce4469b38fcc51015c392f627bea7c948d67ad
+    AllowedPattern: "^[0-9a-f]{64}$"
+    Description: The sha256 PyPI publishes for ClaudeWheelUrl.
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Private subnet with a NAT route (HTTPS out) that can reach MulticaServerUrl. No public IP is assigned.
+  VpcDnsCidr:
+    Type: String
+    AllowedPattern: "^[0-9]{1,3}(\\.[0-9]{1,3}){3}/32$"
+    Description: The VPC resolver (VPC CIDR base + 2).
+  MulticaApiSecurityGroupId:
+    Type: String
+    Default: ""
+    AllowedPattern: "^$|^sg-[0-9a-f]{8,17}$"
+    Description: >-
+      Security group in front of the Multica API. Adds one egress rule from the runner SG to it; that group's
+      inbound rule is a manual, reviewed step (provision.sh net). Empty when the API is reached over HTTPS 443.
+  MulticaApiPort:
+    Type: Number
+    Default: 80
+    MinValue: 1
+    MaxValue: 65535
+  InstanceType:
+    Type: String
+    Default: t3.medium
+    AllowedPattern: '^[a-z][a-z0-9-]*[0-9][a-z0-9-]*\.[a-z0-9][a-z0-9-]*$'
+    ConstraintDescription: must be an x86_64 instance type, for example t3.medium; at least 2 GiB of memory is recommended.
+    Description: x86_64 only (the AMI is Amazon Linux 2023 x86_64, and the Multica CLI and Claude Code binaries used here are linux x86_64). An ARM (Graviton) type such as t4g, m7g or c7g does not match the AMI, so EC2 refuses to launch it and the stack rolls back. Types that need a Dedicated Host (mac*.metal and the like) pass this format check, but deploying them fails.
+  RootVolumeSize:
+    Type: Number
+    Default: 30
+    MinValue: 20
+    MaxValue: 200
+  ImageId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+    AllowedValues: [7, 14, 30, 90]
+
+Conditions:
+  HasMulticaApiSg: !Not [!Equals [!Ref MulticaApiSecurityGroupId, ""]]
+
+Resources:
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    # Retained so a rolled-back create keeps its bootstrap log; CloudFormation generates the name.
+    Metadata:
+      # Retention: LogRetentionDays only allows 7/14/30/90, all valid values; Guard cannot resolve the Ref.
+      # Encryption: CloudWatch Logs encrypts at rest with service keys; a customer KMS key would have to outlive
+      # this retained log group and costs per key. Token-like lines are dropped before they reach the log.
+      guard: {SuppressedRules: [CW_LOGGROUP_RETENTION_PERIOD_CHECK, CLOUDWATCH_LOG_GROUP_ENCRYPTED]}
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W84, reason: "CloudWatch Logs encrypts at rest with service keys; a customer KMS key would have to outlive this retained log group and costs per key (see SECURITY_NOTES.md)"}
+      checkov:
+        skip:
+          - {id: CKV_AWS_158, comment: "CloudWatch Logs encrypts at rest with service keys; a customer KMS key would have to outlive this retained log group and costs per key (see SECURITY_NOTES.md)"}
+    Properties:
+      RetentionInDays: !Ref LogRetentionDays
+      Tags:
+        - {Key: Project, Value: agent-space-x}
+        - {Key: DeploymentId, Value: !Ref DeploymentId}
+        - {Key: ExpiresAt, Value: !Ref ExpiresAt}
+
+  RunnerRole:
+    Type: AWS::IAM::Role
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W28, reason: "Fixed DeploymentId-prefixed name, documented in DEPLOY.md so operators can find and audit the role; renaming would replace it (see SECURITY_NOTES.md)"}
+    Properties:
+      RoleName: !Sub "${DeploymentId}-runner"
+      Description: EC2 runner - one secret, one inference profile, one log group, one bundle object. No SSM.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns: [!Ref RunnerRolePolicy]
+      Tags:
+        - {Key: Project, Value: agent-space-x}
+        - {Key: DeploymentId, Value: !Ref DeploymentId}
+        - {Key: ExpiresAt, Value: !Ref ExpiresAt}
+
+  RunnerRolePolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: "EC2 runner - one secret, one inference profile, one log group, one bundle object"
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: ReadTheOwnerPat
+            Effect: Allow
+            Action: secretsmanager:GetSecretValue
+            Resource: !Ref OwnerPatSecretArn
+          - Sid: InvokeOneInferenceProfile
+            Effect: Allow
+            Action: ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"]
+            Resource: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${ModelId}"
+          - Sid: InvokeFoundationModelOnlyThroughThatProfile
+            Effect: Allow
+            Action: ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"]
+            # Any region the profile routes to (a cross-region profile can route to two, three or more), and only
+            # through that one profile: the condition below.
+            Resource: !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/${FoundationModelId}"
+            Condition:
+              StringEquals:
+                bedrock:InferenceProfileArn: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${ModelId}"
+          - Sid: WriteOwnLogs
+            Effect: Allow
+            Action: ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"]
+            Resource:
+              - !GetAtt LogGroup.Arn
+              - !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${LogGroup}:log-stream:*"
+          - Sid: ReadTheRunnerBundle
+            Effect: Allow
+            Action: ["s3:GetObject", "s3:GetObjectVersion"]
+            Resource: !Sub "arn:${AWS::Partition}:s3:::${ArtifactBucket}/${RunnerBundleKey}"
+
+  RunnerInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref RunnerRole]
+
+  RunnerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W5, reason: "Egress to 0.0.0.0/0 is TCP 443 only, through the NAT gateway, to AWS endpoints and a public Multica API; the optional private Multica API rule targets its security group on MulticaApiPort, not the internet; DNS stays inside the VPC"}
+    Properties:
+      GroupDescription: EC2 runner - no ingress; HTTPS out, VPC DNS, optional Multica API
+      VpcId: !Ref VpcId
+      SecurityGroupIngress: []
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: "HTTPS via NAT - Bedrock, Secrets Manager, Logs, S3, packages, git"}
+        - {IpProtocol: udp, FromPort: 53, ToPort: 53, CidrIp: !Ref VpcDnsCidr, Description: VPC DNS}
+        - {IpProtocol: tcp, FromPort: 53, ToPort: 53, CidrIp: !Ref VpcDnsCidr, Description: VPC DNS fallback}
+      Tags:
+        - {Key: Name, Value: !Sub "asx-runner-${DeploymentName}-${Purpose}"}
+        - {Key: Project, Value: agent-space-x}
+        - {Key: DeploymentId, Value: !Ref DeploymentId}
+        - {Key: ExpiresAt, Value: !Ref ExpiresAt}
+
+  RunnerEgressToMulticaApi:
+    Type: AWS::EC2::SecurityGroupEgress
+    Condition: HasMulticaApiSg
+    Properties:
+      GroupId: !Ref RunnerSecurityGroup
+      IpProtocol: tcp
+      FromPort: !Ref MulticaApiPort
+      ToPort: !Ref MulticaApiPort
+      DestinationSecurityGroupId: !Ref MulticaApiSecurityGroupId
+      Description: Multica API
+
+  RunnerInstance:
+    Type: AWS::EC2::Instance
+    CreationPolicy:
+      ResourceSignal:
+        Count: 1
+        Timeout: PT30M
+    Metadata:
+      # The instance is in the VPC: NetworkInterfaces[0].SubnetId. The rule only looks for a top-level SubnetId,
+      # which cannot be combined with NetworkInterfaces, and the interface is what turns off the public IP.
+      guard: {SuppressedRules: [EC2_INSTANCES_IN_VPC]}
+    Properties:
+      ImageId: !Ref ImageId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref RunnerInstanceProfile
+      InstanceInitiatedShutdownBehavior: stop
+      MetadataOptions:
+        HttpTokens: required
+        HttpEndpoint: enabled
+        HttpPutResponseHopLimit: 1
+      NetworkInterfaces:
+        - DeviceIndex: "0"
+          SubnetId: !Ref SubnetId
+          GroupSet: [!Ref RunnerSecurityGroup]
+          AssociatePublicIpAddress: false
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: !Ref RootVolumeSize
+            VolumeType: gp3
+            Encrypted: true
+            DeleteOnTermination: true
+      PropagateTagsToVolumeOnCreation: true
+      Tags:
+        - {Key: Name, Value: !Sub "ec2-${DeploymentName}-rt-${Purpose}"}
+        - {Key: Project, Value: agent-space-x}
+        - {Key: Purpose, Value: ec2-runner}
+        - {Key: DeploymentId, Value: !Ref DeploymentId}
+        - {Key: ExpiresAt, Value: !Ref ExpiresAt}
+      # Non-secret settings only. The PAT is read by asx_acb_host.py at every daemon start.
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euo pipefail
+          install -d -m 0750 /var/log/asx-runner
+          exec > >(tee -a /var/log/asx-runner/bootstrap.log) 2>&1
+          echo "bootstrap start $(date -u +%FT%TZ) stack ${AWS::StackName}"
+          trap 'rc=$?; [ -x /opt/aws/bin/cfn-signal ] && /opt/aws/bin/cfn-signal -e "$rc" --stack "${AWS::StackName}" --resource RunnerInstance --region "${AWS::Region}" || true' EXIT
+          for attempt in 1 2 3 4 5; do dnf install -y -q aws-cfn-bootstrap && break; sleep 10; done
+          install -d -m 0755 /etc/asx-runner /opt/asx-runner /opt/asx-runner/bundle
+          umask 027
+          cat > /etc/asx-runner/bridge.env <<'ENV'
+          ASX_ACB_DEPLOYMENT=${DeploymentName}
+          ASX_ACB_PURPOSE=${Purpose}
+          ASX_ACB_DEVICE_NAME=ec2-${DeploymentName}-rt-${Purpose}
+          RUNNER_NAME=${DeploymentName}-rt-${Purpose}
+          ASX_ACB_PROFILE=runner
+          ASX_ACB_USER=mdaemon
+          ASX_ACB_STATE_DIR=/var/lib/asx-runner
+          ASX_ACB_PAT_SECRET_ARN=${OwnerPatSecretArn}
+          ASX_ACB_SHARED_WITH=${SharedWith}
+          ASX_ACB_HOME=/srv/asx-runner/home
+          ASX_ACB_LOG_GROUP=${LogGroup}
+          MULTICA_SERVER_URL=${MulticaServerUrl}
+          MULTICA_APP_URL=${MulticaAppUrl}
+          MULTICA_WORKSPACE_ID=${MulticaWorkspaceId}
+          MULTICA_CLI_URL=${MulticaCliUrl}
+          MULTICA_CLI_SHA256=${MulticaCliSha256}
+          CLAUDE_WHEEL_URL=${ClaudeWheelUrl}
+          CLAUDE_WHEEL_SHA256=${ClaudeWheelSha256}
+          ANTHROPIC_MODEL=${ModelId}
+          ANTHROPIC_SMALL_FAST_MODEL=${ModelId}
+          AWS_REGION=${Region}
+          AWS_DEFAULT_REGION=${Region}
+          ENV
+          aws s3api get-object --region "${AWS::Region}" --bucket "${ArtifactBucket}" --key "${RunnerBundleKey}" \
+            --version-id "${RunnerBundleVersionId}" /opt/asx-runner/runner-bundle.tgz >/dev/null
+          echo "${RunnerBundleSha256}  /opt/asx-runner/runner-bundle.tgz" | sha256sum -c -
+          tar -xzf /opt/asx-runner/runner-bundle.tgz -C /opt/asx-runner/bundle --no-same-owner
+          bash /opt/asx-runner/bundle/install.sh
+          echo "bootstrap done $(date -u +%FT%TZ)"
+
+Outputs:
+  InstanceId:
+    Value: !Ref RunnerInstance
+  DeviceName:
+    Value: !Sub "ec2-${DeploymentName}-rt-${Purpose}"
+  SecurityGroupId:
+    Description: Source group for the manual Multica-side inbound rule (provision.sh net).
+    Value: !Ref RunnerSecurityGroup
+  RoleArn:
+    Value: !GetAtt RunnerRole.Arn
+  LogGroupName:
+    Value: !Ref LogGroup

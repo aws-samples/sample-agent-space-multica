@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agent Space harness</title>
+<style>
+  /* Kiro Crew default theme tokens, copied from the host's first-load CSS (dark + light). */
+  [data-theme=dark] { --bg:#12141a;--bg-elevated:#1a1d25;--bg-hover:#262a35;--card:#181b22;--card-fg:#f4f4f5;--text:#e4e4e7;--text-strong:#fafafa;--muted:#909098;--muted-strong:#52525b;--border:#27272a;--border-strong:#3f3f46;--accent:#00d492;--accent-fg:#000;--accent-hover:#34d399;--accent-subtle:#04755833;--ok:#22c55e;--ok-subtle:#22c55e1f;--warn:#eab308;--warn-subtle:#eab3081f;--danger:#ef4444;--danger-subtle:#ef44441f;--info:#0891b2; color-scheme: dark; }
+  [data-theme=light] { --bg:#fafafa;--bg-elevated:#fff;--bg-hover:#f0f0f0;--card:#fff;--card-fg:#18181b;--text:#3f3f46;--text-strong:#18181b;--muted:#6d6d75;--muted-strong:#52525b;--border:#e4e4e7;--border-strong:#d4d4d8;--accent:#047558;--accent-fg:#fff;--accent-hover:#059669;--accent-subtle:#0475581f;--ok:#16a34a;--ok-subtle:#16a34a1a;--warn:#a16207;--warn-subtle:#a162071a;--danger:#dc2626;--danger-subtle:#dc26261a;--info:#0891b2; color-scheme: light; }
+  html, body { margin: 0; height: 100%; background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; }
+  /* stand-in for the host page frame: sidebar + content */
+  body { display: flex; }
+  .host-side { width: 220px; flex: none; border-right: 1px solid var(--border); background: var(--bg-elevated); }
+  [data-narrow] .host-side { display: none; }
+  #root { flex: 1; min-width: 0; height: 100vh; }
+</style>
+</head>
+<body>
+<aside class="host-side"></aside>
+<div id="root"></div>
+<script type="module" src="./main.tsx"></script>
+</body>
+</html>

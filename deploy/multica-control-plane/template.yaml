@@ -1,0 +1,601 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Multica v0.11.0 control plane on one EC2 instance (Docker Compose: Postgres, backend, web), reference template
+  for Agent Space. Private by default (no inbound, reach it with SSM port forwarding). ExposureMode=public adds an
+  HTTPS-only internet-facing ALB with your ACM certificate; the instance still accepts traffic from the ALB only.
+  Secrets are generated into Secrets Manager and read by the instance at boot; none are in UserData or this file.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: {default: Basics}
+        Parameters: [DeploymentName, AdminEmail, ExposureMode, InstanceType, AmiId, VpcCidr, DataVolumeSize]
+      - Label: {default: Public mode only}
+        Parameters: [DomainName, CertificateArn, AllowedCidrs]
+      - Label: {default: Optional email (SMTP)}
+        Parameters: [SmtpHost, SmtpPort, SmtpUsername, SmtpFromEmail, SmtpPasswordSecretArn]
+
+Parameters:
+  DeploymentName:
+    Type: String
+    Description: Short name used in resource names and tags (lowercase letters, digits, hyphens).
+    AllowedPattern: '^[a-z][a-z0-9-]{2,30}$'
+  AdminEmail:
+    Type: String
+    Description: The only email that may sign up and create a workspace (Multica ALLOWED_EMAILS). Lowercase.
+    AllowedPattern: '^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$'
+  ExposureMode:
+    Type: String
+    Default: private
+    AllowedValues: [private, public]
+    Description: private = no inbound at all (SSM port forwarding). public = HTTPS ALB in front, needs DomainName and CertificateArn.
+  InstanceType:
+    Type: String
+    Default: t3.medium
+    AllowedPattern: '^[a-z][a-z0-9-]*[0-9][a-z0-9-]*\.[a-z0-9][a-z0-9-]*$'
+    ConstraintDescription: must be an x86_64 instance type, for example t3.medium; at least 4 GiB of memory is recommended.
+    Description: x86_64 only (the AMI is Ubuntu 24.04 x86_64). An ARM (Graviton) type such as t4g, m7g or c7g does not match the AMI, so EC2 refuses to launch it and the stack rolls back. Types that need a Dedicated Host (mac*.metal and the like) pass this format check, but deploying them fails.
+  AmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+    Description: Ubuntu 24.04 x86_64 from Canonical's public SSM parameter.
+  VpcCidr:
+    Type: String
+    Default: 10.80.0.0/24
+    AllowedPattern: '^(\d{1,3}\.){3}0/24$'
+    Description: A new /24 VPC is created and split into four /26 subnets (two public, one private, one spare).
+  DataVolumeSize:
+    Type: Number
+    Default: 30
+    MinValue: 20
+    MaxValue: 500
+    Description: GiB for the encrypted data volume (Postgres and uploads). Snapshotted when the stack is deleted.
+  DomainName:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^([a-z0-9-]+\.)+[a-z]{2,}$'
+    Description: Public mode only. The hostname users open, for example multica.example.com. You point its DNS at the ALB.
+  CertificateArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:aws[a-z-]*:acm:[a-z0-9-]+:\d{12}:certificate/[0-9a-f-]+$'
+    Description: Public mode only. An issued ACM certificate in this Region that covers DomainName.
+  AllowedCidrs:
+    Type: CommaDelimitedList
+    Default: ''
+    Description: >-
+      Public mode only, optional. IPv4 CIDRs such as 203.0.113.0/24,198.51.100.7/32 (comma separated, no spaces) allowed
+      through an AWS WAF allowlist; others get 403. Empty = no WAF. Add the NAT IP of any cloud runtime that must connect.
+  SmtpHost:
+    Type: String
+    Default: ''
+    AllowedPattern: '^[A-Za-z0-9.-]*$'
+    Description: Optional. Without email the login code is printed to the backend log only (read it with SSM).
+  SmtpPort:
+    Type: Number
+    Default: 587
+    AllowedValues: [25, 465, 587, 2465, 2587]
+  SmtpUsername:
+    Type: String
+    Default: ''
+    AllowedPattern: '^[A-Za-z0-9@._+=-]*$'
+  SmtpFromEmail:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
+  SmtpPasswordSecretArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:\d{12}:secret:.+$'
+    Description: Optional. A Secrets Manager secret whose SecretString is the SMTP password (plain string).
+
+Rules:
+  PublicNeedsDomainAndCertificate:
+    RuleCondition: !Equals [!Ref ExposureMode, public]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref DomainName, '']]
+        AssertDescription: ExposureMode=public needs DomainName.
+      - Assert: !Not [!Equals [!Ref CertificateArn, '']]
+        AssertDescription: ExposureMode=public needs CertificateArn (ACM, same Region).
+  PrivateTakesNoPublicSettings:
+    RuleCondition: !Equals [!Ref ExposureMode, private]
+    Assertions:
+      - Assert: !Equals [!Ref DomainName, '']
+        AssertDescription: DomainName is for public mode only.
+      - Assert: !Equals [!Ref CertificateArn, '']
+        AssertDescription: CertificateArn is for public mode only.
+      - Assert: !Equals [!Join ['', !Ref AllowedCidrs], '']
+        AssertDescription: AllowedCidrs (WAF) is for public mode only; private mode has no inbound to filter.
+  SmtpComplete:
+    RuleCondition: !Not [!Equals [!Ref SmtpHost, '']]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref SmtpFromEmail, '']]
+        AssertDescription: SmtpHost needs SmtpFromEmail.
+
+Conditions:
+  IsPublic: !Equals [!Ref ExposureMode, public]
+  HasAllowlist: !And
+    - !Condition IsPublic
+    - !Not [!Equals [!Join ['', !Ref AllowedCidrs], '']]
+  HasSmtp: !Not [!Equals [!Ref SmtpHost, '']]
+  HasSmtpPassword: !Not [!Equals [!Ref SmtpPasswordSecretArn, '']]
+
+Resources:
+  # --- network: one private subnet for the instance; public subnets hold the NAT gateway (and, in public mode, the ALB)
+  Vpc:
+    Type: AWS::EC2::VPC
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W60, reason: "Single-instance control plane; VPC flow logs are billed per GB, enable them at the account level if needed (see SECURITY_NOTES.md)"}
+    Properties:
+      CidrBlock: !Ref VpcCidr
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-vpc'}]
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-igw'}]
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref Vpc, InternetGatewayId: !Ref InternetGateway}
+  PublicSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: !Select [0, !Cidr [!Ref VpcCidr, 4, 6]]
+      AvailabilityZone: !Select [0, !GetAZs '']
+      MapPublicIpOnLaunch: false
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-public-a'}]
+  PublicSubnetB:
+    Type: AWS::EC2::Subnet
+    Condition: IsPublic
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: !Select [1, !Cidr [!Ref VpcCidr, 4, 6]]
+      AvailabilityZone: !Select [1, !GetAZs '']
+      MapPublicIpOnLaunch: false
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-public-b'}]
+  PrivateSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: !Select [2, !Cidr [!Ref VpcCidr, 4, 6]]
+      AvailabilityZone: !Select [0, !GetAZs '']
+      MapPublicIpOnLaunch: false
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-private'}]
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-public'}]
+  PublicDefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Metadata:
+      # Only the public subnets use this route: they hold the NAT gateway (and the ALB in public mode), never the instance.
+      guard: {SuppressedRules: [NO_UNRESTRICTED_ROUTE_TO_IGW]}
+    Properties: {RouteTableId: !Ref PublicRouteTable, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref InternetGateway}
+  PublicSubnetARoutes:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicSubnetA, RouteTableId: !Ref PublicRouteTable}
+  PublicSubnetBRoutes:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Condition: IsPublic
+    Properties: {SubnetId: !Ref PublicSubnetB, RouteTableId: !Ref PublicRouteTable}
+  NatIp:
+    Type: AWS::EC2::EIP
+    DependsOn: GatewayAttachment
+    Properties:
+      Domain: vpc
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-nat'}]
+  NatGateway:
+    Type: AWS::EC2::NatGateway
+    Properties:
+      AllocationId: !GetAtt NatIp.AllocationId
+      SubnetId: !Ref PublicSubnetA
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-nat'}]
+  PrivateRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-private'}]
+  PrivateDefaultRoute:
+    Type: AWS::EC2::Route
+    Properties: {RouteTableId: !Ref PrivateRouteTable, DestinationCidrBlock: 0.0.0.0/0, NatGatewayId: !Ref NatGateway}
+  PrivateSubnetRoutes:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateSubnet, RouteTableId: !Ref PrivateRouteTable}
+
+  # --- security groups: the instance has no inbound rule unless public mode adds "from the ALB only"
+  InstanceSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W5, reason: "Egress to 0.0.0.0/0 is TCP 443 through the NAT gateway (images, packages, SSM, Secrets Manager) and, only when SmtpHost is set (InstanceSmtpEgress, off by default), the SMTP port to the mail server; DNS stays inside the VPC"}
+    Properties:
+      GroupDescription: Multica control plane - no inbound except from the ALB in public mode
+      VpcId: !Ref Vpc
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS out via NAT - images packages SSM Secrets Manager}
+        - {IpProtocol: udp, FromPort: 53, ToPort: 53, CidrIp: !Ref VpcCidr, Description: VPC DNS}
+        - {IpProtocol: tcp, FromPort: 53, ToPort: 53, CidrIp: !Ref VpcCidr, Description: VPC DNS over TCP}
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-instance'}]
+  InstanceSmtpEgress:
+    Type: AWS::EC2::SecurityGroupEgress
+    Condition: HasSmtp
+    Properties:
+      GroupId: !Ref InstanceSecurityGroup
+      IpProtocol: tcp
+      FromPort: !Ref SmtpPort
+      ToPort: !Ref SmtpPort
+      CidrIp: 0.0.0.0/0
+      Description: SMTP to the configured mail server
+  AlbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W2, reason: "Public-mode ALB only: TCP 443, plus 80 that only redirects to HTTPS; the instance accepts traffic only from this ALB"}
+          - {id: W9, reason: "Public-mode ALB only: open to clients by design; limit source IPs with the AllowedCidrs WAF parameter"}
+    Condition: IsPublic
+    Properties:
+      GroupDescription: Multica ALB - HTTPS 443 and HTTP 80 (redirect only) from the internet
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS}
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: HTTP - answered only with a redirect to HTTPS}
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 3000, ToPort: 3000, CidrIp: !Ref VpcCidr, Description: To the Multica web container}
+        - {IpProtocol: tcp, FromPort: 8080, ToPort: 8080, CidrIp: !Ref VpcCidr, Description: To the Multica backend container}
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-alb'}]
+  InstanceIngressWebFromAlb:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: IsPublic
+    Properties:
+      GroupId: !Ref InstanceSecurityGroup
+      IpProtocol: tcp
+      FromPort: 3000
+      ToPort: 3000
+      SourceSecurityGroupId: !Ref AlbSecurityGroup
+      Description: Web from the ALB only
+  InstanceIngressApiFromAlb:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: IsPublic
+    Properties:
+      GroupId: !Ref InstanceSecurityGroup
+      IpProtocol: tcp
+      FromPort: 8080
+      ToPort: 8080
+      SourceSecurityGroupId: !Ref AlbSecurityGroup
+      Description: Backend (WebSocket paths) from the ALB only
+
+  # --- secrets: generated by Secrets Manager; the instance reads them at boot through its role
+  # No fixed Name: a deleted secret keeps its name for its recovery window, which would block a redeploy.
+  DbPasswordSecret:
+    Type: AWS::SecretsManager::Secret
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W77, reason: "Encrypted with the AWS managed key aws/secretsmanager; a customer key adds cost and a key policy the instance must match at boot (see SECURITY_NOTES.md)"}
+      checkov:
+        skip:
+          - {id: CKV_AWS_149, comment: "Encrypted with the AWS managed key aws/secretsmanager; a customer key adds cost and a key policy the instance must match at boot (see SECURITY_NOTES.md)"}
+    Properties:
+      Description: !Sub 'Postgres password for the Multica control plane ${DeploymentName}'
+      GenerateSecretString: {PasswordLength: 48, ExcludePunctuation: true}
+  JwtSecret:
+    Type: AWS::SecretsManager::Secret
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W77, reason: "Encrypted with the AWS managed key aws/secretsmanager; a customer key adds cost and a key policy the instance must match at boot (see SECURITY_NOTES.md)"}
+      checkov:
+        skip:
+          - {id: CKV_AWS_149, comment: "Encrypted with the AWS managed key aws/secretsmanager; a customer key adds cost and a key policy the instance must match at boot (see SECURITY_NOTES.md)"}
+    Properties:
+      Description: !Sub 'Multica JWT_SECRET for ${DeploymentName} (signs sessions, daemon tokens, attachment URLs)'
+      GenerateSecretString: {PasswordLength: 64, ExcludePunctuation: true}
+
+  # --- instance role: SSM Session Manager plus reading exactly these secrets
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore'
+        - !Ref ReadOwnSecretsPolicy
+  ReadOwnSecretsPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Read exactly the secrets this Multica control plane needs
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: secretsmanager:GetSecretValue
+            Resource: !If
+              - HasSmtpPassword
+              - [!Ref DbPasswordSecret, !Ref JwtSecret, !Ref SmtpPasswordSecretArn]
+              - [!Ref DbPasswordSecret, !Ref JwtSecret]
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref InstanceRole]
+
+  DataVolume:
+    Type: AWS::EC2::Volume
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W37, reason: "Encrypted: true with the AWS managed EBS key; a customer key is optional (see SECURITY_NOTES.md)"}
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      AvailabilityZone: !GetAtt PrivateSubnet.AvailabilityZone
+      Size: !Ref DataVolumeSize
+      VolumeType: gp3
+      Encrypted: true
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-data'}]
+
+  ControlPlane:
+    Type: AWS::EC2::Instance
+    DependsOn: PrivateDefaultRoute
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref InstanceProfile
+      SubnetId: !Ref PrivateSubnet
+      SecurityGroupIds: [!Ref InstanceSecurityGroup]
+      PropagateTagsToVolumeOnCreation: true
+      Monitoring: true
+      MetadataOptions: {HttpTokens: required, HttpEndpoint: enabled, HttpPutResponseHopLimit: 1}
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: {VolumeSize: 20, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}
+      Volumes:
+        - {Device: /dev/sdf, VolumeId: !Ref DataVolume}
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-control-plane'}]
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            # Multica control plane bootstrap. No secret is in this script: it reads them from Secrets Manager.
+            set -euo pipefail
+            exec > >(tee -a /var/log/multica-bootstrap.log) 2>&1
+            export DEBIAN_FRONTEND=noninteractive
+            MODE='${ExposureMode}'
+            SMTP_HOST='${SmtpHost}'
+            SMTP_PASSWORD_ARN='${SmtpPasswordSecretArn}'
+            # The security group allows HTTPS out only, so packages come over HTTPS.
+            sed -i 's|http://|https://|g' /etc/apt/sources.list.d/ubuntu.sources 2>/dev/null || true
+            for attempt in $(seq 1 20); do
+              apt-get update && apt-get install -y docker.io docker-compose-v2 jq curl ca-certificates && break
+              [ "$attempt" -eq 20 ] && exit 1
+              sleep 15
+            done
+            snap install aws-cli --classic
+            systemctl enable --now docker
+            # Data volume: the attached EBS volume shows up by its id under /dev/disk/by-id.
+            SERIAL=$(printf '%s' '${DataVolume}' | tr -d '-')
+            DEVICE=''
+            for _ in $(seq 1 120); do
+              CANDIDATE="/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_$SERIAL"
+              if [ -e "$CANDIDATE" ]; then DEVICE=$(readlink -f "$CANDIDATE"); break; fi
+              sleep 5
+            done
+            test -b "$DEVICE"
+            blkid "$DEVICE" >/dev/null 2>&1 || mkfs.ext4 -F "$DEVICE"
+            mkdir -p /srv/multica
+            UUID=$(blkid -s UUID -o value "$DEVICE")
+            grep -q "$UUID" /etc/fstab || printf 'UUID=%s /srv/multica ext4 defaults,nofail 0 2\n' "$UUID" >> /etc/fstab
+            mountpoint -q /srv/multica || mount /srv/multica
+            install -d -m 0700 /srv/multica/postgres /srv/multica/uploads /srv/multica/config
+            # Where the containers listen: loopback in private mode (SSM port forwarding), the private IP in public mode
+            # (the security group then accepts the ALB only).
+            BIND=127.0.0.1
+            if [ "$MODE" = public ]; then
+              TOKEN=$(curl -fsS -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 300')
+              BIND=$(curl -fsS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/local-ipv4)
+            fi
+            secret() { /snap/bin/aws secretsmanager get-secret-value --region '${AWS::Region}' --secret-id "$1" --query SecretString --output text; }
+            umask 077
+            cd /srv/multica/config
+            DB_PASSWORD=$(secret '${DbPasswordSecret}')
+            printf 'POSTGRES_DB=multica\nPOSTGRES_USER=multica\nPOSTGRES_PASSWORD=%s\n' "$DB_PASSWORD" > postgres.env
+            {
+              printf '%s\n' "DATABASE_URL=postgres://multica:${!DB_PASSWORD}@postgres:5432/multica?sslmode=disable"
+              printf 'JWT_SECRET=%s\n' "$(secret '${JwtSecret}')"
+              printf 'PORT=8080\nAPP_ENV=production\nDO_NOT_TRACK=true\nMULTICA_CLOUD_URL=\n'
+              printf 'FRONTEND_ORIGIN=%s\nMULTICA_APP_URL=%s\nCORS_ALLOWED_ORIGINS=%s\n' '${WebOrigin}' '${WebOrigin}' '${WebOrigin}'
+              printf 'ALLOW_SIGNUP=false\nALLOWED_EMAILS=%s\nALLOWED_EMAIL_DOMAINS=\n' '${AdminEmail}'
+              printf 'DISABLE_WORKSPACE_CREATION=true\nWORKSPACE_CREATION_ALLOWED_EMAILS=%s\n' '${AdminEmail}'
+              if [ -n "$SMTP_HOST" ]; then
+                printf 'SMTP_HOST=%s\nSMTP_PORT=%s\nSMTP_USERNAME=%s\nSMTP_FROM_EMAIL=%s\n' "$SMTP_HOST" '${SmtpPort}' '${SmtpUsername}' '${SmtpFromEmail}'
+                if [ -n "$SMTP_PASSWORD_ARN" ]; then printf 'SMTP_PASSWORD=%s\n' "$(secret "$SMTP_PASSWORD_ARN")"; fi
+              fi
+            } > backend.env
+            unset DB_PASSWORD
+            # Images pinned by digest: the Multica v0.11.0 images and the pgvector image Multica's self-host compose uses.
+            cat > docker-compose.yml <<COMPOSE
+            name: multica
+            services:
+              postgres:
+                image: docker.io/pgvector/pgvector@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+                env_file: postgres.env
+                volumes: ["/srv/multica/postgres:/var/lib/postgresql/data"]
+                healthcheck: {test: ["CMD-SHELL", "pg_isready -U multica -d multica"], interval: 5s, timeout: 5s, retries: 24}
+                restart: unless-stopped
+              backend:
+                image: ghcr.io/multica-ai/multica-backend@sha256:099fd0d1eea8fc4cf03254c6dff86f7de206662ff71db8dc9a78e66726dd65a4
+                depends_on: {postgres: {condition: service_healthy}}
+                env_file: backend.env
+                ports: ["$BIND:8080:8080"]
+                volumes: ["/srv/multica/uploads:/app/data/uploads"]
+                restart: unless-stopped
+              frontend:
+                image: ghcr.io/multica-ai/multica-web@sha256:ba8fd0fda94a9ec141e15d77e591db8ee4b246720a722d6f9dffd185ee48863b
+                depends_on: [backend]
+                environment: {HOSTNAME: 0.0.0.0, REMOTE_API_URL: "http://backend:8080"}
+                ports: ["$BIND:3000:3000"]
+                restart: unless-stopped
+            COMPOSE
+            docker compose pull
+            docker compose up -d
+            for _ in $(seq 1 120); do curl -fsS "http://$BIND:8080/readyz" >/dev/null && break; sleep 5; done
+            curl -fsS "http://$BIND:8080/readyz"
+            install -d -m 0755 /var/lib/multica-bootstrap
+            date -u +%Y-%m-%dT%H:%M:%SZ > /var/lib/multica-bootstrap/done
+          # Private mode: the same address the WebUrl output and the guide give you (127.0.0.1, never localhost: the
+          # browser treats them as different origins, so CORS, cookies and the sign-in redirect would not match).
+          - WebOrigin: !If [IsPublic, !Sub 'https://${DomainName}', 'http://127.0.0.1:3000']
+
+  # --- public mode: HTTPS-only internet-facing ALB in front of the instance
+  LoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W52, reason: "Public mode only; access logs need a log bucket with an ELB bucket policy, left to the operator (see SECURITY_NOTES.md)"}
+    Condition: IsPublic
+    Properties:
+      Type: application
+      Scheme: internet-facing
+      Subnets: [!Ref PublicSubnetA, !Ref PublicSubnetB]
+      SecurityGroups: [!Ref AlbSecurityGroup]
+      LoadBalancerAttributes:
+        - {Key: idle_timeout.timeout_seconds, Value: '300'}
+        - {Key: routing.http.drop_invalid_header_fields.enabled, Value: 'true'}
+      Tags: [{Key: Name, Value: !Sub '${DeploymentName}-alb'}]
+  WebTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Condition: IsPublic
+    Properties:
+      VpcId: !Ref Vpc
+      Protocol: HTTP
+      Port: 3000
+      TargetType: instance
+      Targets: [{Id: !Ref ControlPlane, Port: 3000}]
+      HealthCheckPath: /
+      Matcher: {HttpCode: '200-399'}
+  ApiTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Condition: IsPublic
+    Properties:
+      VpcId: !Ref Vpc
+      Protocol: HTTP
+      Port: 8080
+      TargetType: instance
+      Targets: [{Id: !Ref ControlPlane, Port: 8080}]
+      HealthCheckPath: /health
+      Matcher: {HttpCode: '200'}
+  HttpsListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Condition: IsPublic
+    Properties:
+      LoadBalancerArn: !Ref LoadBalancer
+      Protocol: HTTPS
+      Port: 443
+      SslPolicy: ELBSecurityPolicy-TLS13-1-2-2021-06
+      Certificates: [{CertificateArn: !Ref CertificateArn}]
+      DefaultActions: [{Type: forward, TargetGroupArn: !Ref WebTargetGroup}]
+  HttpRedirectListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W56, reason: "Port 80 only answers with a redirect to HTTPS; requests are served by the TLS 1.3 listener on 443"}
+    Condition: IsPublic
+    Properties:
+      LoadBalancerArn: !Ref LoadBalancer
+      Protocol: HTTP
+      Port: 80
+      DefaultActions:
+        - Type: redirect
+          RedirectConfig: {Protocol: HTTPS, Port: '443', StatusCode: HTTP_301}
+  WebSocketRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Condition: IsPublic
+    Properties:
+      ListenerArn: !Ref HttpsListener
+      Priority: 10
+      Conditions: [{Field: path-pattern, PathPatternConfig: {Values: [/ws, /ws/*, /api/daemon/ws]}}]
+      Actions: [{Type: forward, TargetGroupArn: !Ref ApiTargetGroup}]
+
+  # --- public mode, optional: WAF that lets only AllowedCidrs through
+  AllowedIpSet:
+    Type: AWS::WAFv2::IPSet
+    Condition: HasAllowlist
+    Properties:
+      Name: !Sub '${DeploymentName}-allowed'
+      Scope: REGIONAL
+      IPAddressVersion: IPV4
+      Addresses: !Ref AllowedCidrs
+  WebAcl:
+    Type: AWS::WAFv2::WebACL
+    Metadata:
+      checkov:
+        skip:
+          - {id: CKV_AWS_192, comment: "Multica is written in Go and has no Log4j; the KnownBadInputs rule group is not added (see SECURITY_NOTES.md)"}
+    Condition: HasAllowlist
+    Properties:
+      Name: !Sub '${DeploymentName}-allowlist'
+      Scope: REGIONAL
+      DefaultAction: {Block: {}}
+      VisibilityConfig: {SampledRequestsEnabled: true, CloudWatchMetricsEnabled: true, MetricName: !Sub '${DeploymentName}-acl'}
+      Rules:
+        - Name: allow-listed-cidrs
+          Priority: 0
+          Action: {Allow: {}}
+          Statement: {IPSetReferenceStatement: {Arn: !GetAtt AllowedIpSet.Arn}}
+          VisibilityConfig: {SampledRequestsEnabled: true, CloudWatchMetricsEnabled: true, MetricName: !Sub '${DeploymentName}-allowed'}
+  WebAclAssociation:
+    Type: AWS::WAFv2::WebACLAssociation
+    Condition: HasAllowlist
+    Properties:
+      ResourceArn: !Ref LoadBalancer
+      WebACLArn: !GetAtt WebAcl.Arn
+
+Outputs:
+  ExposureMode:
+    Value: !Ref ExposureMode
+  InstanceId:
+    Value: !Ref ControlPlane
+  Region:
+    Value: !Ref AWS::Region
+  MulticaUrl:
+    Description: What Agent Space's Connect page asks for as the Multica address.
+    Value: !If [IsPublic, !Sub 'https://${DomainName}', 'http://127.0.0.1:8080']
+  WebUrl:
+    Description: The Multica web app. Private mode - open it after starting SSM port forwarding for 3000.
+    Value: !If [IsPublic, !Sub 'https://${DomainName}', 'http://127.0.0.1:3000']
+  LoadBalancerDnsName:
+    Condition: IsPublic
+    Description: Point DomainName at this (CNAME, or an alias A record in Route 53).
+    Value: !GetAtt LoadBalancer.DNSName
+  InstanceSecurityGroupId:
+    Value: !Ref InstanceSecurityGroup
+  AlbSecurityGroupId:
+    Condition: IsPublic
+    Value: !Ref AlbSecurityGroup
+  DataVolumeId:
+    Value: !Ref DataVolume
+  WafEnabled:
+    Value: !If [HasAllowlist, 'true', 'false']
+  # For a cloud runtime set up later: it can sit in this VPC's private subnet (outbound through the NAT gateway), and
+  # with the WAF allowlist on, NatPublicIp is the address to add to AllowedCidrs.
+  VpcId:
+    Value: !Ref Vpc
+  PrivateSubnetId:
+    Value: !Ref PrivateSubnet
+  NatPublicIp:
+    Value: !Ref NatIp

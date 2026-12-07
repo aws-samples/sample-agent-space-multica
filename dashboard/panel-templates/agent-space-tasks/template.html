@@ -1,0 +1,224 @@
+<div class="ast">
+  <style>
+    .ast { font: 12px/1.45 var(--font-sans, system-ui, sans-serif); color: var(--text, #e6e6e6); padding: 10px; }
+    .ast h2 { font-size: 12px; font-weight: 600; margin: 0 0 6px; color: var(--text-strong, #fff); }
+    .ast .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 4px; font-size: 10.5px; color: var(--muted, #9aa); }
+    .ast .meta .bad { color: var(--warn, #f2b84b); }
+    .ast .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+    .ast .kpi { border: 1px solid var(--border, #333); border-radius: 12px; padding: 7px 10px; background: var(--card, #181818); }
+    .ast .kpi b { display: block; font-size: 18px; color: var(--text-strong, #fff); font-variant-numeric: tabular-nums; }
+    .ast .kpi.needs b { color: var(--warn, #f2b84b); }
+    .ast .kpi span { font-size: 10px; color: var(--muted, #9aa); }
+    .ast .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 6px 0; border-bottom: 1px solid color-mix(in oklab, var(--border, #333) 55%, transparent); }
+    .ast .row:last-child { border-bottom: 0; }
+    .ast .row .t { font-weight: 600; color: var(--text-strong, #fff); overflow-wrap: anywhere; }
+    .ast .row .p { font-size: 10.5px; border: 1px solid var(--border, #333); border-radius: 8px; padding: 0 6px; align-self: start; white-space: nowrap; }
+    .ast .row .p.you { border-color: var(--warn, #f2b84b); color: var(--warn, #f2b84b); }
+    .ast .row .s { grid-column: 1 / -1; font-size: 10.5px; color: var(--muted, #9aa); overflow-wrap: anywhere; }
+    .ast .row a { color: var(--accent, #6cb6ff); text-decoration: none; }
+    .ast .row a:hover { text-decoration: underline; }
+    .ast .guide { border: 1px dashed var(--border, #333); border-radius: 12px; padding: 12px 14px; background: var(--card, #181818); }
+    .ast .guide h2 { font-size: 13px; margin-bottom: 4px; }
+    .ast .guide p { margin: 0; color: var(--text, #e6e6e6); }
+    .ast .guide small { display: block; margin-top: 6px; font-size: 10.5px; color: var(--muted, #9aa); }
+    .ast [hidden] { display: none !important; }
+    .ast .not-current { opacity: .55; }
+    .ast .flow { border-bottom: 1px solid color-mix(in oklab, var(--border, #333) 55%, transparent); padding: 6px 0 2px; }
+    .ast .flow:last-child { border-bottom: 0; }
+    .ast .flow > .fh { font-size: 10.5px; font-weight: 600; color: var(--accent, #6cb6ff); }
+    .ast .flow > .row { margin-left: 4px; padding-left: 8px; border-left: 2px solid color-mix(in oklab, var(--accent, #6cb6ff) 45%, transparent); border-bottom: 0; }
+    .ast .flow > .row.you { border-left-color: var(--warn, #f2b84b); }
+  </style>
+
+  <!-- No visible text cells: the script reads every value through window.kirocrew.subscribe and draws it, so a Bot
+       with no record yet shows the guide card below, never a row of "-" cells. The template gate still needs each
+       declared field bound in markup, so each has an empty hidden binding (as the built-in templates do). -->
+  <span data-dashboard-field="connection" hidden></span>
+  <span data-dashboard-field="total" hidden></span>
+  <span data-dashboard-field="open" hidden></span>
+  <span data-dashboard-field="needs_you" hidden></span>
+  <span data-dashboard-field="rows" hidden></span>
+  <span data-dashboard-field="updated_at" hidden></span>
+  <span data-dashboard-field="page" hidden></span>
+
+  <section id="guide" class="guide">
+    <h2 data-i18n="title">Agent Space tasks</h2>
+    <p data-i18n="guide_body">This Bot hasn't handed off a task yet. Say “hand this step to a cloud agent” in the chat to start.</p>
+    <small data-i18n="guide_hint">When tasks come back, this shows what's in flight, what needs you, and the results.</small>
+  </section>
+
+  <section id="data" hidden>
+    <h2 data-i18n="title">Agent Space tasks</h2>
+    <div id="meta" class="meta"></div>
+    <div class="kpis">
+      <div class="kpi"><b id="k_open"></b><span data-i18n="open">in flight</span></div>
+      <div class="kpi needs"><b id="k_needs"></b><span data-i18n="needs_you">needs you</span></div>
+      <div class="kpi"><b id="k_total"></b><span data-i18n="total">handed off</span></div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <script>
+    (function () {
+      var I18N = {
+        en: {
+          title: 'Agent Space tasks',
+          guide_body: 'This Bot hasn’t handed off a task yet. Say “hand this step to a cloud agent” in the chat to start.',
+          guide_hint: 'When tasks come back, this shows what’s in flight, what needs you, and the results.',
+          open: 'in flight', needs_you: 'needs you', total: 'handed off',
+          c_connected: 'Multica connected', c_not_available: 'Can’t reach Multica', c_not_connected: 'Multica not connected',
+          updated: 'updated {ago}', now: 'just now', min: '{n} min ago', hour: '{n} h ago', day: '{n} d ago',
+          attempt: 'attempt {n}', to: 'to {name}', rt_online: 'runtime online', rt_offline: 'runtime offline',
+          open_task: 'Open in Agent Space', more: '{n} recent of {total}; the rest are on the Agent Space page',
+          s_handing_off: 'handing off', s_queued: 'queued', s_running: 'running', s_retrying: 'retrying',
+          s_stalled: 'lost runtime: decide', s_needs_confirm: 'needs your OK', s_resumed: 'picked up',
+          s_failed: 'failed', s_cancelled: 'cancelled', s_abandoned: 'not picked up', s_unreachable: 'not visible right now',
+          flow: 'Flow', flow_named: 'Flow · {title}', flow_steps: '{n} steps handed off', flow_step: 'step {n}',
+          collab: '{a} delivered one round; {b} is working on it now. The result is decided when it ends.'
+        },
+        'zh-CN': {
+          title: 'Agent Space 任务',
+          guide_body: '这个 Bot 还没交出任务。在对话里说『把这一步交给云上 agent』就能开始。',
+          guide_hint: '任务回来时，这里会显示进行中、等你处理和结论。',
+          open: '进行中', needs_you: '等你处理', total: '已交出',
+          c_connected: 'Multica 已连接', c_not_available: '连不上 Multica', c_not_connected: 'Multica 未连接',
+          updated: '{ago}更新', now: '刚刚', min: '{n} 分钟前', hour: '{n} 小时前', day: '{n} 天前',
+          attempt: '第 {n} 次', to: '交给 {name}', rt_online: '运行时在线', rt_offline: '运行时离线',
+          open_task: '在 Agent Space 中查看', more: '显示最近 {n} 个，共 {total} 个；其余在 Agent Space 页面',
+          s_handing_off: '交出中', s_queued: '排队中', s_running: '运行中', s_retrying: '自动重试中',
+          s_stalled: '失联，待你决定', s_needs_confirm: '待你确认', s_resumed: '已接回',
+          s_failed: '失败', s_cancelled: '已取消', s_abandoned: '已放弃', s_unreachable: '暂时看不到',
+          flow: '流程', flow_named: '流程 · {title}', flow_steps: '已交出 {n} 步', flow_step: '第 {n} 步',
+          collab: '{a} 已交付一轮，{b} 正在处理，等它结束再定结论。'
+        }
+      };
+      var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+      function locale() {
+        var l = String((window.kirocrew || {}).locale || '');
+        if (has(I18N, l)) return l;
+        return /^zh/i.test(l) ? 'zh-CN' : 'en';
+      }
+      function t(key, vars) {
+        var table = I18N[locale()];
+        var s = has(table, key) ? table[key] : (I18N.en[key] || key);
+        return vars ? s.replace(/\{(\w+)\}/g, function (m, k) { return has(vars, k) ? String(vars[k]) : m; }) : s;
+      }
+      function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text !== undefined) n.textContent = text;
+        return n;
+      }
+      function ago(iso) {
+        var at = Date.parse(String(iso || ''));
+        if (!isFinite(at)) return null;
+        var m = Math.max(0, Math.floor((Date.now() - at) / 60000));
+        if (m < 1) return t('now');
+        if (m < 60) return t('min', { n: m });
+        if (m < 1440) return t('hour', { n: Math.floor(m / 60) });
+        return t('day', { n: Math.floor(m / 1440) });
+      }
+      var num = function (v) { return typeof v === 'number' && isFinite(v) ? v : null; };
+      var text = function (v) { return typeof v === 'string' && v.trim() ? v.trim() : null; };
+
+      // Latest value of each declared field, and which ones the host says stopped resolving.
+      var F = {}, missing = {};
+      var NAMES = ['connection', 'total', 'open', 'needs_you', 'rows', 'updated_at', 'page'];
+
+      function render() {
+        var nodes = document.querySelectorAll('.ast [data-i18n]');
+        for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+        var rows = Array.isArray(F.rows) ? F.rows.filter(function (r) { return r && typeof r === 'object'; }) : [];
+        var total = num(F.total);
+        // Guide card until this Bot has handed off at least one task; then the KPIs and the task rows.
+        var hasData = rows.length > 0 || (total !== null && total > 0);
+        document.getElementById('guide').hidden = hasData;
+        var data = document.getElementById('data');
+        data.hidden = !hasData;
+        if (!hasData) return;
+        data.className = Object.keys(missing).some(function (k) { return missing[k]; }) ? 'not-current' : '';
+
+        // connection and updated_at only when they have a value; updated_at as relative time.
+        var meta = document.getElementById('meta');
+        meta.textContent = '';
+        var conn = text(F.connection);
+        if (conn) meta.appendChild(el('span', conn === 'connected' ? '' : 'bad', has(I18N.en, 'c_' + conn) ? t('c_' + conn) : conn));
+        var when = ago(F.updated_at);
+        if (when) meta.appendChild(el('span', '', t('updated', { ago: when })));
+        meta.hidden = !meta.childNodes.length;
+
+        var open = num(F.open), needs = num(F.needs_you);
+        document.getElementById('k_open').textContent = open === null ? '—' : String(open);
+        document.getElementById('k_needs').textContent = needs === null ? '—' : String(needs);
+        document.getElementById('k_total').textContent = total === null ? String(rows.length) : String(total);
+
+        var page = text(F.page);
+        var list = document.getElementById('list');
+        list.textContent = '';
+        function drawRow(r, parent) {
+          var row = el('div', 'row' + (r.needs ? ' you' : ''));
+          var step = num(r.flow_step);
+          row.appendChild(el('div', 't', (text(r.flow_id) && step ? t('flow_step', { n: step }) + ' · ' : '') + String(r.title || '')));
+          var code = String(r.status_code || '');
+          row.appendChild(el('div', 'p' + (r.needs ? ' you' : ''), has(I18N.en, 's_' + code) ? t('s_' + code) : code));
+          var bits = [text(r.issue)];
+          if (num(r.attempt)) bits.push(t('attempt', { n: r.attempt }));
+          if (text(r.agent)) bits.push(t('to', { name: r.agent }));
+          if (r.runtime === 'online' || r.runtime === 'offline') bits.push(t('rt_' + r.runtime));
+          var line = bits.filter(Boolean).join(' · ');
+          if (line) row.appendChild(el('div', 's', line));
+          // 0.4.7: another agent works on the issue now (collaborating): the App page's and the Bot's sentence
+          if (text(r.collab)) row.appendChild(el('div', 's', t('collab', { a: text(r.agent) || '?', b: text(r.collab) })));
+          if (text(r.summary)) row.appendChild(el('div', 's', text(r.summary)));
+          // Deep link to the task on the app page (same-origin path only), opened by the host after a click.
+          if (page && page.charAt(0) === '/' && page.charAt(1) !== '/' && text(r.correlation_id)) {
+            var s = el('div', 's');
+            var a = el('a', '', t('open_task'));
+            a.href = page + '?task=' + encodeURIComponent(r.correlation_id);
+            a.target = '_blank'; a.rel = 'noopener noreferrer';
+            s.appendChild(a); row.appendChild(s);
+          }
+          parent.appendChild(row);
+        }
+        // 0.4.6: the steps of one flow (same flow_id) as one group, in step order, where its newest step would be;
+        // a standalone task (empty flow_id) is one row, as before.
+        var drawn = {};
+        rows.forEach(function (r) {
+          var fid = text(r.flow_id);
+          if (!fid) { drawRow(r, list); return; }
+          if (drawn[fid]) return;
+          drawn[fid] = true;
+          var steps = rows.filter(function (o) { return text(o.flow_id) === fid; })
+            .sort(function (a, b) { return (num(a.flow_step) || 0) - (num(b.flow_step) || 0); });
+          var group = el('div', 'flow');
+          var name = text(r.flow_title);
+          var known = Math.max(num(r.flow_total) || 0, steps.length);
+          group.appendChild(el('div', 'fh', (name ? t('flow_named', { title: name }) : t('flow')) + ' · ' + t('flow_steps', { n: known })));
+          steps.forEach(function (o) { drawRow(o, group); });
+          list.appendChild(group);
+        });
+        if (total !== null && total > rows.length) list.appendChild(el('div', 's', t('more', { n: rows.length, total: total })));
+      }
+
+      var k = window.kirocrew || {};
+      if (typeof k.subscribe === 'function') {
+        NAMES.forEach(function (name) {
+          k.subscribe(name, function (value, _name, m) {
+            missing[name] = Boolean(m && m.missing);
+            if (!missing[name]) F[name] = value;
+            render();
+          });
+        });
+      } else {
+        // Older frames without subscribe: read the same declared values when the host announces a refill.
+        var pull = function () { var f = (window.kirocrew || {}).fields || {}; NAMES.forEach(function (n) { if (has(f, n)) F[n] = f[n]; }); render(); };
+        window.addEventListener('kirocrew-dashboard', function () { setTimeout(pull, 0); });
+        pull();
+      }
+      // The relative time keeps moving even when no value changes.
+      window.addEventListener('kirocrew-dashboard', function () { setTimeout(render, 0); });
+      setInterval(function () { if (!document.hidden) render(); }, 60000);
+      render();
+    }());
+  </script>
+</div>

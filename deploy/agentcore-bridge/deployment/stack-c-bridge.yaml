@@ -1,0 +1,321 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+# Stack C (reference template): the bridge EC2 that runs `multica daemon` with agentcore-launcher as its claude
+# executor. Adapt it to your own needs; see ../HOW_IT_WORKS.md. Owner and environment tags come from the stack-level tags.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Agent Space for Multica AgentCore bridge host (stack C, reference template for V7; adapt it to your own needs): one EC2 instance whose UserData installs the
+  bridge bundle and starts `multica daemon` under systemd as device agentcore-<deployment>-rt-<purpose>.
+  The dedicated runtime-owner PAT is read at run time from Secrets Manager. No inbound port; no SSM.
+
+Parameters:
+  DeploymentId:
+    Type: String
+    AllowedPattern: "^asx-acd-[0-9]{8}t[0-9]{4}z$"
+    Description: Same id as stacks A and B (resource names, log group, tags).
+  DeploymentName:
+    Type: String
+    AllowedPattern: "^[a-z0-9]([a-z0-9-]{0,18}[a-z0-9])?$"
+    Description: Short deployment name, e.g. demo. Becomes part of the device name (V3).
+  Purpose:
+    Type: String
+    AllowedPattern: "^[a-z0-9]([a-z0-9-]{0,18}[a-z0-9])?$"
+    Description: What this runtime is for, e.g. main. Device name = agentcore-<DeploymentName>-rt-<Purpose>.
+  ExpiresAt:
+    Type: String
+    AllowedPattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+  MulticaServerUrl:
+    Type: String
+    AllowedPattern: "^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$"
+    Description: Multica API base URL as seen from the bridge subnet (recommended - the asx-addon internal ALB).
+  MulticaAppUrl:
+    Type: String
+    Default: ""
+    AllowedPattern: "^$|^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$"
+    Description: Multica web URL; empty means the same as MulticaServerUrl.
+  MulticaWorkspaceId:
+    Type: String
+    AllowedPattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+  OwnerPatSecretArn:
+    Type: String
+    AllowedPattern: "^arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+$"
+    Description: >-
+      Full ARN (with the 6-character suffix) of the secret that holds the dedicated runtime-owner PAT (V1).
+      Encrypted with the default aws/secretsmanager key. Only the ARN is passed here; the value never is.
+  SharedWith:
+    Type: String
+    Default: none
+    AllowedPattern: "^none$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(,[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})*$"
+    Description: Multica user ids added to the runtime's shared_with after registration (V2); none keeps it private.
+  AllowedModels:
+    Type: String
+    AllowedPattern: "^[A-Za-z0-9.:_-]+(,[A-Za-z0-9.:_-]+)*$"
+    Description: >-
+      Comma-separated models the bridge accepts (V5: any other model fails the task). Must be a subset of the
+      runtime's ASX_ALLOWED_MODELS in stack B (today: ModelId only). The first one is the default.
+  Region:
+    Type: String
+    AllowedPattern: "^[a-z]{2}(-[a-z]+)+-[0-9]$"
+    Description: Region of the AgentCore Runtime; must be this stack's region (install.sh checks the ARN).
+  RuntimeArn:
+    Type: String
+    AllowedPattern: "^arn:aws:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:runtime/[A-Za-z0-9_-]+$"
+    Description: RuntimeArn output of stack B.
+  ArtifactBucket:
+    Type: String
+    Description: BucketName output of stack A.
+  BridgeBundleKey:
+    Type: String
+    AllowedPattern: "^asx-acd-[0-9]{8}t[0-9]{4}z/bridge-bundle\\.tgz$"
+  BridgeBundleVersionId:
+    Type: String
+    AllowedPattern: "^[A-Za-z0-9._-]{1,1024}$"
+  BridgeBundleSha256:
+    Type: String
+    AllowedPattern: "^[0-9a-f]{64}$"
+    Description: sha256 printed by build_bridge_bundle.py; UserData refuses a bundle that does not match.
+  MulticaCliUrl:
+    Type: String
+    Default: https://github.com/multica-ai/multica/releases/download/v0.11.0/multica-cli-0.11.0-linux-amd64.tar.gz
+    AllowedPattern: "^https://[A-Za-z0-9./_-]+\\.tar\\.gz$"
+  MulticaCliSha256:
+    Type: String
+    Default: 0d5150c8257d814c29b82e091d2da393deb5fc0306d8c391fda66c557e0993ea
+    AllowedPattern: "^[0-9a-f]{64}$"
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Private subnet with a NAT route (HTTPS out) that can reach MulticaServerUrl. No public IP is assigned.
+  VpcDnsCidr:
+    Type: String
+    AllowedPattern: "^[0-9]{1,3}(\\.[0-9]{1,3}){3}/32$"
+    Description: The VPC resolver (VPC CIDR base + 2).
+  MulticaApiSecurityGroupId:
+    Type: String
+    Default: ""
+    AllowedPattern: "^$|^sg-[0-9a-f]{8,17}$"
+    Description: >-
+      Security group in front of the Multica API (recommended - the asx-addon internal ALB SG). Adds one egress
+      rule from the bridge SG to it. This template never changes that group; its inbound rule is a manual,
+      reviewed step (README "Multica-side inbound rule"). Empty when the API is reached over HTTPS 443.
+  MulticaApiPort:
+    Type: Number
+    Default: 80
+    MinValue: 1
+    MaxValue: 65535
+  InstanceType:
+    Type: String
+    Default: t3.small
+    AllowedPattern: '^[a-z][a-z0-9-]*[0-9][a-z0-9-]*\.[a-z0-9][a-z0-9-]*$'
+    ConstraintDescription: must be an x86_64 instance type, for example t3.small; at least 2 GiB of memory is recommended.
+    Description: x86_64 only (the AMI is Amazon Linux 2023 x86_64, and the Multica CLI release used here is linux-amd64). An ARM (Graviton) type such as t4g, m7g or c7g does not match the AMI, so EC2 refuses to launch it and the stack rolls back. Types that need a Dedicated Host (mac*.metal and the like) pass this format check, but deploying them fails.
+  ImageId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+    AllowedValues: [7, 14, 30, 90]
+
+Conditions:
+  HasMulticaApiSg: !Not [!Equals [!Ref MulticaApiSecurityGroupId, ""]]
+
+Resources:
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    # Retained so a rolled-back create keeps its bootstrap log. No fixed name: CloudFormation generates
+    # <stack>-LogGroup-<suffix>, so stack C can be deleted and created again without a name clash.
+    Metadata:
+      # Retention: LogRetentionDays only allows 7/14/30/90, all valid values; Guard cannot resolve the Ref.
+      # Encryption: CloudWatch Logs encrypts at rest with service keys; a customer KMS key would have to outlive
+      # this retained log group and costs per key. Token-like lines are dropped before they reach the log.
+      guard: {SuppressedRules: [CW_LOGGROUP_RETENTION_PERIOD_CHECK, CLOUDWATCH_LOG_GROUP_ENCRYPTED]}
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W84, reason: "CloudWatch Logs encrypts at rest with service keys; a customer KMS key would have to outlive this retained log group and costs per key (see SECURITY_NOTES.md)"}
+      checkov:
+        skip:
+          - {id: CKV_AWS_158, comment: "CloudWatch Logs encrypts at rest with service keys; a customer KMS key would have to outlive this retained log group and costs per key (see SECURITY_NOTES.md)"}
+    Properties:
+      RetentionInDays: !Ref LogRetentionDays
+      Tags:
+        - {Key: Project, Value: agent-space-x}
+        - {Key: DeploymentId, Value: !Ref DeploymentId}
+        - {Key: ExpiresAt, Value: !Ref ExpiresAt}
+
+  BridgeRole:
+    Type: AWS::IAM::Role
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W28, reason: "Fixed DeploymentId-prefixed name, documented in DEPLOY.md so operators can find and audit the role; renaming would replace it (see SECURITY_NOTES.md)"}
+    Properties:
+      RoleName: !Sub "${DeploymentId}-bridge"
+      Description: AgentCore bridge host - one secret, one runtime, one log group, one bundle object. No SSM.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns: [!Ref BridgeRolePolicy]
+      Tags:
+        - {Key: Project, Value: agent-space-x}
+        - {Key: DeploymentId, Value: !Ref DeploymentId}
+        - {Key: ExpiresAt, Value: !Ref ExpiresAt}
+
+  BridgeRolePolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: "AgentCore bridge host - one secret, one runtime, one log group, one bundle object"
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: ReadTheOwnerPat
+            Effect: Allow
+            Action: secretsmanager:GetSecretValue
+            Resource: !Ref OwnerPatSecretArn
+          - Sid: InvokeAndStopOnlyThisRuntime
+            Effect: Allow
+            Action: ["bedrock-agentcore:InvokeAgentRuntime", "bedrock-agentcore:StopRuntimeSession"]
+            Resource:
+              - !Ref RuntimeArn
+              - !Sub "${RuntimeArn}/runtime-endpoint/DEFAULT"
+          - Sid: WriteOwnLogs
+            Effect: Allow
+            Action: ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"]
+            Resource:
+              - !GetAtt LogGroup.Arn
+              - !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${LogGroup}:log-stream:*"
+          - Sid: ReadTheBridgeBundle
+            Effect: Allow
+            Action: ["s3:GetObject", "s3:GetObjectVersion"]
+            Resource: !Sub "arn:${AWS::Partition}:s3:::${ArtifactBucket}/${BridgeBundleKey}"
+
+  BridgeInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref BridgeRole]
+
+  BridgeSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W5, reason: "Egress to 0.0.0.0/0 is TCP 443 only, through the NAT gateway, to AWS endpoints and a public Multica API; the optional private Multica API rule targets its security group on MulticaApiPort, not the internet; DNS stays inside the VPC"}
+    Properties:
+      GroupDescription: AgentCore bridge - no ingress; HTTPS out, VPC DNS, optional Multica API
+      VpcId: !Ref VpcId
+      SecurityGroupIngress: []
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: "HTTPS via NAT - AgentCore, Secrets Manager, Logs, S3, packages"}
+        - {IpProtocol: udp, FromPort: 53, ToPort: 53, CidrIp: !Ref VpcDnsCidr, Description: VPC DNS}
+        - {IpProtocol: tcp, FromPort: 53, ToPort: 53, CidrIp: !Ref VpcDnsCidr, Description: VPC DNS fallback}
+      Tags:
+        - {Key: Name, Value: !Sub "asx-acb-${DeploymentName}-${Purpose}"}
+        - {Key: Project, Value: agent-space-x}
+        - {Key: DeploymentId, Value: !Ref DeploymentId}
+        - {Key: ExpiresAt, Value: !Ref ExpiresAt}
+
+  BridgeEgressToMulticaApi:
+    Type: AWS::EC2::SecurityGroupEgress
+    Condition: HasMulticaApiSg
+    Properties:
+      GroupId: !Ref BridgeSecurityGroup
+      IpProtocol: tcp
+      FromPort: !Ref MulticaApiPort
+      ToPort: !Ref MulticaApiPort
+      DestinationSecurityGroupId: !Ref MulticaApiSecurityGroupId
+      Description: Multica API
+
+  BridgeInstance:
+    Type: AWS::EC2::Instance
+    CreationPolicy:
+      ResourceSignal:
+        Count: 1
+        Timeout: PT25M
+    Metadata:
+      # The instance is in the VPC: NetworkInterfaces[0].SubnetId. The rule only looks for a top-level SubnetId,
+      # which cannot be combined with NetworkInterfaces, and the interface is what turns off the public IP.
+      guard: {SuppressedRules: [EC2_INSTANCES_IN_VPC]}
+    Properties:
+      ImageId: !Ref ImageId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref BridgeInstanceProfile
+      InstanceInitiatedShutdownBehavior: stop
+      MetadataOptions:
+        HttpTokens: required
+        HttpEndpoint: enabled
+        HttpPutResponseHopLimit: 1
+      NetworkInterfaces:
+        - DeviceIndex: "0"
+          SubnetId: !Ref SubnetId
+          GroupSet: [!Ref BridgeSecurityGroup]
+          AssociatePublicIpAddress: false
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 20
+            VolumeType: gp3
+            Encrypted: true
+            DeleteOnTermination: true
+      PropagateTagsToVolumeOnCreation: true
+      Tags:
+        - {Key: Name, Value: !Sub "agentcore-${DeploymentName}-rt-${Purpose}"}
+        - {Key: Project, Value: agent-space-x}
+        - {Key: Purpose, Value: agentcore-bridge}
+        - {Key: DeploymentId, Value: !Ref DeploymentId}
+        - {Key: ExpiresAt, Value: !Ref ExpiresAt}
+      # Non-secret settings only. The PAT is read by asx_acb_host.py at every daemon start.
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euo pipefail
+          install -d -m 0750 /var/log/asx-acb
+          exec > >(tee -a /var/log/asx-acb/bootstrap.log) 2>&1
+          echo "bootstrap start $(date -u +%FT%TZ) stack ${AWS::StackName}"
+          trap 'rc=$?; [ -x /opt/aws/bin/cfn-signal ] && /opt/aws/bin/cfn-signal -e "$rc" --stack "${AWS::StackName}" --resource BridgeInstance --region "${AWS::Region}" || true' EXIT
+          for attempt in 1 2 3 4 5; do dnf install -y -q aws-cfn-bootstrap && break; sleep 10; done
+          install -d -m 0755 /etc/asx-acb /opt/asx-acb /opt/asx-acb/bundle
+          umask 027
+          cat > /etc/asx-acb/bridge.env <<'ENV'
+          ASX_ACB_DEPLOYMENT=${DeploymentName}
+          ASX_ACB_PURPOSE=${Purpose}
+          ASX_ACB_DEVICE_NAME=agentcore-${DeploymentName}-rt-${Purpose}
+          ASX_ACB_RUNTIME_ARN=${RuntimeArn}
+          ASX_ACB_ALLOWED_MODELS=${AllowedModels}
+          ASX_ACB_PAT_SECRET_ARN=${OwnerPatSecretArn}
+          ASX_ACB_SHARED_WITH=${SharedWith}
+          ASX_ACB_HOME=/srv/asx-acb/home
+          ASX_ACB_LOG_GROUP=${LogGroup}
+          MULTICA_SERVER_URL=${MulticaServerUrl}
+          MULTICA_APP_URL=${MulticaAppUrl}
+          MULTICA_WORKSPACE_ID=${MulticaWorkspaceId}
+          MULTICA_CLI_URL=${MulticaCliUrl}
+          MULTICA_CLI_SHA256=${MulticaCliSha256}
+          AWS_REGION=${Region}
+          AWS_DEFAULT_REGION=${Region}
+          ENV
+          aws s3api get-object --region "${AWS::Region}" --bucket "${ArtifactBucket}" --key "${BridgeBundleKey}" \
+            --version-id "${BridgeBundleVersionId}" /opt/asx-acb/bridge-bundle.tgz >/dev/null
+          echo "${BridgeBundleSha256}  /opt/asx-acb/bridge-bundle.tgz" | sha256sum -c -
+          tar -xzf /opt/asx-acb/bridge-bundle.tgz -C /opt/asx-acb/bundle --no-same-owner
+          bash /opt/asx-acb/bundle/install.sh
+          echo "bootstrap done $(date -u +%FT%TZ)"
+
+Outputs:
+  InstanceId:
+    Value: !Ref BridgeInstance
+  DeviceName:
+    Value: !Sub "agentcore-${DeploymentName}-rt-${Purpose}"
+  BridgeSecurityGroupId:
+    Description: Source group for the manual Multica-side inbound rule (README).
+    Value: !Ref BridgeSecurityGroup
+  BridgeRoleArn:
+    Value: !GetAtt BridgeRole.Arn
+  LogGroupName:
+    Value: !Ref LogGroup

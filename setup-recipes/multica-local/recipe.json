@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "multica-local",
+  "status": "pilot",
+  "title": { "en": "Multica on this computer (official install, v0.11.0)", "zh-CN": "在这台电脑上装 Multica（官方安装，v0.11.0）" },
+  "summary": {
+    "en": "You install Multica v0.11.0 on this computer the official way (Docker), following the Agent Space user guide §3.2. The agent tells you what to read and which version to pin, then writes read-only checks.",
+    "zh-CN": "你按 Agent Space 用户指南 §3.2 的官方方式，用 Docker 在这台电脑上自己装 Multica v0.11.0。agent 告诉你看哪一节、固定哪个版本，装好之后再写只读的检查脚本。"
+  },
+  "when": {
+    "en": "You want to try Agent Space on your own, on this computer, without AWS.",
+    "zh-CN": "想自己在这台电脑上试一遍 Agent Space，不用 AWS。"
+  },
+  "not_for": {
+    "en": "Cloud runtimes and teammates cannot reach it: the official compose binds to this computer's loopback address only.",
+    "zh-CN": "云上的运行时和同事都连不到它：官方的 compose 只绑在这台电脑的回环地址上。"
+  },
+  "time": { "en": "About 20–30 minutes", "zh-CN": "约 20～30 分钟" },
+  "requires": [
+    { "id": "docker", "text": { "en": "Docker with the Compose v2 plugin is installed and running.", "zh-CN": "装好了 Docker（带 Compose v2 插件），并且正在运行。" }, "check": "templates/00-tools.sh.tmpl" },
+    { "id": "installed", "text": { "en": "You installed Multica v0.11.0 yourself, following the user guide §3.2 (images, self-host files and CLI all pinned to v0.11.0).", "zh-CN": "你已经按用户指南 §3.2 自己装好了 Multica v0.11.0（镜像、自托管文件和 CLI 都固定在 v0.11.0）。" } }
+  ],
+  "work_dir": "~/agent-space-local",
+  "deploy_refs": [],
+  "external": [],
+  "questions": [
+    { "id": "install_dir", "ask": { "en": "The full path of the folder Multica was installed into: ~/.multica/server written out, starting with / (echo \"$HOME/.multica/server\" prints it) with the install script, or the folder you cloned with make selfhost.", "zh-CN": "Multica 装在哪个目录，写完整路径：用安装脚本时是 ~/.multica/server 展开后、以 / 开头的路径（echo \"$HOME/.multica/server\" 会显示它），用 make selfhost 时是你 clone 的目录。" }, "pattern": "^/[A-Za-z0-9._/-]+$", "goes_to": "templates" }
+  ],
+  "steps": [
+    { "id": "tools", "template": "templates/00-tools.sh.tmpl", "writes": "none" },
+    { "id": "status", "template": "templates/40-status.sh.tmpl", "writes": "none" },
+    { "id": "code", "template": "templates/50-code.sh.tmpl", "writes": "none" }
+  ],
+  "acceptance": [
+    { "id": "health", "how": "script", "template": "templates/40-status.sh.tmpl", "expect": { "en": "/health and /readyz both answer, and the compose services are up.", "zh-CN": "/health 和 /readyz 都有回应，compose 的服务都在运行。" } },
+    { "id": "signin", "how": "user", "expect": { "en": "You signed in at http://localhost:3000 and created a workspace.", "zh-CN": "你在 http://localhost:3000 登录成功，并建好了一个 workspace。" } },
+    { "id": "connect", "how": "app", "expect": { "en": "Agent Space's Connect page accepts http://localhost:8080 (web address http://localhost:3000) and the Workspace ID: the self-check passes.", "zh-CN": "Agent Space 连接页填 http://localhost:8080（网页地址 http://localhost:3000）和 Workspace ID 后，自检通过。" } }
+  ],
+  "cleanup": {
+    "template": "templates/90-stop.sh.tmpl",
+    "writes": "local",
+    "removes": {
+      "en": "Stops the Multica containers (docker compose down). The data volumes and the install folder stay; delete them yourself only if you no longer need the data.",
+      "zh-CN": "停掉 Multica 的容器（docker compose down）。数据卷和安装目录会保留；确定不要这些数据了，再自己删。"
+    }
+  },
+  "aws_commands": []
+}

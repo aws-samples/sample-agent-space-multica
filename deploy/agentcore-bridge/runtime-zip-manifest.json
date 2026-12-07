@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "sdk": {
+    "name": "claude-agent-sdk",
+    "version": "0.2.189",
+    "wheel": {
+      "filename": "claude_agent_sdk-0.2.189-py3-none-manylinux_2_17_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/94/d4/860af1e681d1521941072f37c44d1d0547ecd8629c586ec4db36f60f4ab2/claude_agent_sdk-0.2.189-py3-none-manylinux_2_17_aarch64.whl",
+      "sha256": "7e89e56f968a2f2b09e1a86cb66a937f004fc33948faad66425df847b07c5769",
+      "size": 174383264
+    }
+  },
+  "bundled_member": "claude_agent_sdk/_bundled/claude",
+  "claude_binary": {
+    "sha256": "50c305fcb8912851ce774429131d94ed6f84edbe3d8d0ed7a59dade5d893acc0",
+    "size": 385475840,
+    "elf_machine": "aarch64"
+  },
+  "main_py_sha256": "b25f66875e44aa3e7cdd88d5e21f4a90d0f26ded14e32dc8bdd557d0e98226a3",
+  "zip": {
+    "name": "runtime.zip",
+    "sha256": "239eeff8a318f19e5da4304f653750dc09ee1688963ebebf91c45345c6512b46",
+    "size": 180494468,
+    "unzipped_size": 385489371,
+    "sha256_b64": "I57v+KMY8Z5dpDBPZTdQ3AnuFoiWPr6/kcRTRcZRK0Y="
+  },
+  "limits": {
+    "zip_max": 262144000,
+    "unzipped_max": 786432000
+  },
+  "note": "claude --version cannot run on the build host (arm64 Linux binary); runtime op=selftest reports it."
+}

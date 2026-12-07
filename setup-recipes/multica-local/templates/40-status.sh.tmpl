@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# 40-multica-local-status: check that Multica's containers are up and that it answers on this computer. Writes: none.
+# Written by a Crew agent from the Agent Space setup recipe multica-local. Read it before you run it.
+set -euo pipefail
+cd "{{install_dir}}"
+docker compose -f docker-compose.selfhost.yml ps
+grep '^MULTICA_IMAGE_TAG=' .env || echo "MULTICA_IMAGE_TAG is not set in .env (the user guide §3.2 pins it to v0.11.0)"
+echo "GET http://localhost:8080/health"
+curl -fsS http://localhost:8080/health || echo "FAILED: /health did not answer"
+echo
+echo "GET http://localhost:8080/readyz"
+curl -fsS http://localhost:8080/readyz || echo "FAILED: /readyz did not answer"
+echo

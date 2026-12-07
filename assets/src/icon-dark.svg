@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Agent Space dark">
+  <!-- Store icon source, dark variant: full-bleed and opaque. Rendered to assets/icon-dark.png. -->
+  <rect width="512" height="512" fill="#081723"/>
+  <circle cx="256" cy="256" r="154" fill="none" stroke="#7ef2df" stroke-width="28"/>
+  <path d="M154 302 222 234l54 42 82-92" fill="none" stroke="#f4fbff" stroke-linecap="round" stroke-linejoin="round" stroke-width="30"/>
+  <circle cx="154" cy="302" r="18" fill="#f4fbff"/>
+  <circle cx="222" cy="234" r="18" fill="#f4fbff"/>
+  <circle cx="276" cy="276" r="18" fill="#f4fbff"/>
+  <circle cx="358" cy="184" r="18" fill="#f4fbff"/>
+</svg>

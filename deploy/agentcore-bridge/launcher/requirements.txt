@@ -1,0 +1,9 @@
+# Bridge-side launcher dependencies, installed on w2 with: pip install --require-hashes --only-binary=:all: -r requirements.txt
+# Hashes are the PyPI sha256 of each py3-none-any wheel, read from https://pypi.org/pypi/<pkg>/<ver>/json on 2026-11-25.
+boto3==1.44.11 --hash=sha256:a39a4d09ee47ab9a12e1dccf14b184d6002c5ae699d9205fda119aac69910119  # requires_python >=3.10
+botocore==1.44.11 --hash=sha256:441c5ebbad9bb2911120d12bda448d4b55793fc52fc7425d9392ebb02f4814a4  # requires_python >=3.10
+s3transfer==0.19.3 --hash=sha256:24eb7535804306355e31c952a90022bf5b2f9d760f9a11062c7493a217c08553  # requires_python >=3.10
+jmespath==1.1.0 --hash=sha256:a5663118de4908c91729bea0acadca56526eb2698e83de10cd116ae0f4e97c64  # requires_python >=3.9
+python-dateutil==2.9.0.post0 --hash=sha256:a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427  # requires_python !=3.0.*,!=3.1.*,!=3.2.*,>=2.7
+six==1.17.0 --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274  # requires_python !=3.0.*,!=3.1.*,!=3.2.*,>=2.7
+urllib3==2.8.0 --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3  # requires_python >=3.10

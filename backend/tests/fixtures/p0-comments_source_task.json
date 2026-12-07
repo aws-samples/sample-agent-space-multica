@@ -1,0 +1,26 @@
+{
+ "label": "child-comments",
+ "method": "GET",
+ "path": "/api/issues/00000011-0000-4000-8000-000000000011/comments",
+ "status": 200,
+ "response": [
+  {
+   "id": "00000013-0000-4000-8000-000000000013",
+   "issue_id": "00000011-0000-4000-8000-000000000011",
+   "author_type": "agent",
+   "author_id": "0000001a-0000-4000-8000-00000000001a",
+   "content": "P0 stub completed task.\nATTEMPT-RESULT {\"attempt_id\":\"00000012-0000-4000-8000-000000000012\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"8506b665e5eecb641ab2eb2edaee540b180d4add\",\"branch\":\"agent/e1a-00000011\"}",
+   "type": "comment",
+   "parent_id": null,
+   "created_at": "2026-11-19T08:12:20Z",
+   "updated_at": "2026-11-19T08:12:20Z",
+   "revision": 1,
+   "resolved_at": null,
+   "resolved_by_type": null,
+   "resolved_by_id": null,
+   "source_task_id": "00000012-0000-4000-8000-000000000012",
+   "reactions": [],
+   "attachments": []
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# 00-multica-local-tools: show the versions of the tools the official install needs. Writes: none.
+# Written by a Crew agent from the Agent Space setup recipe multica-local. Read it before you run it.
+set -euo pipefail
+docker --version
+docker compose version
+docker info >/dev/null && echo "Docker is running"
+git --version
+openssl version

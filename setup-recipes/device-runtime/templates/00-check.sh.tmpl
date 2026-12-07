@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# 00-device-runtime-check: show the CLI version and check that this computer reaches Multica. Writes: none.
+# Written by a Crew agent from the Agent Space setup recipe device-runtime. Read it before you run it.
+set -euo pipefail
+"{{cli_path}}" version
+echo "GET {{server_url}}/health"
+curl -fsS "{{server_url}}/health"
+echo

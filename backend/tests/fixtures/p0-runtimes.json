@@ -1,0 +1,46 @@
+{
+ "label": "list-runtimes",
+ "method": "GET",
+ "path": "/api/runtimes",
+ "status": 200,
+ "response": [
+  {
+   "id": "0000001d-0000-4000-8000-00000000001d",
+   "workspace_id": "0000001b-0000-4000-8000-00000000001b",
+   "daemon_id": "00000001-0000-4000-8000-000000000001",
+   "name": "Claude (build-host)",
+   "custom_name": null,
+   "runtime_mode": "local",
+   "provider": "claude",
+   "launch_header": "claude (stream-json)",
+   "status": "online",
+   "device_info": "build-host · 2.1.0 (Claude Code)",
+   "metadata": {
+    "capabilities": [
+     "force-recheck-v1",
+     "skill-bundles-v1",
+     "coalesced-comments-v1",
+     "local-worktree-v1",
+     "source_context_quick_create_v1",
+     "rpc-v1",
+     "platform-skill-v1",
+     "checkout-keeps-work-v1",
+     "joined-wakeups-v1",
+     "workflow-status-rules-v1",
+     "cli-comment-steer-v1"
+    ],
+    "cli_version": "0.11.0",
+    "launched_by": "",
+    "version": "2.1.0 (Claude Code)"
+   },
+   "owner_id": "0000001e-0000-4000-8000-00000000001e",
+   "visibility": "private",
+   "shared_with": [],
+   "profile_id": null,
+   "max_concurrent_tasks": null,
+   "last_seen_at": "2026-11-19T08:05:08Z",
+   "created_at": "2026-11-19T08:01:15Z",
+   "updated_at": "2026-11-19T08:01:15Z"
+  }
+ ]
+}

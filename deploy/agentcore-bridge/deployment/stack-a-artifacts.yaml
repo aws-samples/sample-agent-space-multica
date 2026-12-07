@@ -1,0 +1,81 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+# Stack A (reference template): the artifact bucket for runtime.zip (stack B) and bridge-bundle.tgz (stack C).
+# Adapt it to your own needs; see ../HOW_IT_WORKS.md. Owner and environment tags come from the stack-level tags.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Agent Space for Multica AgentCore bridge - artifact bucket for the runtime ZIP and the bridge bundle (reference template).
+
+Parameters:
+  DeploymentId:
+    Type: String
+    AllowedPattern: "^asx-acd-[0-9]{8}t[0-9]{4}z$"
+  ExpiresAt:
+    Type: String
+    AllowedPattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+
+Resources:
+  ArtifactBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Metadata:
+      # Holds only the deployment's own bundles, written by provision.sh and read by this deployment's roles.
+      # Server access logs would need a second bucket that fails the same rule; use CloudTrail S3 data events
+      # at the account level if object reads must be audited.
+      guard: {SuppressedRules: [S3_BUCKET_LOGGING_ENABLED]}
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W35, reason: "Holds only this deployment's bundles; access logs need a second bucket that fails the same rule; use CloudTrail S3 data events to audit reads (see SECURITY_NOTES.md)"}
+      checkov:
+        skip:
+          - {id: CKV_AWS_18, comment: "Holds only this deployment's bundles; access logs need a second bucket that fails the same rule; use CloudTrail S3 data events to audit reads (see SECURITY_NOTES.md)"}
+    Properties:
+      BucketName: !Sub "${DeploymentId}-${AWS::AccountId}"
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+            BucketKeyEnabled: true
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      Tags:
+        - {Key: Project, Value: agent-space-x}
+        - {Key: Purpose, Value: agentcore-bridge}
+        - {Key: DeploymentId, Value: !Ref DeploymentId}
+        - {Key: ExpiresAt, Value: !Ref ExpiresAt}
+
+  ArtifactBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Metadata:
+      # The statement below denies every non-TLS request to the bucket and its objects. The rule only accepts
+      # a byte-identical statement (no Sid, Resource "*"), so it reports this equivalent one as a failure.
+      guard: {SuppressedRules: [S3_BUCKET_SSL_REQUESTS_ONLY]}
+    Properties:
+      Bucket: !Ref ArtifactBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt ArtifactBucket.Arn
+              - !Sub "${ArtifactBucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+Outputs:
+  BucketName:
+    Value: !Ref ArtifactBucket
+  ArtifactKey:
+    Value: !Sub "${DeploymentId}/runtime.zip"

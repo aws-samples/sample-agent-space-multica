@@ -1,0 +1,44 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+# EC2 runner daemon (stack-runner.yaml). Installed by install-runner.sh from the runner bundle; settings from bridge.env.
+[Unit]
+Description=Agent Space for Multica EC2 runner (multica daemon, profile runner, Claude Code on Bedrock)
+After=network-online.target
+Wants=network-online.target
+# A daemon that cannot register exits; restart once a minute and give up after 10 failed starts in 30 minutes,
+# i.e. about 10 minutes after boot when Multica is unreachable (the unit then shows "failed"). The instance has no
+# SSM: a reboot (aws ec2 reboot-instances, printed by provision.sh net / verify) tries again.
+StartLimitIntervalSec=1800
+StartLimitBurst=10
+
+[Service]
+User=mdaemon
+Group=mdaemon
+EnvironmentFile=/etc/asx-runner/bridge.env
+WorkingDirectory=/srv/asx-runner/home
+Environment=HOME=/srv/asx-runner/home
+Environment=PATH=/opt/asx-runner/bin:/usr/bin:/bin
+Environment=MULTICA_BIN=/opt/asx-runner/bin/multica
+# Claude Code calls Bedrock with the instance role, which may only call the one inference profile in ModelId.
+Environment=CLAUDE_CODE_USE_BEDROCK=1
+Environment=DISABLE_AUTOUPDATER=1
+# "+": runs as root, so it can read the PAT from Secrets Manager and write the 0600 profile owned by mdaemon.
+ExecStartPre=+/opt/asx-runner/venv/bin/python3 -I /opt/asx-runner/lib/asx_acb_host.py write-profile
+# start-runner-daemon.sh sets --device-name ec2-<RUNNER_NAME> (RUNNER_NAME = <deployment>-rt-<purpose>).
+ExecStart=/opt/asx-runner/lib/start-runner-daemon.sh --profile runner
+Restart=on-failure
+RestartSec=60
+StandardOutput=append:/var/log/asx-runner/daemon.log
+StandardError=append:/var/log/asx-runner/daemon.log
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/srv/asx-runner /var/lib/asx-runner /var/log/asx-runner
+
+[Install]
+WantedBy=multi-user.target

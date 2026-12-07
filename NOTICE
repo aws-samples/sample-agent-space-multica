@@ -1,0 +1,17 @@
+Agent Space Multica
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+This sample is licensed under the MIT No Attribution License (MIT-0); see LICENSE.
+It is sample code for demonstration and evaluation only, not for production use.
+
+The built ESM frontend externalizes React and Kiro Crew App Kit modules supplied by the host; those host components are not redistributed in this app bundle.
+
+Third-party software this sample works with but does not include. It is downloaded from its official source at
+deploy time, keeps its own license, and you must accept that license yourself:
+- Multica (https://github.com/multica-ai/multica): the control plane images (ghcr.io/multica-ai/multica-backend,
+  multica-web, pinned by digest) and the Multica CLI release archive (checked against its sha256). Licensed under the
+  Multica License: Apache-2.0 with additional conditions (Part I, among them limits on hosted or embedded commercial
+  use, keeping Multica's branding, and attribution). See LICENSE in the Multica repository at tag v0.11.0.
+- Claude Code CLI: bundled in the claude-agent-sdk wheel (PyPI) that the EC2 runner and AgentCore templates download
+  and check against its published sha256. The SDK is MIT-licensed; the bundled Claude Code CLI is subject to
+  Anthropic's own terms (https://www.anthropic.com/legal/commercial-terms).

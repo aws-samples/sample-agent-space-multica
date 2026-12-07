@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "device-runtime",
+  "status": "pilot",
+  "title": { "en": "This computer as a runtime", "zh-CN": "把这台电脑接成运行时" },
+  "summary": {
+    "en": "Sign this computer's Multica CLI (v0.11.0) in to your Multica and start a daemon named device-<name>, so agents can run here.",
+    "zh-CN": "用这台电脑上的 Multica CLI（v0.11.0）登录到你的 Multica，再用 device-<名字> 这个设备名启动 daemon，让 agent 能在这台电脑上跑。"
+  },
+  "when": {
+    "en": "Work that needs this computer's files, tools or network, while it stays on and online.",
+    "zh-CN": "要用这台电脑上的文件、工具或网络的活，而且这台电脑在任务运行期间一直开着、在线。"
+  },
+  "not_for": {
+    "en": "Work that must go on while this computer is closed: use a cloud runtime instead.",
+    "zh-CN": "合上电脑也要继续跑的活：请改用云上的运行时。"
+  },
+  "time": { "en": "About 10 minutes once the CLI is installed", "zh-CN": "装好 CLI 后约 10 分钟" },
+  "requires": [
+    { "id": "cli", "text": { "en": "The Multica CLI v0.11.0 is on this computer, downloaded from the v0.11.0 release and checked against its checksums.txt (user guide §3.2).", "zh-CN": "这台电脑上有 Multica CLI v0.11.0：从 v0.11.0 发布页下载，并按 checksums.txt 核对过（用户指南 §3.2）。" }, "check": "templates/00-check.sh.tmpl" },
+    { "id": "reachable", "text": { "en": "This computer can open your Multica's API address (/health answers).", "zh-CN": "这台电脑能打开你 Multica 的 API 地址（/health 有回应）。" }, "check": "templates/00-check.sh.tmpl" },
+    { "id": "account", "text": { "en": "You can sign in to that Multica in this computer's browser and are a member of the workspace.", "zh-CN": "你能在这台电脑的浏览器里登录那个 Multica，并且是这个 workspace 的成员。" } }
+  ],
+  "work_dir": "~/agent-space-device",
+  "deploy_refs": [],
+  "external": [],
+  "questions": [
+    { "id": "cli_path", "ask": { "en": "The full path of the v0.11.0 multica binary, starting with / (echo \"$HOME\" prints where your home folder is).", "zh-CN": "v0.11.0 的 multica 可执行文件的完整路径，以 / 开头（echo \"$HOME\" 会显示你的主目录在哪里）。" }, "pattern": "^/[A-Za-z0-9._/-]+$", "goes_to": "templates" },
+    { "id": "server_url", "ask": { "en": "Your Multica API address as this computer reaches it: http://localhost:8080 for an official install here, http://127.0.0.1:8080 for the AWS private mode with the port forwards open, https://<domain> for the public mode.", "zh-CN": "这台电脑访问你 Multica API 用的地址：本机官方安装是 http://localhost:8080；AWS 内网模式开着端口转发时是 http://127.0.0.1:8080；公网模式是 https://<域名>。" }, "pattern": "^(https://[A-Za-z0-9.-]+(:[0-9]+)?|http://(localhost|127\\.0\\.0\\.1)(:[0-9]+)?)$", "goes_to": "templates" },
+    { "id": "app_url", "ask": { "en": "Multica's web address: http://localhost:3000, http://127.0.0.1:3000 or https://<domain>, matching the API address.", "zh-CN": "Multica 的网页地址：http://localhost:3000、http://127.0.0.1:3000 或 https://<域名>，和 API 地址对应。" }, "pattern": "^(https://[A-Za-z0-9.-]+(:[0-9]+)?|http://(localhost|127\\.0\\.0\\.1)(:[0-9]+)?)$", "goes_to": "templates" },
+    { "id": "device_user", "ask": { "en": "A short name for this computer: lower-case letters, digits and '-'. The runtime is called device-<name>.", "zh-CN": "这台电脑的短名：小写字母、数字和 -。运行时会叫 device-<短名>。" }, "pattern": "^[a-z0-9-]{1,30}$", "goes_to": "templates" }
+  ],
+  "steps": [
+    { "id": "check", "template": "templates/00-check.sh.tmpl", "writes": "none" },
+    { "id": "setup", "template": "templates/10-setup.sh.tmpl", "writes": "remote" },
+    { "id": "daemon", "template": "templates/20-daemon.sh.tmpl", "writes": "local" },
+    { "id": "status", "template": "templates/30-status.sh.tmpl", "writes": "none" }
+  ],
+  "acceptance": [
+    { "id": "daemon", "how": "script", "template": "templates/30-status.sh.tmpl", "expect": { "en": "The daemon is running.", "zh-CN": "daemon 在运行。" } },
+    { "id": "online", "how": "app", "expect": { "en": "Agent Space's Agents page shows the runtime device-<name> online.", "zh-CN": "Agent Space 的 Agents 页上，运行时 device-<短名> 显示在线。" } },
+    { "id": "trial", "how": "user", "expect": { "en": "After you create an agent on it in Multica, a small step handed to that agent comes back once.", "zh-CN": "在 Multica 里给它建一个 agent 后，交给这个 agent 的一个小任务，结果回来了一次。" } }
+  ],
+  "cleanup": {
+    "template": "templates/90-stop.sh.tmpl",
+    "writes": "local",
+    "removes": {
+      "en": "Stops the daemon. The runtime stays in Multica and shows offline; remove it there if you want. The CLI's sign-in stays on this computer.",
+      "zh-CN": "停掉 daemon。运行时在 Multica 里保留、显示离线，要删就在 Multica 里删。CLI 的登录状态留在这台电脑上。"
+    }
+  },
+  "aws_commands": []
+}

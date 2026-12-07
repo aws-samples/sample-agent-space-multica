@@ -1,0 +1,8 @@
+# gitleaks findings reviewed and judged not to be secrets. Fingerprints in the `gitleaks dir` form
+# (<path>:<rule>:<line>), paths relative to this repository's root, line numbers of the current files.
+# A history scan (`gitleaks git`) puts the commit id in front; add those lines after the first commit.
+# See SECURITY_NOTES.md, "Secret scanning".
+# apiSgId: the placeholder security group id sg-0123456789abcdef0 in a test fixture
+deploy/agentcore-bridge/tests/test_runner_and_params.py:generic-api-key:72
+# apiSgId: the same placeholder security group id in the deploy wizard test
+ui/tests/deploywizard.test.ts:generic-api-key:120

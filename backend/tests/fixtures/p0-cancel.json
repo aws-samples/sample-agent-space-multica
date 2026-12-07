@@ -1,0 +1,50 @@
+{
+ "label": "cancel-running",
+ "method": "POST",
+ "path": "/api/tasks/0000000d-0000-4000-8000-00000000000d/cancel",
+ "status": 200,
+ "response": {
+  "id": "0000000d-0000-4000-8000-00000000000d",
+  "agent_id": "0000001a-0000-4000-8000-00000000001a",
+  "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+  "issue_id": "00000008-0000-4000-8000-000000000008",
+  "workspace_id": "0000001b-0000-4000-8000-00000000001b",
+  "status": "completed",
+  "priority": 2,
+  "dispatched_at": "2026-11-19T08:05:24Z",
+  "started_at": "2026-11-19T08:05:25Z",
+  "completed_at": "2026-11-19T08:05:25Z",
+  "result": {
+   "output": "P0 stub completed task.\nATTEMPT-RESULT {\"attempt_id\":\"0000000d-0000-4000-8000-00000000000d\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"1b75f0b30c5d94c6f16307ae8e1eb0155c1dbc9b\",\"branch\":\"agent/e1a-00000002\"}",
+   "pr_url": "",
+   "session_id": "p0-stub-0000000d-0000-4000-8000-00000000000d",
+   "work_dir": "/srv/multica/mdaemon/workspaces/demo-00000000001b/task-4-00000000000d/workdir"
+  },
+  "error": null,
+  "attempt": 1,
+  "max_attempts": 2,
+  "created_at": "2026-11-19T08:05:24Z",
+  "work_dir": "/srv/multica/mdaemon/workspaces/demo-00000000001b/task-4-00000000000d/workdir",
+  "relative_work_dir": "demo-00000000001b/task-4-00000000000d/workdir",
+  "delivered_comment_ids": [],
+  "kind": "direct",
+  "attribution": {
+   "source": "direct_human",
+   "precise": true,
+   "initiator": {
+    "id": "0000001c-0000-4000-8000-00000000001c",
+    "name": "demo-user",
+    "email": "demo-user@example.com"
+   },
+   "originator": {
+    "id": "0000001c-0000-4000-8000-00000000001c",
+    "name": "demo-user",
+    "email": "demo-user@example.com"
+   },
+   "evidence": {
+    "kind": "issue_assignment",
+    "ref_id": "00000008-0000-4000-8000-000000000008"
+   }
+  }
+ }
+}

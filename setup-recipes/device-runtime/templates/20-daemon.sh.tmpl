@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# 20-device-runtime-daemon: restart the daemon with the device name Agent Space reads (device-{{device_user}}). Writes: local.
+# Written by a Crew agent from the Agent Space setup recipe device-runtime. Read it before you run it.
+set -euo pipefail
+confirm() { printf '%s\nType yes to continue: ' "$1"; read -r answer; [ "$answer" = yes ] || { echo "Not confirmed; nothing was changed."; exit 1; }; }
+confirm "This stops the Multica daemon on this computer and starts it again as device-{{device_user}}. A task running on it now would stop."
+"{{cli_path}}" daemon stop
+"{{cli_path}}" daemon start --device-name "device-{{device_user}}"

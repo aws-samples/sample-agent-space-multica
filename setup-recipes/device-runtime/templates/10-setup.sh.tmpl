@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# 10-device-runtime-setup: point the CLI at your Multica, sign in in the browser, and let it start the daemon as device-{{device_user}}. Writes: remote.
+# Written by a Crew agent from the Agent Space setup recipe device-runtime. Read it before you run it.
+# The sign-in happens in your browser; the token stays in the CLI's own config on this computer.
+# MULTICA_DAEMON_DEVICE_NAME names the daemon that setup starts, so no runtime with the default name is registered.
+set -euo pipefail
+confirm() { printf '%s\nType yes to continue: ' "$1"; read -r answer; [ "$answer" = yes ] || { echo "Not confirmed; nothing was changed."; exit 1; }; }
+confirm "This configures the Multica CLI for {{server_url}} (web {{app_url}}), opens the browser to sign in, and starts a daemon named device-{{device_user}} that registers this computer as a runtime in Multica."
+MULTICA_DAEMON_DEVICE_NAME="device-{{device_user}}" "{{cli_path}}" setup self-host --server-url "{{server_url}}" --app-url "{{app_url}}"

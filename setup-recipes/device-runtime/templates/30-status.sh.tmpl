@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# 30-device-runtime-status: show whether the daemon is running. Writes: none.
+# Written by a Crew agent from the Agent Space setup recipe device-runtime. Read it before you run it.
+set -euo pipefail
+"{{cli_path}}" daemon status

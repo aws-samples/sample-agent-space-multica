@@ -1,0 +1,154 @@
+{
+  "name": "agent-space-multica",
+  "version": "0.5.6",
+  "displayName": "Agent Space",
+  "description": "Hand a step to a cloud or teammate agent, and get the verified result back into your Kiro Crew flow, exactly once.",
+  "author": "Amazon Web Services",
+  "license": "MIT-0",
+  "minKiroCrewVersion": "0.13.0",
+  "tags": [
+    "agents",
+    "automation",
+    "orchestration",
+    "multica"
+  ],
+  "highlights": [
+    "Records the step locally before anything is sent, so it is never handed off twice, then creates a Multica issue assigned to one agent",
+    "The task board says what each hand-off is doing; a task's details show what came back first, then the flow; you can cancel, rerun, or hand off a new task",
+    "When Multica is unreachable, the app says not connected or not available instead of showing stale or made-up data",
+    "Speaks English and Simplified Chinese, and switches with Kiro Crew's language setting",
+    "A task board that says, for every hand-off, what came back, whether it is done and what needs you; the same states in the app, in any Bot's chat and on the Bot's Dashboard",
+    "A Bot can hand off and follow tasks from its own chat through the app's MCP tools; confirming, cancelling or rerunning needs your consent. Once you approve notifications and Bot wake-ups, the app can ring the bell and wake that Bot when a task needs you (not yet verified on a live gateway)"
+  ],
+  "useCases": [
+    "Hand one local step to a Multica agent and resume the step once its task really finished",
+    "See where a cross-resource task is stuck: task status, failure_reason, runtime online state, run_outcome",
+    "Cancel or rerun a task whose runtime went offline while it was still running",
+    "Let a Bot hand a step to Multica from its own chat and continue once the verified result is back"
+  ],
+  "configuration": [
+    "Open the app, enter your Multica address and workspace ID, then sign in once in your browser; the app requests a 30-day token for you",
+    "Prefer a token you made yourself? Paste a short-lived personal access token instead",
+    "Either way the token is checked with GET /api/me and read only by the app backend; it is never returned to the browser",
+    "Coming soon: let the app find your Multica in your own AWS account and start it when you need it"
+  ],
+  "iconPath": "assets/icon.png",
+  "iconPathDark": "assets/icon-dark.png",
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/screenshots/01-task-desk.png",
+    "assets/screenshots/02-task-detail.png",
+    "assets/screenshots/03-verified-files.png",
+    "assets/screenshots/04-task-desk-zh-dark.png"
+  ],
+  "links": [
+    {
+      "label": "Source",
+      "url": "https://github.com/<owner>/<repo>"
+    },
+    {
+      "label": "README",
+      "url": "https://github.com/<owner>/<repo>#readme"
+    }
+  ],
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/agent-space-multica",
+        "label": "Agent Space",
+        "icon": "Activity"
+      }
+    ],
+    "sidebar": {
+      "section": "Apps",
+      "order": 11
+    },
+    "loading": {
+      "layout": "split"
+    }
+  },
+  "credentialMasks": [
+    "secrets/"
+  ],
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "type": "python",
+    "port": "auto",
+    "healthCheck": "/health",
+    "routes": "/apps/agent-space-multica/api"
+  },
+  "crons": [
+    {
+      "name": "reconcile-backstop",
+      "every": 180,
+      "script": "backend/cron_job.py:run",
+      "silent": true,
+      "persistent_session": false,
+      "timeout": 60,
+      "timeout_secs": 90
+    }
+  ],
+  "mcpServers": {
+    "agent-space": {
+      "command": "python3",
+      "args": [
+        "backend/mcp_server.py"
+      ],
+      "x-kirocrew-session-label": true
+    }
+  },
+  "skills": [
+    "skills/agent-space-tasks",
+    "skills/agent-space-setup"
+  ],
+  "notifications": {
+    "channels": [
+      {
+        "id": "needs-you",
+        "name": "Needs you",
+        "icon": "Bell",
+        "defaultPriority": "default"
+      }
+    ]
+  },
+  "permissions": {
+    "api": [
+      "/apps/agent-space-multica/api",
+      "/apps/agent-space-multica/api/*",
+      "/api/member-records/*",
+      "/api/members"
+    ],
+    "storage": true,
+    "network": true,
+    "cron": true,
+    "bots": [
+      "read",
+      "wake"
+    ],
+    "chatLaunch": {
+      "keyPrefix": "agent-space-multica-",
+      "agents": [
+        "kirocrew"
+      ],
+      "memoryModes": [
+        "persistent"
+      ]
+    }
+  },
+  "l10n": {
+    "zh-CN": {
+      "displayName": "Agent Space",
+      "description": "把活交出去，结果自己回来：本地一步交给云上或同事的 agent，任务真正结束、结论核对过，才回到你的流程，而且只回来一次。",
+      "pageLabel": "Agent Space",
+      "highlights": [
+        "交出前先在本地记一笔，同一步不会交出两次；再在 Multica 建 issue，明确指派给一个 agent",
+        "任务台说清每次交出；详情先讲返回了什么，再看流转图；可以取消、重跑或交新任务",
+        "连不上 Multica 时如实显示未连接或暂不可用，不拿旧数据或假数据充数",
+        "界面有中文和英文，跟着 Kiro Crew 的语言设置切换",
+        "任务台把每次交出说清楚：返回了什么、算不算完成、哪些等你处理；App、任意 Bot 的对话和 Bot 仪表盘说法一致",
+        "Bot 可以在它自己的对话里用 App 的 MCP 工具交出、跟进；确认、取消、重跑都要你同意。批准通知和叫醒 Bot 之后，任务需要你时 App 可以响铃并叫醒发起它的 Bot（真实网关上还没验证）"
+      ]
+    }
+  }
+}

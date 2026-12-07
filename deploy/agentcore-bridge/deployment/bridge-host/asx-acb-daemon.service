@@ -1,0 +1,43 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+# AgentCore bridge daemon (stack C). Installed by install.sh from the bridge bundle; settings from bridge.env.
+[Unit]
+Description=Agent Space for Multica AgentCore bridge (multica daemon, profile agentcore)
+After=network-online.target
+Wants=network-online.target
+# A daemon that cannot register exits; back off, and give up after 10 failed starts in 30 minutes
+# (the unit then shows "failed"; a reboot of the instance tries again).
+StartLimitIntervalSec=1800
+StartLimitBurst=10
+
+[Service]
+User=mbridge
+Group=mbridge
+EnvironmentFile=/etc/asx-acb/bridge.env
+WorkingDirectory=/srv/asx-acb/home
+Environment=HOME=/srv/asx-acb/home
+# No /usr/local/bin: the daemon's "claude" is the launcher, never a real Claude Code.
+Environment=PATH=/opt/asx-acb/bin:/usr/bin:/bin
+Environment=MULTICA_CLAUDE_PATH=/opt/asx-acb/bin/agentcore-launcher
+Environment=MULTICA_AGENT_TIMEOUT=7h40m
+Environment=ASX_ACB_STATE_DB=/var/lib/asx-acb/launcher.db
+Environment=ASX_ACB_MULTICA_BIN=/opt/asx-acb/bin/multica
+# "+": runs as root, so it can read the PAT from Secrets Manager and write the 0600 profile owned by mbridge.
+ExecStartPre=+/opt/asx-acb/venv/bin/python3 -I /opt/asx-acb/lib/asx_acb_host.py write-profile
+ExecStart=/opt/asx-acb/bin/multica daemon start --foreground --no-auto-update --no-auto-reload --profile agentcore --device-name ${ASX_ACB_DEVICE_NAME}
+Restart=on-failure
+RestartSec=60
+StandardOutput=append:/var/log/asx-acb/daemon.log
+StandardError=append:/var/log/asx-acb/daemon.log
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/srv/asx-acb /var/lib/asx-acb /var/log/asx-acb
+
+[Install]
+WantedBy=multi-user.target

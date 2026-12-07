@@ -1,0 +1,8 @@
+[
+  {"ParameterKey": "DeploymentName", "ParameterValue": "demo"},
+  {"ParameterKey": "AdminEmail", "ParameterValue": "you@example.com"},
+  {"ParameterKey": "ExposureMode", "ParameterValue": "private"},
+  {"ParameterKey": "InstanceType", "ParameterValue": "t3.medium"},
+  {"ParameterKey": "VpcCidr", "ParameterValue": "10.80.0.0/24"},
+  {"ParameterKey": "DataVolumeSize", "ParameterValue": "30"}
+]

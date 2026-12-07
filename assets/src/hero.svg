@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Agent Space: hand off a step, get the verified result back, exactly once">
+  <!-- Store hero source (16:9). Rendered to assets/hero.png. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1c2c"/>
+      <stop offset="1" stop-color="#17324d"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#5dd8c5"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <g transform="translate(120 132) scale(0.27)">
+      <circle cx="256" cy="256" r="154" fill="none" stroke="#5dd8c5" stroke-width="28"/>
+      <path d="M154 302 222 234l54 42 82-92" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="30"/>
+      <circle cx="154" cy="302" r="18" fill="#ffffff"/>
+      <circle cx="222" cy="234" r="18" fill="#ffffff"/>
+      <circle cx="276" cy="276" r="18" fill="#ffffff"/>
+      <circle cx="358" cy="184" r="18" fill="#ffffff"/>
+    </g>
+    <text x="270" y="222" fill="#ffffff" font-size="76" font-weight="700">Agent Space</text>
+    <text x="124" y="330" fill="#d7e6f2" font-size="44" font-weight="500">Hand off a step. Get the verified result back,</text>
+    <text x="124" y="390" fill="#d7e6f2" font-size="44" font-weight="500">exactly once.</text>
+
+    <g font-size="30" font-weight="600" text-anchor="middle">
+      <rect x="124" y="540" width="360" height="150" rx="22" fill="#10283d" stroke="#5dd8c5" stroke-width="3"/>
+      <text x="304" y="605" fill="#ffffff">Your Kiro Crew flow</text>
+      <text x="304" y="648" fill="#9fb8cc" font-size="24" font-weight="400">records the step first</text>
+
+      <rect x="620" y="540" width="360" height="150" rx="22" fill="#10283d" stroke="#5dd8c5" stroke-width="3"/>
+      <text x="800" y="605" fill="#ffffff">Multica agent</text>
+      <text x="800" y="648" fill="#9fb8cc" font-size="24" font-weight="400">cloud or a teammate's machine</text>
+
+      <rect x="1116" y="540" width="360" height="150" rx="22" fill="#10283d" stroke="#5dd8c5" stroke-width="3"/>
+      <text x="1296" y="605" fill="#ffffff">Verified result</text>
+      <text x="1296" y="648" fill="#9fb8cc" font-size="24" font-weight="400">you confirm, the step resumes</text>
+    </g>
+    <path d="M490 615H612" stroke="#5dd8c5" stroke-width="5" marker-end="url(#arrow)"/>
+    <path d="M986 615H1108" stroke="#5dd8c5" stroke-width="5" marker-end="url(#arrow)"/>
+    <path d="M1296 700V770H304V700" fill="none" stroke="#5dd8c5" stroke-width="4" stroke-dasharray="12 10" marker-end="url(#arrow)"/>
+    <text x="800" y="812" fill="#9fb8cc" font-size="26" text-anchor="middle">back into your flow, once</text>
+  </g>
+</svg>

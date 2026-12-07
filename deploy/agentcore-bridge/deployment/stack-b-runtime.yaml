@@ -1,0 +1,160 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+# Stack B (reference template): AgentCore execution role + AgentCore Runtime running runtime/main.py and Claude Code.
+# Adapt it to your own needs; see ../HOW_IT_WORKS.md. Owner and environment tags come from the stack-level tags.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Agent Space for Multica AgentCore bridge - execution role, AgentCore Runtime (Claude Code on Bedrock) and an optional
+  invoke/stop policy on an existing instance role (reference template). Least privilege, one runtime ARN.
+
+Parameters:
+  DeploymentId:
+    Type: String
+    AllowedPattern: "^asx-acd-[0-9]{8}t[0-9]{4}z$"
+  RuntimeName:
+    Type: String
+    AllowedPattern: "^asx_acd_[0-9]{8}t[0-9]{4}z$"
+  ExpiresAt:
+    Type: String
+  ArtifactBucket:
+    Type: String
+  ArtifactVersionId:
+    Type: String
+  BridgeRoleName:
+    Type: String
+    Default: ""
+    Description: >-
+      Optional: name of an existing instance role that runs the bridge on a shared host. Leave empty
+      when the bridge runs on stack C (stack-c-bridge.yaml), which carries its own invoke/stop policy.
+  ModelId:
+    Type: String
+    Description: The inference profile the runtime may call (its ASX_ALLOWED_MODELS), e.g. a cross-region Claude profile.
+  FoundationModelId:
+    Type: String
+    Description: >-
+      The foundation model behind ModelId. The role allows it in any region, but only through ModelId
+      (bedrock:InferenceProfileArn), so however many regions the profile routes to, every one works.
+
+Conditions:
+  HasBridgeRole: !Not [!Equals [!Ref BridgeRoleName, ""]]
+
+Resources:
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Metadata:
+      cfn_nag:
+        rules_to_suppress:
+          - {id: W28, reason: "Fixed DeploymentId-prefixed name, documented in DEPLOY.md so operators can find and audit the role; renaming would replace it (see SECURITY_NOTES.md)"}
+    Properties:
+      RoleName: !Sub "${DeploymentId}-exec"
+      Description: AgentCore execution role for the P3b dispatch runtime
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: bedrock-agentcore.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+              ArnLike:
+                aws:SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:runtime/${RuntimeName}-*"
+      ManagedPolicyArns: [!Ref ExecutionRolePolicy]
+      Tags:
+        - {Key: Project, Value: agent-space-x}
+        - {Key: Purpose, Value: agentcore-bridge}
+        - {Key: DeploymentId, Value: !Ref DeploymentId}
+        - {Key: ExpiresAt, Value: !Ref ExpiresAt}
+
+  ExecutionRolePolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: "AgentCore runtime - read one deployment artifact, write its own logs, invoke one inference profile"
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: ReadOneDeploymentArtifact
+            Effect: Allow
+            Action: ["s3:GetObject", "s3:GetObjectVersion"]
+            Resource: !Sub "arn:${AWS::Partition}:s3:::${ArtifactBucket}/${DeploymentId}/runtime.zip"
+          - Sid: RuntimeLogGroup
+            Effect: Allow
+            Action: ["logs:CreateLogGroup", "logs:DescribeLogStreams"]
+            Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/bedrock-agentcore/runtimes/${RuntimeName}-*"
+          - Sid: RuntimeLogStreams
+            Effect: Allow
+            Action: ["logs:CreateLogStream", "logs:PutLogEvents"]
+            Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/bedrock-agentcore/runtimes/${RuntimeName}-*:log-stream:*"
+          - Sid: InvokeOneInferenceProfile
+            Effect: Allow
+            Action: ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"]
+            Resource: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${ModelId}"
+          - Sid: InvokeFoundationModelOnlyThroughThatProfile
+            Effect: Allow
+            Action: ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"]
+            # Any region the profile routes to (a cross-region profile can route to two, three or more), and only
+            # through that one profile: the condition below.
+            Resource: !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/${FoundationModelId}"
+            Condition:
+              StringEquals:
+                bedrock:InferenceProfileArn: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${ModelId}"
+
+  Runtime:
+    Type: AWS::BedrockAgentCore::Runtime
+    Properties:
+      AgentRuntimeName: !Ref RuntimeName
+      Description: Claude Code executor for the Multica AgentCore bridge (P3b)
+      RoleArn: !GetAtt ExecutionRole.Arn
+      AgentRuntimeArtifact:
+        CodeConfiguration:
+          Code:
+            S3:
+              Bucket: !Ref ArtifactBucket
+              Prefix: !Sub "${DeploymentId}/runtime.zip"
+              VersionId: !Ref ArtifactVersionId
+          Runtime: PYTHON_3_13
+          EntryPoint: [main.py]
+      ProtocolConfiguration: HTTP
+      # PUBLIC: Claude Code runs with --permission-mode bypassPermissions (runtime/main.py), so an agent's tools reach
+      # the internet without asking. See SECURITY_NOTES.md 1.2; keep Kiro Crew's per-call approval on for the app's tools.
+      NetworkConfiguration:
+        NetworkMode: PUBLIC
+      LifecycleConfiguration:
+        IdleRuntimeSessionTimeout: 900
+        MaxLifetime: 28800
+      EnvironmentVariables:
+        ASX_ALLOWED_MODELS: !Ref ModelId
+      Tags:
+        Project: agent-space-x
+        Purpose: agentcore-bridge
+        DeploymentId: !Ref DeploymentId
+        ExpiresAt: !Ref ExpiresAt
+
+  BridgeInvokePolicy:
+    Type: AWS::IAM::RolePolicy
+    Condition: HasBridgeRole
+    Properties:
+      RoleName: !Ref BridgeRoleName
+      PolicyName: !Sub "${DeploymentId}-bridge-invoke"
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: InvokeAndStopOnlyThisRuntime
+            Effect: Allow
+            Action: ["bedrock-agentcore:InvokeAgentRuntime", "bedrock-agentcore:StopRuntimeSession"]
+            Resource:
+              - !GetAtt Runtime.AgentRuntimeArn
+              - !Sub "${Runtime.AgentRuntimeArn}/runtime-endpoint/DEFAULT"
+
+Outputs:
+  RuntimeArn:
+    Value: !GetAtt Runtime.AgentRuntimeArn
+  RuntimeId:
+    Value: !GetAtt Runtime.AgentRuntimeId
+  RuntimeVersion:
+    Value: !GetAtt Runtime.AgentRuntimeVersion
+  RuntimeStatus:
+    Value: !GetAtt Runtime.Status
+  ExecutionRoleArn:
+    Value: !GetAtt ExecutionRole.Arn

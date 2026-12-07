@@ -1,0 +1,42 @@
+{
+ "label": "assign-basic",
+ "method": "PUT",
+ "path": "/api/issues/00000007-0000-4000-8000-000000000007",
+ "status": 200,
+ "response": {
+  "id": "00000007-0000-4000-8000-000000000007",
+  "workspace_id": "0000001b-0000-4000-8000-00000000001b",
+  "number": 2,
+  "identifier": "P0AP-2",
+  "title": "P0M-basic implement probe",
+  "description": "P0M-basic implement probe",
+  "status": "todo",
+  "status_category": "todo",
+  "status_name": "",
+  "priority": "medium",
+  "assignee_type": "agent",
+  "assignee_id": "0000001a-0000-4000-8000-00000000001a",
+  "creator_type": "member",
+  "creator_id": "0000001c-0000-4000-8000-00000000001c",
+  "requester_id": null,
+  "parent_issue_id": null,
+  "duplicate_of": null,
+  "project_id": null,
+  "position": -2,
+  "stage": null,
+  "start_date": null,
+  "due_date": null,
+  "created_at": "2026-11-19T08:05:12Z",
+  "updated_at": "2026-11-19T08:05:12Z",
+  "revision": 2,
+  "last_activity_at": "2026-11-19T08:05:12.777724Z",
+  "metadata": {},
+  "properties": {},
+  "run_outcome": {
+   "target_type": "agent",
+   "target_id": "0000001a-0000-4000-8000-00000000001a",
+   "status": "queued",
+   "reason_code": "queued"
+  }
+ }
+}

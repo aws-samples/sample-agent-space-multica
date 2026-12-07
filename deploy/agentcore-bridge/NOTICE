@@ -1,0 +1,14 @@
+Agent Space for Multica
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+This directory is licensed under the MIT No Attribution License (MIT-0); see LICENSE.
+It is sample code for demonstration and evaluation only, not for production use.
+
+It does not redistribute third-party code. At build or install time it downloads, and checks against published
+sha256 values: the claude-agent-sdk wheel from PyPI (which bundles the Claude Code CLI), boto3 and its
+dependencies from PyPI, and the Multica CLI release archive. Those components keep their own licenses:
+- the claude-agent-sdk wheel is MIT-licensed; the Claude Code CLI bundled in it is subject to Anthropic's own terms
+  (https://www.anthropic.com/legal/commercial-terms);
+- the Multica CLI is under the Multica License (Apache-2.0 with additional conditions; see LICENSE in
+  https://github.com/multica-ai/multica at tag v0.11.0);
+- boto3 and botocore are Apache-2.0.

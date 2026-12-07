@@ -1,0 +1,5612 @@
+{
+  "connection": {
+    "status": "connected",
+    "reason": null,
+    "truth": "live",
+    "workspace_id": "ws-1",
+    "workspace_slug": "demo",
+    "me_name": "Demo User",
+    "me_known": true,
+    "multica_url": "http://127.0.0.1:18080",
+    "web_url": null,
+    "web_url_hint": true,
+    "last_sync_at": "2026-11-30T06:49:58Z",
+    "sync_interval_s": 30,
+    "allowed_sync_intervals_s": [
+      10,
+      30,
+      60,
+      300
+    ],
+    "next_sync_at": null,
+    "feedback_rounds": 3,
+    "max_feedback_rounds": 10,
+    "storage": "file"
+  },
+  "counts": {
+    "by_status": {
+      "handing_off": 1,
+      "queued": 1,
+      "running": 4,
+      "retrying": 1,
+      "stalled": 1,
+      "needs_confirm": 8,
+      "resumed": 3,
+      "failed": 1,
+      "cancelled": 2,
+      "abandoned": 1,
+      "unreachable": 0
+    },
+    "by_stage": {
+      "handing_off": 1,
+      "running": 7,
+      "needs_confirm": 8,
+      "resumed": 3,
+      "ended": 4,
+      "unknown": 0
+    },
+    "needs_you": 10,
+    "open": 8,
+    "agents_total": 2,
+    "agents_online": 2
+  },
+  "needs_you": [
+    {
+      "task_ref": "9f0c0004-0000-4000-8000-000000000004",
+      "task_id": "0000000a-0000-4000-8000-00000000000a",
+      "title": "Long build on the cloud runner",
+      "reason_code": "runtime_offline_task_running",
+      "kind": "decide_stalled",
+      "primary_action": "rerun",
+      "secondary_actions": [
+        "cancel",
+        "wait"
+      ],
+      "buttons": [
+        {
+          "action": "rerun",
+          "primary": true
+        },
+        {
+          "action": "cancel",
+          "primary": false
+        },
+        {
+          "action": "wait",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "task_ref": "9f0c0005-0000-4000-8000-000000000005",
+      "task_id": "0000000a-0000-4000-8000-00000000000a",
+      "title": "Write regression tests for P1",
+      "reason_code": "commit_unverified",
+      "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+      "kind": "confirm_result",
+      "primary_action": "confirm_result",
+      "secondary_actions": [
+        "add_feedback",
+        "launch_again",
+        "abandon"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "task_ref": "9f0c0006-0000-4000-8000-000000000006",
+      "task_id": "0000000a-0000-4000-8000-00000000000a",
+      "title": "Migrate fixtures to the new schema",
+      "reason_code": "runtime_reconnect_timeout",
+      "kind": "decide_failed",
+      "primary_action": "rerun",
+      "secondary_actions": [
+        "add_feedback",
+        "dismiss"
+      ],
+      "buttons": [
+        {
+          "action": "rerun",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "dismiss",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "task_ref": "9f0c0009-0000-4000-8000-000000000009",
+      "task_id": "0000000a-0000-4000-8000-00000000000a",
+      "title": "Build the quarterly deck (5 slides)",
+      "reason_code": "files_verified",
+      "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+      "kind": "confirm_result",
+      "primary_action": "confirm_result",
+      "secondary_actions": [
+        "add_feedback",
+        "launch_again",
+        "abandon"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "task_ref": "9f0c0010-0000-4000-8000-000000000010",
+      "task_id": "0000000a-0000-4000-8000-00000000000a",
+      "title": "Export the chart pack",
+      "reason_code": "artifact_rejected",
+      "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+      "kind": "confirm_result",
+      "primary_action": "launch_again",
+      "secondary_actions": [
+        "confirm_result",
+        "add_feedback",
+        "abandon"
+      ],
+      "buttons": [
+        {
+          "action": "launch_again",
+          "primary": true
+        },
+        {
+          "action": "confirm_result",
+          "primary": false
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "task_ref": "9f0c0011-0000-4000-8000-000000000011",
+      "task_id": "0000000a-0000-4000-8000-00000000000a",
+      "title": "Summarise the incident timeline",
+      "reason_code": "no_structured_result",
+      "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+      "kind": "confirm_result",
+      "primary_action": "confirm_result",
+      "secondary_actions": [
+        "add_feedback",
+        "launch_again",
+        "abandon"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "task_ref": "9f0c0012-0000-4000-8000-000000000012",
+      "task_id": "0000000a-0000-4000-8000-00000000000a",
+      "title": "Review the rollout checklist",
+      "reason_code": "text_only",
+      "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+      "kind": "confirm_result",
+      "primary_action": "confirm_result",
+      "secondary_actions": [
+        "add_feedback",
+        "launch_again",
+        "abandon"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "task_ref": "9f0c0014-0000-4000-8000-000000000014",
+      "task_id": "0000000c-0000-4000-8000-00000000000c",
+      "title": "Regenerate the API reference",
+      "reason_code": "commit_unverified",
+      "final_task_id": "0000000c-0000-4000-8000-00000000000c",
+      "kind": "confirm_result",
+      "primary_action": "confirm_result",
+      "secondary_actions": [
+        "add_feedback",
+        "launch_again",
+        "abandon"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "task_ref": "9f0c0018-0000-4000-8000-000000000018",
+      "task_id": "00000018-2222-4000-8000-000000000018",
+      "title": "Build the 5-slide deck",
+      "reason_code": "commit_unverified",
+      "final_task_id": "00000018-2222-4000-8000-000000000018",
+      "kind": "confirm_result",
+      "primary_action": "confirm_result",
+      "secondary_actions": [
+        "add_feedback",
+        "launch_again",
+        "abandon"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "task_ref": "9f0c0022-0000-4000-8000-000000000022",
+      "task_id": "00000022-4444-4000-8000-000000000022",
+      "title": "Draft the API migration note",
+      "reason_code": "text_only",
+      "final_task_id": "00000022-4444-4000-8000-000000000022",
+      "kind": "confirm_result",
+      "primary_action": "confirm_result",
+      "secondary_actions": [
+        "add_feedback",
+        "launch_again",
+        "abandon"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "ref": "9f0c0000-0000-4000-8000-000000000000",
+      "correlation_id": "9f0c0000-0000-4000-8000-000000000000",
+      "title": "Package the release notes",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0000-0000-4000-8000-000000000000",
+      "description": "",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "handing_off",
+      "stage": "handing_off",
+      "terminal": false,
+      "attempt": null,
+      "max_attempts": null,
+      "started_at": null,
+      "updated_at": "2026-11-30T06:49:56Z",
+      "elapsed_s": 1,
+      "status_detail": {
+        "reason_code": null,
+        "task_status": null,
+        "failure_reason": null,
+        "runtime_status": null
+      },
+      "result": {
+        "summary": null,
+        "summary_source": null,
+        "truncated": false,
+        "artifacts": [],
+        "files": [],
+        "failure": null,
+        "reason": "not_finished",
+        "raw_ref": {
+          "issue_id": null,
+          "issue_identifier": null,
+          "task_id": null,
+          "comment_id": null,
+          "channel": null
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 0,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:56Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "active",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "dispatch",
+          "state": "active",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "conclusion",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        }
+      ],
+      "attempts": [],
+      "actions": [],
+      "buttons": [],
+      "card_action": {
+        "action": "view",
+        "primary": false
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": null,
+        "identifier": null,
+        "available": true,
+        "issue_url": null
+      },
+      "resumptions": []
+    },
+    {
+      "ref": "9f0c0001-0000-4000-8000-000000000001",
+      "correlation_id": "9f0c0001-0000-4000-8000-000000000001",
+      "title": "Lint the monorepo",
+      "local_step_id": "bot:unknown",
+      "link": "/apps/agent-space-multica?task=9f0c0001-0000-4000-8000-000000000001",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "unknown",
+        "bot_slug": null,
+        "bot_name": null
+      },
+      "flow": null,
+      "status_code": "queued",
+      "stage": "running",
+      "terminal": false,
+      "attempt": null,
+      "max_attempts": null,
+      "started_at": null,
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 1,
+      "status_detail": {
+        "reason_code": "no_task_yet",
+        "task_status": null,
+        "failure_reason": null,
+        "runtime_status": null
+      },
+      "result": {
+        "summary": null,
+        "summary_source": null,
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-13",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": "not_finished",
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-13",
+          "task_id": null,
+          "comment_id": null,
+          "channel": null
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 0,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:56Z",
+          "note": "bot:unknown"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-13"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": "queued"
+        },
+        {
+          "node": "conclusion",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        }
+      ],
+      "attempts": [],
+      "actions": [],
+      "buttons": [],
+      "card_action": {
+        "action": "view",
+        "primary": false
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-13",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-13"
+      },
+      "resumptions": []
+    },
+    {
+      "ref": "9f0c0002-0000-4000-8000-000000000002",
+      "correlation_id": "9f0c0002-0000-4000-8000-000000000002",
+      "title": "Run the integration suite",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0002-0000-4000-8000-000000000002",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "running",
+      "stage": "running",
+      "terminal": false,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 1,
+      "status_detail": {
+        "reason_code": null,
+        "task_status": "running",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": null,
+        "summary_source": null,
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-14",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": "not_finished",
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-14",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "comment_id": null,
+          "channel": null
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-14"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "running",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "running",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "cancel"
+      ],
+      "buttons": [
+        {
+          "action": "cancel",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "view",
+        "primary": false
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-14",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-14"
+      },
+      "resumptions": []
+    },
+    {
+      "ref": "9f0c0003-0000-4000-8000-000000000003",
+      "correlation_id": "9f0c0003-0000-4000-8000-000000000003",
+      "title": "Rebuild the docs site",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0003-0000-4000-8000-000000000003",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "retrying",
+      "stage": "running",
+      "terminal": false,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 1,
+      "status_detail": {
+        "reason_code": "runtime_offline",
+        "task_status": "failed",
+        "failure_reason": "runtime_offline",
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": null,
+        "summary_source": null,
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-15",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": {
+          "reason_code": "runtime_offline",
+          "raw": "runtime went away"
+        },
+        "reason": "not_finished",
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-15",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "comment_id": null,
+          "channel": null
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-15"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "failed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "runtime_offline"
+        },
+        {
+          "node": "conclusion",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "failed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": "runtime_offline",
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "cancel"
+      ],
+      "buttons": [
+        {
+          "action": "cancel",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "view",
+        "primary": false
+      },
+      "decision_pending": false,
+      "failure_code": "runtime_offline",
+      "dismissed": false,
+      "rerun_warnings": [],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-15",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-15"
+      },
+      "resumptions": []
+    },
+    {
+      "ref": "9f0c0004-0000-4000-8000-000000000004",
+      "correlation_id": "9f0c0004-0000-4000-8000-000000000004",
+      "title": "Long build on the cloud runner",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0004-0000-4000-8000-000000000004",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "stalled",
+      "stage": "running",
+      "terminal": false,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 1,
+      "status_detail": {
+        "reason_code": "runtime_offline_task_running",
+        "task_status": "running",
+        "failure_reason": null,
+        "runtime_status": null
+      },
+      "result": {
+        "summary": null,
+        "summary_source": null,
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-16",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": {
+          "reason_code": "runtime_offline_task_running",
+          "raw": null
+        },
+        "reason": "not_finished",
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-16",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "comment_id": null,
+          "channel": null
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [
+        {
+          "task_ref": "9f0c0004-0000-4000-8000-000000000004",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "title": "Long build on the cloud runner",
+          "reason_code": "runtime_offline_task_running",
+          "kind": "decide_stalled",
+          "primary_action": "rerun",
+          "secondary_actions": [
+            "cancel",
+            "wait"
+          ],
+          "buttons": [
+            {
+              "action": "rerun",
+              "primary": true
+            },
+            {
+              "action": "cancel",
+              "primary": false
+            },
+            {
+              "action": "wait",
+              "primary": false
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-16"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "stalled",
+          "at": "2026-11-19T08:05:12Z",
+          "note": null
+        },
+        {
+          "node": "conclusion",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "running",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": null,
+          "runtime_id": "rt-gone",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "rerun",
+        "cancel"
+      ],
+      "buttons": [
+        {
+          "action": "rerun",
+          "primary": true
+        },
+        {
+          "action": "cancel",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "decide",
+        "primary": true
+      },
+      "decision_pending": true,
+      "failure_code": "runtime_offline_task_running",
+      "dismissed": false,
+      "rerun_warnings": [],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-16",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-16"
+      },
+      "resumptions": []
+    },
+    {
+      "ref": "9f0c0005-0000-4000-8000-000000000005",
+      "correlation_id": "9f0c0005-0000-4000-8000-000000000005",
+      "title": "Write regression tests for P1",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0005-0000-4000-8000-000000000005",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "needs_confirm",
+      "stage": "needs_confirm",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": "commit_unverified",
+        "task_status": "completed",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": "P0 stub completed task.",
+        "summary_source": "output",
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "commit",
+            "value": "25901a690d3f90eb6b88f7011eff448004f7f1a5",
+            "checked": false
+          },
+          {
+            "kind": "branch",
+            "value": "agent/e1a-00000002",
+            "checked": false
+          },
+          {
+            "kind": "multica_issue",
+            "value": "MUL-17",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": null,
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-17",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "comment_id": null,
+          "channel": "output_last_line"
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": true,
+        "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+        "reason": null,
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [
+        {
+          "task_ref": "9f0c0005-0000-4000-8000-000000000005",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "title": "Write regression tests for P1",
+          "reason_code": "commit_unverified",
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "kind": "confirm_result",
+          "primary_action": "confirm_result",
+          "secondary_actions": [
+            "add_feedback",
+            "launch_again",
+            "abandon"
+          ],
+          "buttons": [
+            {
+              "action": "confirm_result",
+              "primary": true
+            },
+            {
+              "action": "add_feedback",
+              "primary": false
+            },
+            {
+              "action": "launch_again",
+              "primary": false
+            },
+            {
+              "action": "abandon",
+              "primary": false
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-17"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "done",
+          "at": "2026-11-19T08:05:13Z",
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": "2026-11-30T06:49:57Z",
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "confirm_result",
+        "add_feedback",
+        "launch_again",
+        "abandon",
+        "rerun"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        },
+        {
+          "action": "rerun",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "view_result",
+        "primary": true
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [
+        "rerun_after_delivery"
+      ],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-17",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-17"
+      },
+      "resumptions": [
+        {
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "outcome": "succeeded_sha_unverified",
+          "confirmed": false,
+          "local_ref": null,
+          "superseded": false
+        }
+      ]
+    },
+    {
+      "ref": "9f0c0006-0000-4000-8000-000000000006",
+      "correlation_id": "9f0c0006-0000-4000-8000-000000000006",
+      "title": "Migrate fixtures to the new schema",
+      "local_step_id": "page",
+      "link": "/apps/agent-space-multica?task=9f0c0006-0000-4000-8000-000000000006",
+      "description": "",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "app",
+        "bot_slug": null,
+        "bot_name": null
+      },
+      "flow": null,
+      "status_code": "failed",
+      "stage": "ended",
+      "terminal": true,
+      "attempt": 2,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": "runtime_reconnect_timeout",
+        "task_status": "failed",
+        "failure_reason": "runtime_reconnect_timeout",
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": null,
+        "summary_source": null,
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-18",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": {
+          "reason_code": "runtime_reconnect_timeout",
+          "raw": null
+        },
+        "reason": "no_text",
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-18",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "comment_id": null,
+          "channel": "output_last_line"
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": true,
+        "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+        "reason": null,
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [
+        {
+          "task_ref": "9f0c0006-0000-4000-8000-000000000006",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "title": "Migrate fixtures to the new schema",
+          "reason_code": "runtime_reconnect_timeout",
+          "kind": "decide_failed",
+          "primary_action": "rerun",
+          "secondary_actions": [
+            "add_feedback",
+            "dismiss"
+          ],
+          "buttons": [
+            {
+              "action": "rerun",
+              "primary": true
+            },
+            {
+              "action": "add_feedback",
+              "primary": false
+            },
+            {
+              "action": "dismiss",
+              "primary": false
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "page"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-18"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "failed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "runtime_reconnect_timeout"
+        },
+        {
+          "node": "conclusion",
+          "state": "failed",
+          "at": "2026-11-19T08:05:13Z",
+          "note": "no_attempt_result"
+        },
+        {
+          "node": "resume",
+          "state": "skipped",
+          "at": null,
+          "note": "failed"
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "failed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": "runtime_reconnect_timeout",
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "rerun",
+        "add_feedback",
+        "dismiss"
+      ],
+      "buttons": [
+        {
+          "action": "rerun",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "dismiss",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "decide",
+        "primary": true
+      },
+      "decision_pending": true,
+      "failure_code": "runtime_reconnect_timeout",
+      "dismissed": false,
+      "rerun_warnings": [],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-18",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-18"
+      },
+      "resumptions": []
+    },
+    {
+      "ref": "9f0c0007-0000-4000-8000-000000000007",
+      "correlation_id": "9f0c0007-0000-4000-8000-000000000007",
+      "title": "Bump the SDK version",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0007-0000-4000-8000-000000000007",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "resumed",
+      "stage": "resumed",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": null,
+        "task_status": "completed",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": "P0 stub completed task.",
+        "summary_source": "output",
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "commit",
+            "value": "25901a690d3f90eb6b88f7011eff448004f7f1a5",
+            "checked": false
+          },
+          {
+            "kind": "branch",
+            "value": "agent/e1a-00000002",
+            "checked": false
+          },
+          {
+            "kind": "multica_issue",
+            "value": "MUL-19",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": null,
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-19",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "comment_id": null,
+          "channel": "output_last_line"
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-19"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "done",
+          "at": "2026-11-19T08:05:13Z",
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:msg-1"
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "launch_again"
+      ],
+      "buttons": [
+        {
+          "action": "launch_again",
+          "primary": true
+        }
+      ],
+      "card_action": {
+        "action": "view",
+        "primary": false
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [
+        "rerun_after_delivery"
+      ],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-19",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-19"
+      },
+      "resumptions": [
+        {
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "outcome": "succeeded_sha_unverified",
+          "confirmed": true,
+          "local_ref": "bot:msg-1",
+          "superseded": false
+        }
+      ]
+    },
+    {
+      "ref": "9f0c0008-0000-4000-8000-000000000008",
+      "correlation_id": "9f0c0008-0000-4000-8000-000000000008",
+      "title": "Profile the cold start",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0008-0000-4000-8000-000000000008",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "cancelled",
+      "stage": "ended",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:13:47Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": "cancelled",
+        "task_status": "cancelled",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": null,
+        "summary_source": null,
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-20",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": "cancelled",
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-20",
+          "task_id": "00000016-0000-4000-8000-000000000016",
+          "comment_id": null,
+          "channel": null
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-20"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "00000016-0000-4000-8000-000000000016",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "cancelled",
+          "at": "2026-11-19T08:13:47Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "cancelled",
+          "at": "2026-11-19T08:13:51Z",
+          "note": "cancelled"
+        },
+        {
+          "node": "resume",
+          "state": "skipped",
+          "at": null,
+          "note": "cancelled"
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "00000016-0000-4000-8000-000000000016",
+          "attempt": 1,
+          "status": "cancelled",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:13:47Z",
+          "completed_at": "2026-11-19T08:13:51Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "rerun"
+      ],
+      "buttons": [
+        {
+          "action": "rerun",
+          "primary": true
+        }
+      ],
+      "card_action": {
+        "action": "rerun",
+        "primary": false
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-20",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-20"
+      },
+      "resumptions": []
+    },
+    {
+      "ref": "9f0c0009-0000-4000-8000-000000000009",
+      "correlation_id": "9f0c0009-0000-4000-8000-000000000009",
+      "title": "Build the quarterly deck (5 slides)",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0009-0000-4000-8000-000000000009",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "needs_confirm",
+      "stage": "needs_confirm",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": "files_verified",
+        "task_status": "completed",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": "Deck ready: 5 slides.",
+        "summary_source": "output",
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-21",
+            "checked": true
+          }
+        ],
+        "files": [
+          {
+            "name": "deck.pptx",
+            "size": 8004,
+            "sha256": "f874e0a13797f86b67cbff43b20f5230526ace1c4a6b34259e40b5453915109a",
+            "local_path": "<app-data-dir>/artifacts/0000000a-0000-4000-8000-00000000000a/deck.pptx",
+            "attachment_id": "att-0001",
+            "status": "downloaded",
+            "reason_code": null,
+            "href": "/apps/agent-space-multica/api/artifacts/0000000a-0000-4000-8000-00000000000a/deck.pptx"
+          }
+        ],
+        "failure": null,
+        "reason": null,
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-21",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "comment_id": null,
+          "channel": "output_last_line"
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": true,
+        "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+        "reason": null,
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [
+        {
+          "task_ref": "9f0c0009-0000-4000-8000-000000000009",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "title": "Build the quarterly deck (5 slides)",
+          "reason_code": "files_verified",
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "kind": "confirm_result",
+          "primary_action": "confirm_result",
+          "secondary_actions": [
+            "add_feedback",
+            "launch_again",
+            "abandon"
+          ],
+          "buttons": [
+            {
+              "action": "confirm_result",
+              "primary": true
+            },
+            {
+              "action": "add_feedback",
+              "primary": false
+            },
+            {
+              "action": "launch_again",
+              "primary": false
+            },
+            {
+              "action": "abandon",
+              "primary": false
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-21"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "done",
+          "at": "2026-11-19T08:05:13Z",
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": "2026-11-30T06:49:57Z",
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "confirm_result",
+        "add_feedback",
+        "launch_again",
+        "abandon",
+        "rerun"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        },
+        {
+          "action": "rerun",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "view_result",
+        "primary": true
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [
+        "rerun_after_delivery"
+      ],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-21",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-21"
+      },
+      "resumptions": [
+        {
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "outcome": "succeeded_with_files",
+          "confirmed": false,
+          "local_ref": null,
+          "superseded": false
+        }
+      ]
+    },
+    {
+      "ref": "9f0c0010-0000-4000-8000-000000000010",
+      "correlation_id": "9f0c0010-0000-4000-8000-000000000010",
+      "title": "Export the chart pack",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0010-0000-4000-8000-000000000010",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "needs_confirm",
+      "stage": "needs_confirm",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": "artifact_rejected",
+        "task_status": "completed",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": "Deck ready: 5 slides.",
+        "summary_source": "output",
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-22",
+            "checked": true
+          }
+        ],
+        "files": [
+          {
+            "name": "deck.pptx",
+            "size": 8004,
+            "sha256": "f874e0a13797f86b67cbff43b20f5230526ace1c4a6b34259e40b5453915109a",
+            "local_path": null,
+            "attachment_id": "att-0001",
+            "status": "rejected",
+            "reason_code": "sha256_mismatch",
+            "href": null
+          },
+          {
+            "name": "notes.html",
+            "size": 2048,
+            "sha256": null,
+            "local_path": null,
+            "attachment_id": "att-0002",
+            "status": "rejected",
+            "reason_code": "attachment_not_declared",
+            "href": null
+          }
+        ],
+        "failure": null,
+        "reason": null,
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-22",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "comment_id": null,
+          "channel": "output_last_line"
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": true,
+        "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+        "reason": null,
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [
+        {
+          "task_ref": "9f0c0010-0000-4000-8000-000000000010",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "title": "Export the chart pack",
+          "reason_code": "artifact_rejected",
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "kind": "confirm_result",
+          "primary_action": "launch_again",
+          "secondary_actions": [
+            "confirm_result",
+            "add_feedback",
+            "abandon"
+          ],
+          "buttons": [
+            {
+              "action": "launch_again",
+              "primary": true
+            },
+            {
+              "action": "confirm_result",
+              "primary": false
+            },
+            {
+              "action": "add_feedback",
+              "primary": false
+            },
+            {
+              "action": "abandon",
+              "primary": false
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-22"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "done",
+          "at": "2026-11-19T08:05:13Z",
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": "2026-11-30T06:49:57Z",
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "launch_again",
+        "confirm_result",
+        "add_feedback",
+        "abandon",
+        "rerun"
+      ],
+      "buttons": [
+        {
+          "action": "launch_again",
+          "primary": true
+        },
+        {
+          "action": "confirm_result",
+          "primary": false
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        },
+        {
+          "action": "rerun",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "view_result",
+        "primary": true
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [
+        "rerun_after_delivery"
+      ],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-22",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-22"
+      },
+      "resumptions": [
+        {
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "outcome": "succeeded_with_files",
+          "confirmed": false,
+          "local_ref": null,
+          "superseded": false
+        }
+      ]
+    },
+    {
+      "ref": "9f0c0011-0000-4000-8000-000000000011",
+      "correlation_id": "9f0c0011-0000-4000-8000-000000000011",
+      "title": "Summarise the incident timeline",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0011-0000-4000-8000-000000000011",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "needs_confirm",
+      "stage": "needs_confirm",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": "no_structured_result",
+        "task_status": "completed",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": "Timeline: 09:12 alarm, 09:20 rollback, 09:41 recovered. Root cause: a bad config push.",
+        "summary_source": "issue_comment",
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-23",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": null,
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-23",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "comment_id": "cm-11",
+          "channel": "issue_comment"
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": true,
+        "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+        "reason": null,
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [
+        {
+          "task_ref": "9f0c0011-0000-4000-8000-000000000011",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "title": "Summarise the incident timeline",
+          "reason_code": "no_structured_result",
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "kind": "confirm_result",
+          "primary_action": "confirm_result",
+          "secondary_actions": [
+            "add_feedback",
+            "launch_again",
+            "abandon"
+          ],
+          "buttons": [
+            {
+              "action": "confirm_result",
+              "primary": true
+            },
+            {
+              "action": "add_feedback",
+              "primary": false
+            },
+            {
+              "action": "launch_again",
+              "primary": false
+            },
+            {
+              "action": "abandon",
+              "primary": false
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-23"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "done",
+          "at": "2026-11-19T08:05:13Z",
+          "note": "no_structured_result"
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": "2026-11-30T06:49:57Z",
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "confirm_result",
+        "add_feedback",
+        "launch_again",
+        "abandon",
+        "rerun"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        },
+        {
+          "action": "rerun",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "view_result",
+        "primary": true
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [
+        "rerun_after_delivery"
+      ],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-23",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-23"
+      },
+      "resumptions": [
+        {
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "outcome": "succeeded_unstructured",
+          "confirmed": false,
+          "local_ref": null,
+          "superseded": false
+        }
+      ]
+    },
+    {
+      "ref": "9f0c0012-0000-4000-8000-000000000012",
+      "correlation_id": "9f0c0012-0000-4000-8000-000000000012",
+      "title": "Review the rollout checklist",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0012-0000-4000-8000-000000000012",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "needs_confirm",
+      "stage": "needs_confirm",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": "text_only",
+        "task_status": "completed",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": "Checklist reviewed: 2 gaps, both noted in the issue.",
+        "summary_source": "output",
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-24",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": null,
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-24",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "comment_id": null,
+          "channel": "output_last_line"
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": true,
+        "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+        "reason": null,
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [
+        {
+          "task_ref": "9f0c0012-0000-4000-8000-000000000012",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "title": "Review the rollout checklist",
+          "reason_code": "text_only",
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "kind": "confirm_result",
+          "primary_action": "confirm_result",
+          "secondary_actions": [
+            "add_feedback",
+            "launch_again",
+            "abandon"
+          ],
+          "buttons": [
+            {
+              "action": "confirm_result",
+              "primary": true
+            },
+            {
+              "action": "add_feedback",
+              "primary": false
+            },
+            {
+              "action": "launch_again",
+              "primary": false
+            },
+            {
+              "action": "abandon",
+              "primary": false
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-24"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "done",
+          "at": "2026-11-19T08:05:13Z",
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": "2026-11-30T06:49:57Z",
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "confirm_result",
+        "add_feedback",
+        "launch_again",
+        "abandon",
+        "rerun"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        },
+        {
+          "action": "rerun",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "view_result",
+        "primary": true
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [
+        "rerun_after_delivery"
+      ],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-24",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-24"
+      },
+      "resumptions": [
+        {
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "outcome": "succeeded_text_only",
+          "confirmed": false,
+          "local_ref": null,
+          "superseded": false
+        }
+      ]
+    },
+    {
+      "ref": "9f0c0013-0000-4000-8000-000000000013",
+      "correlation_id": "9f0c0013-0000-4000-8000-000000000013",
+      "title": "Draft the launch blog post",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0013-0000-4000-8000-000000000013",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "abandoned",
+      "stage": "ended",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": "commit_unverified",
+        "task_status": "completed",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": "P0 stub completed task.",
+        "summary_source": "output",
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "commit",
+            "value": "25901a690d3f90eb6b88f7011eff448004f7f1a5",
+            "checked": false
+          },
+          {
+            "kind": "branch",
+            "value": "agent/e1a-00000002",
+            "checked": false
+          },
+          {
+            "kind": "multica_issue",
+            "value": "MUL-25",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": null,
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-25",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "comment_id": null,
+          "channel": "output_last_line"
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-25"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "done",
+          "at": "2026-11-19T08:05:13Z",
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "skipped",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "abandoned"
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "launch_again"
+      ],
+      "buttons": [
+        {
+          "action": "launch_again",
+          "primary": true
+        }
+      ],
+      "card_action": {
+        "action": "view",
+        "primary": false
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": true,
+      "rerun_warnings": [
+        "rerun_after_delivery"
+      ],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-25",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-25"
+      },
+      "resumptions": [
+        {
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "outcome": "succeeded_sha_unverified",
+          "confirmed": false,
+          "local_ref": null,
+          "superseded": false
+        }
+      ]
+    },
+    {
+      "ref": "9f0c0014-0000-4000-8000-000000000014",
+      "correlation_id": "9f0c0014-0000-4000-8000-000000000014",
+      "title": "Regenerate the API reference",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0014-0000-4000-8000-000000000014",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "needs_confirm",
+      "stage": "needs_confirm",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:06:05Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": "commit_unverified",
+        "task_status": "completed",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": "P0 stub completed task.",
+        "summary_source": "output",
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "commit",
+            "value": "25901a690d3f90eb6b88f7011eff448004f7f1a5",
+            "checked": false
+          },
+          {
+            "kind": "branch",
+            "value": "agent/e1a-00000002",
+            "checked": false
+          },
+          {
+            "kind": "multica_issue",
+            "value": "MUL-26",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": null,
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-26",
+          "task_id": "0000000c-0000-4000-8000-00000000000c",
+          "comment_id": null,
+          "channel": "output_last_line"
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": true,
+        "final_task_id": "0000000c-0000-4000-8000-00000000000c",
+        "reason": null,
+        "task_count": 2,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [
+        {
+          "task_ref": "9f0c0014-0000-4000-8000-000000000014",
+          "task_id": "0000000c-0000-4000-8000-00000000000c",
+          "title": "Regenerate the API reference",
+          "reason_code": "commit_unverified",
+          "final_task_id": "0000000c-0000-4000-8000-00000000000c",
+          "kind": "confirm_result",
+          "primary_action": "confirm_result",
+          "secondary_actions": [
+            "add_feedback",
+            "launch_again",
+            "abandon"
+          ],
+          "buttons": [
+            {
+              "action": "confirm_result",
+              "primary": true
+            },
+            {
+              "action": "add_feedback",
+              "primary": false
+            },
+            {
+              "action": "launch_again",
+              "primary": false
+            },
+            {
+              "action": "abandon",
+              "primary": false
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-26"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "superseded"
+        },
+        {
+          "node": "run",
+          "attempt": 2,
+          "task_id": "0000000c-0000-4000-8000-00000000000c",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "rerun",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:06:05Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "done",
+          "at": "2026-11-19T08:05:13Z",
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": "2026-11-30T06:49:57Z",
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": "0000000c-0000-4000-8000-00000000000c",
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        },
+        {
+          "task_id": "0000000c-0000-4000-8000-00000000000c",
+          "attempt": 2,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "rerun",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:06:05Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "confirm_result",
+        "add_feedback",
+        "launch_again",
+        "abandon",
+        "rerun"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        },
+        {
+          "action": "rerun",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "view_result",
+        "primary": true
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [
+        "rerun_after_delivery"
+      ],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-26",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-26"
+      },
+      "resumptions": [
+        {
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "outcome": "succeeded_sha_unverified",
+          "confirmed": false,
+          "local_ref": null,
+          "superseded": true
+        },
+        {
+          "final_task_id": "0000000c-0000-4000-8000-00000000000c",
+          "outcome": "succeeded_sha_unverified",
+          "confirmed": false,
+          "local_ref": null,
+          "superseded": false
+        }
+      ]
+    },
+    {
+      "ref": "9f0c0015-0000-4000-8000-000000000015",
+      "correlation_id": "9f0c0015-0000-4000-8000-000000000015",
+      "title": "Run the flaky e2e suite",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0015-0000-4000-8000-000000000015",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "running",
+      "stage": "running",
+      "terminal": false,
+      "attempt": 2,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:06:05Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": null,
+        "task_status": "running",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": null,
+        "summary_source": null,
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-27",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": "not_finished",
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-27",
+          "task_id": "00000009-0000-4000-8000-000000000009",
+          "comment_id": null,
+          "channel": null
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 2,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-27"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "failed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "runtime_offline"
+        },
+        {
+          "node": "run",
+          "attempt": 2,
+          "task_id": "00000009-0000-4000-8000-000000000009",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "running",
+          "at": "2026-11-19T08:06:05Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "failed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": "runtime_offline",
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": []
+        },
+        {
+          "task_id": "00000009-0000-4000-8000-000000000009",
+          "attempt": 2,
+          "status": "running",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:06:05Z",
+          "completed_at": null,
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "cancel"
+      ],
+      "buttons": [
+        {
+          "action": "cancel",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "view",
+        "primary": false
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-27",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-27"
+      },
+      "resumptions": []
+    },
+    {
+      "ref": "9f0c0016-0000-4000-8000-000000000016",
+      "correlation_id": "9f0c0016-0000-4000-8000-000000000016",
+      "title": "Update the changelog",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0016-0000-4000-8000-000000000016",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "resumed",
+      "stage": "resumed",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:57Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": null,
+        "task_status": "completed",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": "P0 stub completed task.",
+        "summary_source": "output",
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "commit",
+            "value": "25901a690d3f90eb6b88f7011eff448004f7f1a5",
+            "checked": false
+          },
+          {
+            "kind": "branch",
+            "value": "agent/e1a-00000002",
+            "checked": false
+          },
+          {
+            "kind": "multica_issue",
+            "value": "MUL-28",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": null,
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-28",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "comment_id": null,
+          "channel": "output_last_line"
+        }
+      },
+      "bot_pickup": {
+        "state": "pending",
+        "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+        "bot_slug": "build-bot",
+        "bot_ref": null
+      },
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:57Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-28"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "done",
+          "at": "2026-11-19T08:05:13Z",
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "done",
+          "at": "2026-11-30T06:49:58Z",
+          "note": "manual:2026-11-25T06:00:00Z"
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "launch_again"
+      ],
+      "buttons": [
+        {
+          "action": "launch_again",
+          "primary": true
+        }
+      ],
+      "card_action": {
+        "action": "view",
+        "primary": false
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [
+        "rerun_after_delivery"
+      ],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-28",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-28"
+      },
+      "resumptions": [
+        {
+          "final_task_id": "0000000a-0000-4000-8000-00000000000a",
+          "outcome": "succeeded_sha_unverified",
+          "confirmed": true,
+          "local_ref": "manual:2026-11-25T06:00:00Z",
+          "superseded": false
+        }
+      ]
+    },
+    {
+      "ref": "9f0c0017-0000-4000-8000-000000000017",
+      "correlation_id": "9f0c0017-0000-4000-8000-000000000017",
+      "title": "Write the 5-slide outline",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0017-0000-4000-8000-000000000017",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": {
+        "id": "9f0c0017-0000-4000-8000-000000000017",
+        "title": "Agent Space intro pack",
+        "step": 1,
+        "total_known": 4,
+        "parent_ref": null,
+        "needs_user": true,
+        "steps": [
+          {
+            "ref": "9f0c0017-0000-4000-8000-000000000017",
+            "step": 1,
+            "title": "Write the 5-slide outline",
+            "parent_ref": null,
+            "status_code": "resumed",
+            "stage": "resumed",
+            "needs_user": false
+          },
+          {
+            "ref": "9f0c0018-0000-4000-8000-000000000018",
+            "step": 2,
+            "title": "Build the 5-slide deck",
+            "parent_ref": "9f0c0017-0000-4000-8000-000000000017",
+            "status_code": "needs_confirm",
+            "stage": "needs_confirm",
+            "needs_user": true
+          },
+          {
+            "ref": "9f0c0019-0000-4000-8000-000000000019",
+            "step": 3,
+            "title": "Write the speaker notes",
+            "parent_ref": "9f0c0018-0000-4000-8000-000000000018",
+            "status_code": "cancelled",
+            "stage": "ended",
+            "needs_user": false
+          },
+          {
+            "ref": "9f0c0020-0000-4000-8000-000000000020",
+            "step": 4,
+            "title": "Write the speaker notes (5 slides, 2 min each)",
+            "parent_ref": "9f0c0018-0000-4000-8000-000000000018",
+            "status_code": "running",
+            "stage": "running",
+            "needs_user": false
+          }
+        ]
+      },
+      "status_code": "resumed",
+      "stage": "resumed",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:58Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": null,
+        "task_status": "completed",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": "P0 stub completed task.",
+        "summary_source": "output",
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "commit",
+            "value": "25901a690d3f90eb6b88f7011eff448004f7f1a5",
+            "checked": false
+          },
+          {
+            "kind": "branch",
+            "value": "agent/e1a-00000002",
+            "checked": false
+          },
+          {
+            "kind": "multica_issue",
+            "value": "MUL-29",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": null,
+        "raw_ref": {
+          "issue_id": "00000017-1111-4000-8000-000000000017",
+          "issue_identifier": "MUL-29",
+          "task_id": "00000017-2222-4000-8000-000000000017",
+          "comment_id": null,
+          "channel": "output_last_line"
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:58Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-29"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "00000017-2222-4000-8000-000000000017",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "done",
+          "at": "2026-11-19T08:05:13Z",
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "done",
+          "at": "2026-11-30T06:49:58Z",
+          "note": "bot:outline-ok"
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "00000017-2222-4000-8000-000000000017",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "launch_again"
+      ],
+      "buttons": [
+        {
+          "action": "launch_again",
+          "primary": true
+        }
+      ],
+      "card_action": {
+        "action": "view",
+        "primary": false
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [
+        "rerun_after_delivery"
+      ],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000017-1111-4000-8000-000000000017",
+        "identifier": "MUL-29",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-29"
+      },
+      "resumptions": [
+        {
+          "final_task_id": "00000017-2222-4000-8000-000000000017",
+          "outcome": "succeeded_sha_unverified",
+          "confirmed": true,
+          "local_ref": "bot:outline-ok",
+          "superseded": false
+        }
+      ]
+    },
+    {
+      "ref": "9f0c0018-0000-4000-8000-000000000018",
+      "correlation_id": "9f0c0018-0000-4000-8000-000000000018",
+      "title": "Build the 5-slide deck",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0018-0000-4000-8000-000000000018",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": {
+        "id": "9f0c0017-0000-4000-8000-000000000017",
+        "title": "Agent Space intro pack",
+        "step": 2,
+        "total_known": 4,
+        "parent_ref": "9f0c0017-0000-4000-8000-000000000017",
+        "needs_user": true,
+        "steps": [
+          {
+            "ref": "9f0c0017-0000-4000-8000-000000000017",
+            "step": 1,
+            "title": "Write the 5-slide outline",
+            "parent_ref": null,
+            "status_code": "resumed",
+            "stage": "resumed",
+            "needs_user": false
+          },
+          {
+            "ref": "9f0c0018-0000-4000-8000-000000000018",
+            "step": 2,
+            "title": "Build the 5-slide deck",
+            "parent_ref": "9f0c0017-0000-4000-8000-000000000017",
+            "status_code": "needs_confirm",
+            "stage": "needs_confirm",
+            "needs_user": true
+          },
+          {
+            "ref": "9f0c0019-0000-4000-8000-000000000019",
+            "step": 3,
+            "title": "Write the speaker notes",
+            "parent_ref": "9f0c0018-0000-4000-8000-000000000018",
+            "status_code": "cancelled",
+            "stage": "ended",
+            "needs_user": false
+          },
+          {
+            "ref": "9f0c0020-0000-4000-8000-000000000020",
+            "step": 4,
+            "title": "Write the speaker notes (5 slides, 2 min each)",
+            "parent_ref": "9f0c0018-0000-4000-8000-000000000018",
+            "status_code": "running",
+            "stage": "running",
+            "needs_user": false
+          }
+        ]
+      },
+      "status_code": "needs_confirm",
+      "stage": "needs_confirm",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:58Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": "commit_unverified",
+        "task_status": "completed",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": "P0 stub completed task.",
+        "summary_source": "output",
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "commit",
+            "value": "25901a690d3f90eb6b88f7011eff448004f7f1a5",
+            "checked": false
+          },
+          {
+            "kind": "branch",
+            "value": "agent/e1a-00000002",
+            "checked": false
+          },
+          {
+            "kind": "multica_issue",
+            "value": "MUL-30",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": null,
+        "raw_ref": {
+          "issue_id": "00000018-1111-4000-8000-000000000018",
+          "issue_identifier": "MUL-30",
+          "task_id": "00000018-2222-4000-8000-000000000018",
+          "comment_id": null,
+          "channel": "output_last_line"
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": true,
+        "final_task_id": "00000018-2222-4000-8000-000000000018",
+        "reason": null,
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [
+        {
+          "task_ref": "9f0c0018-0000-4000-8000-000000000018",
+          "task_id": "00000018-2222-4000-8000-000000000018",
+          "title": "Build the 5-slide deck",
+          "reason_code": "commit_unverified",
+          "final_task_id": "00000018-2222-4000-8000-000000000018",
+          "kind": "confirm_result",
+          "primary_action": "confirm_result",
+          "secondary_actions": [
+            "add_feedback",
+            "launch_again",
+            "abandon"
+          ],
+          "buttons": [
+            {
+              "action": "confirm_result",
+              "primary": true
+            },
+            {
+              "action": "add_feedback",
+              "primary": false
+            },
+            {
+              "action": "launch_again",
+              "primary": false
+            },
+            {
+              "action": "abandon",
+              "primary": false
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:58Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-30"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "00000018-2222-4000-8000-000000000018",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "done",
+          "at": "2026-11-19T08:05:13Z",
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": "2026-11-30T06:49:58Z",
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "00000018-2222-4000-8000-000000000018",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "confirm_result",
+        "add_feedback",
+        "launch_again",
+        "abandon",
+        "rerun"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        },
+        {
+          "action": "rerun",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "view_result",
+        "primary": true
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [
+        "rerun_after_delivery"
+      ],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000018-1111-4000-8000-000000000018",
+        "identifier": "MUL-30",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-30"
+      },
+      "resumptions": [
+        {
+          "final_task_id": "00000018-2222-4000-8000-000000000018",
+          "outcome": "succeeded_sha_unverified",
+          "confirmed": false,
+          "local_ref": null,
+          "superseded": false
+        }
+      ]
+    },
+    {
+      "ref": "9f0c0019-0000-4000-8000-000000000019",
+      "correlation_id": "9f0c0019-0000-4000-8000-000000000019",
+      "title": "Write the speaker notes",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0019-0000-4000-8000-000000000019",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": {
+        "id": "9f0c0017-0000-4000-8000-000000000017",
+        "title": "Agent Space intro pack",
+        "step": 3,
+        "total_known": 4,
+        "parent_ref": "9f0c0018-0000-4000-8000-000000000018",
+        "needs_user": true,
+        "steps": [
+          {
+            "ref": "9f0c0017-0000-4000-8000-000000000017",
+            "step": 1,
+            "title": "Write the 5-slide outline",
+            "parent_ref": null,
+            "status_code": "resumed",
+            "stage": "resumed",
+            "needs_user": false
+          },
+          {
+            "ref": "9f0c0018-0000-4000-8000-000000000018",
+            "step": 2,
+            "title": "Build the 5-slide deck",
+            "parent_ref": "9f0c0017-0000-4000-8000-000000000017",
+            "status_code": "needs_confirm",
+            "stage": "needs_confirm",
+            "needs_user": true
+          },
+          {
+            "ref": "9f0c0019-0000-4000-8000-000000000019",
+            "step": 3,
+            "title": "Write the speaker notes",
+            "parent_ref": "9f0c0018-0000-4000-8000-000000000018",
+            "status_code": "cancelled",
+            "stage": "ended",
+            "needs_user": false
+          },
+          {
+            "ref": "9f0c0020-0000-4000-8000-000000000020",
+            "step": 4,
+            "title": "Write the speaker notes (5 slides, 2 min each)",
+            "parent_ref": "9f0c0018-0000-4000-8000-000000000018",
+            "status_code": "running",
+            "stage": "running",
+            "needs_user": false
+          }
+        ]
+      },
+      "status_code": "cancelled",
+      "stage": "ended",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:58Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": "cancelled",
+        "task_status": "cancelled",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": null,
+        "summary_source": null,
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-31",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": "cancelled",
+        "raw_ref": {
+          "issue_id": "00000019-1111-4000-8000-000000000019",
+          "issue_identifier": "MUL-31",
+          "task_id": "00000019-2222-4000-8000-000000000019",
+          "comment_id": null,
+          "channel": null
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:58Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-31"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "00000019-2222-4000-8000-000000000019",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "cancelled",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "cancelled",
+          "at": "2026-11-19T08:20:00Z",
+          "note": "cancelled"
+        },
+        {
+          "node": "resume",
+          "state": "skipped",
+          "at": null,
+          "note": "cancelled"
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "00000019-2222-4000-8000-000000000019",
+          "attempt": 1,
+          "status": "cancelled",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:20:00Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "rerun"
+      ],
+      "buttons": [
+        {
+          "action": "rerun",
+          "primary": true
+        }
+      ],
+      "card_action": {
+        "action": "rerun",
+        "primary": false
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000019-1111-4000-8000-000000000019",
+        "identifier": "MUL-31",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-31"
+      },
+      "resumptions": []
+    },
+    {
+      "ref": "9f0c0020-0000-4000-8000-000000000020",
+      "correlation_id": "9f0c0020-0000-4000-8000-000000000020",
+      "title": "Write the speaker notes (5 slides, 2 min each)",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0020-0000-4000-8000-000000000020",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": {
+        "id": "9f0c0017-0000-4000-8000-000000000017",
+        "title": "Agent Space intro pack",
+        "step": 4,
+        "total_known": 4,
+        "parent_ref": "9f0c0018-0000-4000-8000-000000000018",
+        "needs_user": true,
+        "steps": [
+          {
+            "ref": "9f0c0017-0000-4000-8000-000000000017",
+            "step": 1,
+            "title": "Write the 5-slide outline",
+            "parent_ref": null,
+            "status_code": "resumed",
+            "stage": "resumed",
+            "needs_user": false
+          },
+          {
+            "ref": "9f0c0018-0000-4000-8000-000000000018",
+            "step": 2,
+            "title": "Build the 5-slide deck",
+            "parent_ref": "9f0c0017-0000-4000-8000-000000000017",
+            "status_code": "needs_confirm",
+            "stage": "needs_confirm",
+            "needs_user": true
+          },
+          {
+            "ref": "9f0c0019-0000-4000-8000-000000000019",
+            "step": 3,
+            "title": "Write the speaker notes",
+            "parent_ref": "9f0c0018-0000-4000-8000-000000000018",
+            "status_code": "cancelled",
+            "stage": "ended",
+            "needs_user": false
+          },
+          {
+            "ref": "9f0c0020-0000-4000-8000-000000000020",
+            "step": 4,
+            "title": "Write the speaker notes (5 slides, 2 min each)",
+            "parent_ref": "9f0c0018-0000-4000-8000-000000000018",
+            "status_code": "running",
+            "stage": "running",
+            "needs_user": false
+          }
+        ]
+      },
+      "status_code": "running",
+      "stage": "running",
+      "terminal": false,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:58Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": null,
+        "task_status": "running",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": null,
+        "summary_source": null,
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-32",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": "not_finished",
+        "raw_ref": {
+          "issue_id": "00000020-1111-4000-8000-000000000020",
+          "issue_identifier": "MUL-32",
+          "task_id": "00000020-2222-4000-8000-000000000020",
+          "comment_id": null,
+          "channel": null
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 1,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:58Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-32"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "00000020-2222-4000-8000-000000000020",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "running",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "00000020-2222-4000-8000-000000000020",
+          "attempt": 1,
+          "status": "running",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": null,
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "cancel"
+      ],
+      "buttons": [
+        {
+          "action": "cancel",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "view",
+        "primary": false
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000020-1111-4000-8000-000000000020",
+        "identifier": "MUL-32",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-32"
+      },
+      "resumptions": []
+    },
+    {
+      "ref": "9f0c0021-0000-4000-8000-000000000021",
+      "correlation_id": "9f0c0021-0000-4000-8000-000000000021",
+      "title": "Draft the onboarding guide",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0021-0000-4000-8000-000000000021",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "running",
+      "stage": "running",
+      "terminal": false,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:12Z",
+      "updated_at": "2026-11-30T06:49:58Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": "collaborating",
+        "task_status": "running",
+        "failure_reason": null,
+        "runtime_status": "online",
+        "collaborator": {
+          "agent_id": "ag-team-reviewer",
+          "name": "team-reviewer",
+          "task_id": "00000021-3333-4000-8000-000000000021"
+        }
+      },
+      "result": {
+        "summary": null,
+        "summary_source": null,
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-33",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": "not_finished",
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-33",
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "comment_id": null,
+          "channel": null
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": false,
+        "final_task_id": null,
+        "reason": "feedback_not_now",
+        "task_count": 2,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:58Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-33"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "00000021-3333-4000-8000-000000000021",
+          "agent_id": "ag-team-reviewer",
+          "role": "collaborator",
+          "trigger": {
+            "kind": "mention",
+            "by_agent_id": "0000001a-0000-4000-8000-00000000001a",
+            "by_name": "coder"
+          },
+          "state": "running",
+          "at": "2026-11-19T08:05:16Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": null,
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        },
+        {
+          "task_id": "00000021-3333-4000-8000-000000000021",
+          "attempt": 1,
+          "status": "running",
+          "agent_id": "ag-team-reviewer",
+          "agent_name": "team-reviewer",
+          "role": "collaborator",
+          "trigger": {
+            "kind": "mention",
+            "by_agent_id": "0000001a-0000-4000-8000-00000000001a",
+            "by_name": "coder"
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:16Z",
+          "completed_at": null,
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": []
+        }
+      ],
+      "actions": [
+        "rerun"
+      ],
+      "buttons": [
+        {
+          "action": "rerun",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "view",
+        "primary": false
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [
+        "rerun_after_delivery"
+      ],
+      "rerun_blocked": "rerun_while_collaborating",
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-33",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-33"
+      },
+      "resumptions": []
+    },
+    {
+      "ref": "9f0c0022-0000-4000-8000-000000000022",
+      "correlation_id": "9f0c0022-0000-4000-8000-000000000022",
+      "title": "Draft the API migration note",
+      "local_step_id": "bot:build-bot",
+      "link": "/apps/agent-space-multica?task=9f0c0022-0000-4000-8000-000000000022",
+      "description": "done = tests green",
+      "truth": "live",
+      "agent": {
+        "id": "0000001a-0000-4000-8000-00000000001a",
+        "name": "coder",
+        "owner": "user-me",
+        "shared": true,
+        "mine": true,
+        "runtime_kind": "unknown"
+      },
+      "launched_by": {
+        "via": "bot",
+        "bot_slug": "build-bot",
+        "bot_name": "Build Bot"
+      },
+      "flow": null,
+      "status_code": "needs_confirm",
+      "stage": "needs_confirm",
+      "terminal": true,
+      "attempt": 1,
+      "max_attempts": 2,
+      "started_at": "2026-11-19T08:05:17Z",
+      "updated_at": "2026-11-30T06:49:58Z",
+      "elapsed_s": 0,
+      "status_detail": {
+        "reason_code": "text_only",
+        "task_status": "completed",
+        "failure_reason": null,
+        "runtime_status": "online"
+      },
+      "result": {
+        "summary": "Draft v2: both review changes applied.",
+        "summary_source": "output",
+        "truncated": false,
+        "artifacts": [
+          {
+            "kind": "multica_issue",
+            "value": "MUL-34",
+            "checked": true
+          }
+        ],
+        "files": [],
+        "failure": null,
+        "reason": null,
+        "raw_ref": {
+          "issue_id": "00000007-0000-4000-8000-000000000007",
+          "issue_identifier": "MUL-34",
+          "task_id": "00000022-4444-4000-8000-000000000022",
+          "comment_id": null,
+          "channel": "output_last_line"
+        }
+      },
+      "bot_pickup": null,
+      "feedback": {
+        "rounds_used": 0,
+        "rounds_max": 3,
+        "available": true,
+        "final_task_id": "00000022-4444-4000-8000-000000000022",
+        "reason": null,
+        "task_count": 3,
+        "many_tasks": false,
+        "current_round": null,
+        "retired_task_ids": []
+      },
+      "needs_user": [
+        {
+          "task_ref": "9f0c0022-0000-4000-8000-000000000022",
+          "task_id": "00000022-4444-4000-8000-000000000022",
+          "title": "Draft the API migration note",
+          "reason_code": "text_only",
+          "final_task_id": "00000022-4444-4000-8000-000000000022",
+          "kind": "confirm_result",
+          "primary_action": "confirm_result",
+          "secondary_actions": [
+            "add_feedback",
+            "launch_again",
+            "abandon"
+          ],
+          "buttons": [
+            {
+              "action": "confirm_result",
+              "primary": true
+            },
+            {
+              "action": "add_feedback",
+              "primary": false
+            },
+            {
+              "action": "launch_again",
+              "primary": false
+            },
+            {
+              "action": "abandon",
+              "primary": false
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "node": "local",
+          "state": "done",
+          "at": "2026-11-30T06:49:58Z",
+          "note": "bot:build-bot"
+        },
+        {
+          "node": "issue",
+          "state": "done",
+          "at": null,
+          "note": "MUL-34"
+        },
+        {
+          "node": "dispatch",
+          "state": "done",
+          "at": null,
+          "note": null
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:12Z",
+          "note": "online"
+        },
+        {
+          "node": "run",
+          "attempt": 1,
+          "task_id": "00000022-3333-4000-8000-000000000022",
+          "agent_id": "ag-team-reviewer",
+          "role": "collaborator",
+          "trigger": {
+            "kind": "mention",
+            "by_agent_id": "0000001a-0000-4000-8000-00000000001a",
+            "by_name": "coder"
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:16Z",
+          "note": "online"
+        },
+        {
+          "node": "run",
+          "attempt": 2,
+          "task_id": "00000022-4444-4000-8000-000000000022",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "role": "assignee",
+          "trigger": {
+            "kind": "mention",
+            "by_agent_id": "ag-team-reviewer",
+            "by_name": "team-reviewer"
+          },
+          "state": "completed",
+          "at": "2026-11-19T08:05:17Z",
+          "note": "online"
+        },
+        {
+          "node": "conclusion",
+          "state": "done",
+          "at": "2026-11-19T08:05:13Z",
+          "note": null
+        },
+        {
+          "node": "resume",
+          "state": "waiting",
+          "at": "2026-11-30T06:49:58Z",
+          "note": null
+        }
+      ],
+      "attempts": [
+        {
+          "task_id": "0000000a-0000-4000-8000-00000000000a",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "assign",
+            "by_agent_id": null,
+            "by_name": null
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:12Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": []
+        },
+        {
+          "task_id": "00000022-3333-4000-8000-000000000022",
+          "attempt": 1,
+          "status": "completed",
+          "agent_id": "ag-team-reviewer",
+          "agent_name": "team-reviewer",
+          "role": "collaborator",
+          "trigger": {
+            "kind": "mention",
+            "by_agent_id": "0000001a-0000-4000-8000-00000000001a",
+            "by_name": "coder"
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:16Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": []
+        },
+        {
+          "task_id": "00000022-4444-4000-8000-000000000022",
+          "attempt": 2,
+          "status": "completed",
+          "agent_id": "0000001a-0000-4000-8000-00000000001a",
+          "agent_name": "coder",
+          "role": "assignee",
+          "trigger": {
+            "kind": "mention",
+            "by_agent_id": "ag-team-reviewer",
+            "by_name": "team-reviewer"
+          },
+          "failure_reason": null,
+          "started_at": "2026-11-19T08:05:17Z",
+          "completed_at": "2026-11-19T08:05:13Z",
+          "superseded_by": null,
+          "runtime_status": "online",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "feedback_round": null,
+          "messages": [
+            {
+              "seq": 1,
+              "type": "text",
+              "summary": "P0 stub completed task. ATTEMPT-RESULT {\"attempt_id\":\"0000000a-0000-4000-8000-00000000000a\",\"fencing_token\":1,\"epoch\":1,\"commit_sha\":\"25901a690d3f90eb6b88f7011e…",
+              "created_at": "2026-11-19T08:05:13.060797Z"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        "confirm_result",
+        "add_feedback",
+        "launch_again",
+        "abandon",
+        "rerun"
+      ],
+      "buttons": [
+        {
+          "action": "confirm_result",
+          "primary": true
+        },
+        {
+          "action": "add_feedback",
+          "primary": false
+        },
+        {
+          "action": "launch_again",
+          "primary": false
+        },
+        {
+          "action": "abandon",
+          "primary": false
+        },
+        {
+          "action": "rerun",
+          "primary": false
+        }
+      ],
+      "card_action": {
+        "action": "view_result",
+        "primary": true
+      },
+      "decision_pending": false,
+      "failure_code": null,
+      "dismissed": false,
+      "rerun_warnings": [
+        "rerun_after_delivery"
+      ],
+      "rerun_blocked": null,
+      "multica": {
+        "issue_id": "00000007-0000-4000-8000-000000000007",
+        "identifier": "MUL-34",
+        "available": true,
+        "issue_url": "http://127.0.0.1:18080/demo/issues/MUL-34"
+      },
+      "resumptions": [
+        {
+          "final_task_id": "00000022-4444-4000-8000-000000000022",
+          "outcome": "succeeded_text_only",
+          "confirmed": false,
+          "local_ref": null,
+          "superseded": false
+        }
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "id": "0000001a-0000-4000-8000-00000000001a",
+      "name": "coder",
+      "owner": "user-me",
+      "shared": true,
+      "mine": true,
+      "runtime": {
+        "id": "0000001d-0000-4000-8000-00000000001d",
+        "name": "Claude (build-host)",
+        "kind": "unknown",
+        "status": "online"
+      },
+      "recent_task_ref": "9f0c0022-0000-4000-8000-000000000022",
+      "model": null,
+      "chat_url": "http://127.0.0.1:18080/demo/chat?agent=0000001a-0000-4000-8000-00000000001a",
+      "settings_url": "http://127.0.0.1:18080/demo/agents/0000001a-0000-4000-8000-00000000001a?view=general"
+    },
+    {
+      "id": "ag-team-reviewer",
+      "name": "team-reviewer",
+      "owner": "user-teammate",
+      "shared": true,
+      "mine": false,
+      "runtime": {
+        "id": "rt-ec2-0001",
+        "name": "Claude (ec2-cloud-runner-1)",
+        "kind": "ec2_runner",
+        "status": "online"
+      },
+      "recent_task_ref": null,
+      "model": null,
+      "chat_url": "http://127.0.0.1:18080/demo/chat?agent=ag-team-reviewer",
+      "settings_url": "http://127.0.0.1:18080/demo/agents/ag-team-reviewer?view=general"
+    }
+  ],
+  "runtimes": [
+    {
+      "id": "0000001d-0000-4000-8000-00000000001d",
+      "name": "Claude (build-host)",
+      "kind": "unknown",
+      "kind_source": "none",
+      "device_name": "build-host",
+      "status": "online",
+      "last_seen_at": "2026-11-19T08:05:08Z",
+      "created_at": "2026-11-19T08:01:15Z",
+      "providers": [
+        {
+          "provider": "claude",
+          "runtime_id": "0000001d-0000-4000-8000-00000000001d",
+          "status": "online",
+          "launch_header": "claude (stream-json)"
+        }
+      ],
+      "machine_id": "00000001-0000-4000-8000-000000000001",
+      "new_agent_url": "http://127.0.0.1:18080/demo/agents/new?runtime=0000001d-0000-4000-8000-00000000001d",
+      "model": {
+        "provider": "claude",
+        "model_id": "default",
+        "auth": "unknown",
+        "last_invoke_ok": null,
+        "checked_at": "2026-11-19T08:05:13Z",
+        "last_failure_reason": null
+      }
+    },
+    {
+      "id": "rt-ec2-0001",
+      "name": "Claude (ec2-cloud-runner-1)",
+      "kind": "ec2_runner",
+      "kind_source": "device_name",
+      "device_name": "ec2-cloud-runner-1",
+      "status": "online",
+      "last_seen_at": "2026-11-24T07:59:50Z",
+      "created_at": null,
+      "providers": [
+        {
+          "provider": "claude",
+          "runtime_id": "rt-ec2-0001",
+          "status": "online",
+          "launch_header": "claude (stream-json)"
+        },
+        {
+          "provider": "kiro",
+          "runtime_id": "rt-ec2-0002",
+          "status": "online",
+          "launch_header": "kiro-cli"
+        }
+      ],
+      "machine_id": "dm-ec2-1",
+      "new_agent_url": "http://127.0.0.1:18080/demo/agents/new?runtime=rt-ec2-0001",
+      "model": {
+        "provider": "claude",
+        "model_id": "default",
+        "auth": "unknown",
+        "last_invoke_ok": null,
+        "checked_at": null,
+        "last_failure_reason": null
+      }
+    },
+    {
+      "id": "rt-ec2-0002",
+      "name": "Kiro (ec2-cloud-runner-1)",
+      "kind": "ec2_runner",
+      "kind_source": "device_name",
+      "device_name": "ec2-cloud-runner-1",
+      "status": "online",
+      "last_seen_at": "2026-11-24T07:59:50Z",
+      "created_at": null,
+      "providers": [
+        {
+          "provider": "kiro",
+          "runtime_id": "rt-ec2-0002",
+          "status": "online",
+          "launch_header": "kiro-cli"
+        },
+        {
+          "provider": "claude",
+          "runtime_id": "rt-ec2-0001",
+          "status": "online",
+          "launch_header": "claude (stream-json)"
+        }
+      ],
+      "machine_id": "dm-ec2-1",
+      "new_agent_url": "http://127.0.0.1:18080/demo/agents/new?runtime=rt-ec2-0002",
+      "model": {
+        "provider": "kiro",
+        "model_id": null,
+        "auth": "unknown",
+        "last_invoke_ok": null,
+        "checked_at": null,
+        "last_failure_reason": null
+      }
+    },
+    {
+      "id": "rt-agentcore-01",
+      "name": "Claude (agentcore-bridge)",
+      "kind": "agentcore",
+      "kind_source": "device_name",
+      "device_name": "agentcore-bridge",
+      "status": "offline",
+      "last_seen_at": "2026-11-23T22:10:00Z",
+      "created_at": null,
+      "providers": [
+        {
+          "provider": "claude",
+          "runtime_id": "rt-agentcore-01",
+          "status": "offline",
+          "launch_header": null
+        }
+      ],
+      "machine_id": "dm-agentcore-1",
+      "new_agent_url": "http://127.0.0.1:18080/demo/agents/new?runtime=rt-agentcore-01",
+      "model": {
+        "provider": "claude",
+        "model_id": null,
+        "auth": "unknown",
+        "last_invoke_ok": null,
+        "checked_at": null,
+        "last_failure_reason": null
+      }
+    }
+  ],
+  "capacity": {
+    "ec2_runner": {
+      "online": 1,
+      "total": 1
+    },
+    "personal_device": {
+      "online": 0,
+      "total": 0
+    },
+    "agentcore": {
+      "online": 0,
+      "total": 1
+    },
+    "unknown": {
+      "online": 1,
+      "total": 1
+    }
+  },
+  "links": {
+    "app": "/apps/agent-space-multica",
+    "multica_agents": "http://127.0.0.1:18080/demo/agents",
+    "new_agent": "http://127.0.0.1:18080/demo/agents/new",
+    "multica_chat": "http://127.0.0.1:18080/demo/chat",
+    "new_agent_reason": null
+  },
+  "aws_layer": {
+    "available": false,
+    "reason": "not_in_this_version",
+    "region": null,
+    "bedrock_access": null,
+    "stacks": null,
+    "alternatives": [
+      {
+        "kind": "personal_device",
+        "command": "multica daemon start"
+      }
+    ]
+  },
+  "integrations": {
+    "approve_at": "/apps/detail/agent-space-multica",
+    "items": {
+      "notifications": {
+        "status": "unknown",
+        "at": null,
+        "permission": "notifications.channels"
+      },
+      "bot_wake": {
+        "status": "unknown",
+        "at": null,
+        "permission": "permissions.bots: wake + /api/members"
+      },
+      "bot_dashboard": {
+        "status": "unknown",
+        "at": null,
+        "permission": "/api/member-records/*"
+      },
+      "crew_bots": {
+        "status": "unknown",
+        "at": null,
+        "permission": "permissions.bots: read + /api/members"
+      }
+    },
+    "last_error": null
+  },
+  "crew_agents": [
+    {
+      "id": "build-bot",
+      "name": "Build Bot",
+      "status": "idle",
+      "open_chat_ref": {
+        "kind": "member_thread",
+        "slot_key": "member-build-bot"
+      }
+    }
+  ],
+  "device_prefixes": {
+    "agentcore": "agentcore-",
+    "ec2_runner": "ec2-",
+    "personal_device": "device-"
+  },
+  "observed_at": "2026-11-30T06:49:58Z"
+}

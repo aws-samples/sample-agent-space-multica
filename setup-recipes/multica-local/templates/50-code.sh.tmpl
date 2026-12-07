@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# 50-multica-local-code: show the sign-in codes Multica printed to its log (when no e-mail is set up). Writes: none.
+# Written by a Crew agent from the Agent Space setup recipe multica-local. Read it before you run it.
+# Read the code yourself and type it into the sign-in page. Do not paste it into the chat.
+set -euo pipefail
+cd "{{install_dir}}"
+docker compose -f docker-compose.selfhost.yml logs backend | grep "Verification code for" | tail -n 3 || echo "No code in the log yet: ask for one on the sign-in page first, then run this again."

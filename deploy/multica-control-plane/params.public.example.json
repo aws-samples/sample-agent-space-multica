@@ -1,0 +1,11 @@
+[
+  {"ParameterKey": "DeploymentName", "ParameterValue": "demo"},
+  {"ParameterKey": "AdminEmail", "ParameterValue": "you@example.com"},
+  {"ParameterKey": "ExposureMode", "ParameterValue": "public"},
+  {"ParameterKey": "InstanceType", "ParameterValue": "t3.medium"},
+  {"ParameterKey": "VpcCidr", "ParameterValue": "10.80.0.0/24"},
+  {"ParameterKey": "DataVolumeSize", "ParameterValue": "30"},
+  {"ParameterKey": "DomainName", "ParameterValue": "multica.example.com"},
+  {"ParameterKey": "CertificateArn", "ParameterValue": "arn:aws:acm:us-west-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"},
+  {"ParameterKey": "AllowedCidrs", "ParameterValue": "203.0.113.0/24"}
+]
