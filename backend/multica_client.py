@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """Minimal Multica v0.11.0 REST client used only by the app backend.
 
 Write surface is an explicit allowlist (red line S8: the app never writes issue status; 0.4.10, "continue with

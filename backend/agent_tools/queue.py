@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """The request queue between the app's MCP server and its backend, and the local records of who launched a task.
 
 Why a queue: an app's stdio MCP server runs in the agent sandbox and gets neither the app

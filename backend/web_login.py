@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """Web sign-in: the same loopback cli_callback flow `multica login` uses (Multica v0.11.0,
 server/cmd/multica/cmd_auth.go runAuthLoginBrowser; web validateCliCallback in
 packages/views/auth/login-page.tsx).

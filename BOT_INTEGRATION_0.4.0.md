@@ -1,11 +1,10 @@
 # Agent Space 0.4.0 后台：任务台视图、Bot 集成（MCP 工具 + skill）、跟进提醒
 
-> **这是 0.4.0 的设计记录，不再随版本更新（0.4.5 起标注，REVIEW_0.4.3 D-3）。** 现行的 Bot 集成说明以 `docs/agent-space-multica/ARCHITECTURE.md` §4.4、§4.5 和 `apps/agent-space-multica/skills/agent-space-tasks/SKILL.md` 为准。本文没有写、以现行说明为准的有：`dismiss_task` 工具（0.4.0 定稿时加入，见 `archive/agent-space-multica/changes/CHANGES_0.4.0.md`），`abandon`、`launch_again`（不是工具，指用 `launch_task` 交一个新任务）两种动作，卡片上的 `buttons`、`card_action`、`bot_pickup`，`launch_failed` 和 `assign_<码>` 失败码，`needs_confirm` 的 `result_unverified`（0.4.5，没有声明提交时的中性兜底码；`commit_unverified` 只在结论里真带了 `commit_sha` 时出现），以及「`user_confirmed` 只是 Bot 的声明，App 不核验」。§3.10 的失败原因表仍是现行的，UI 测试直接读它。
+> **这是 0.4.0 的设计记录，不再随版本更新（0.4.5 起标注，REVIEW_0.4.3 D-3）。** 现行的 Bot 集成说明以 `skills/agent-space-tasks/SKILL.md` 和 `README.md` 为准。本文没有写、以现行说明为准的有：`dismiss_task` 工具（0.4.0 定稿时加入），`abandon`、`launch_again`（不是工具，指用 `launch_task` 交一个新任务）两种动作，卡片上的 `buttons`、`card_action`、`bot_pickup`，`launch_failed` 和 `assign_<码>` 失败码，`needs_confirm` 的 `result_unverified`（0.4.5，没有声明提交时的中性兜底码；`commit_unverified` 只在结论里真带了 `commit_sha` 时出现），以及「`user_confirmed` 只是 Bot 的声明，App 不核验」。§3.10 的失败原因表仍是现行的，UI 测试直接读它。
 
-- 工作项：it_9a78f42a
 - 版本：0.4.0（`app.json`、`ui/package.json`）。内部 id 仍是 `agent-space-multica`，路由、数据目录、cron 都没变；新增的 SQLite 表用 `CREATE TABLE IF NOT EXISTS` 创建，从 0.3.0 直接 Update 即可。
-- 依据：`docs/agent-space-multica/UX_REDESIGN_0.4.md`（以下简称「设计稿」）。本文写的是后台这一半：§5 状态词表、§10 Bot 体验、§11 视图契约、§16 官方能力的影响；界面由 UI 工作项照设计稿实现。
-- 本文路径均相对仓库根目录。没有 commit、push，没有改已安装副本，没有调用 AWS。
+- 依据：0.4 的界面设计稿（以下简称「设计稿」，不随 App 发布）。本文写的是后台这一半：§5 状态词表、§10 Bot 体验、§11 视图契约、§16 官方能力的影响；界面照设计稿另行实现。
+- 文中提到的 `docs/`、`archive/`、`pilot/` 等路径属于开发仓库，不随 App 发布。
 
 ## 0. 一句话
 
@@ -95,7 +94,7 @@ backend/server.py（由网关启动，持有 PAT）── request_loop 每秒取
 
 ## 3. `GET /api/board` 契约（设计稿 §11）
 
-路由是 `GET /apps/agent-space-multica/api/board`。`/api/state` 不变，继续兼容。所有文案只给码，界面按 Crew 语言翻译。示例见 `apps/agent-space-multica/backend/tests/fixtures/board.example.json`：它由真实推导生成，9 个状态码各一张卡（`unreachable` 的例子在测试里），并有契约测试保证示例和实际输出的字段集合一致。重新生成用 `cd backend && python3 tests/make_board_example.py`：每个状态码都在新库里走一遍「交出 → Multica 替身 → reflow」，再交给 `agent_tools.board` 统一推导，只把 ref 换成固定值。
+路由是 `GET /apps/agent-space-multica/api/board`。`/api/state` 不变，继续兼容。所有文案只给码，界面按 Crew 语言翻译。示例见 `backend/tests/fixtures/board.example.json`：它由真实推导生成，9 个状态码各一张卡（`unreachable` 的例子在测试里），并有契约测试保证示例和实际输出的字段集合一致。重新生成用 `cd backend && python3 tests/make_board_example.py`：每个状态码都在新库里走一遍「交出 → Multica 替身 → reflow」，再交给 `agent_tools.board` 统一推导，只把 ref 换成固定值。
 
 ```
 {connection, counts, needs_you[], tasks[], agents[], runtimes[], capacity, links, aws_layer, integrations, crew_agents[], observed_at}
@@ -316,7 +315,7 @@ agent 有 `description`，但它是每个 agent 自己的说明，和 runtime �
 
 **② 打开 Crew 对话：`permissions.chatLaunch` 与 `crew_agents[]`**
 
-- **`chatLaunch` 声明**：`app.json` 按官方字段写了 `permissions.chatLaunch: {keyPrefix: "agent-space-multica-", agents: ["kirocrew"], memoryModes: ["persistent"]}`，供 UI 用 `useChatLauncher().createChat` 开一个 Crew 对话。
+- **`chatLaunch` 声明**：`app.json` 按官方字段写了 `permissions.chatLaunch: {keyPrefix: "agent-space-multica-", agents: ["kirocrew"], memoryModes: ["persistent"]}`，供 UI 用 `useChatLauncher().createChat` 开一个 Crew 对话。**0.6.0 起删掉了这个声明**：App 一直没有调用 `createChat`，打开对话用的是不需要授权的 `openChat`。
   - **本机 0.13.1 还没实现这个权限**：后端源码里没有 `chatLaunch` / `app_chat_launch_refused`，`AppManifest` 解析后也不包含它，只有前端 SDK 类型里有 `chatLaunch`。
   - 所以在这台机器上，这个声明只是为以后的版本准备（`validate()` 不报错）。UI 目前应当先检查 `createChat` 是否存在，再决定用不用（官方建议）。
 - **`crew_agents[]`**：`{id, name, status, open_chat_ref{kind: "member_thread", slot_key: "member-<slug>"}}`。
@@ -429,7 +428,7 @@ server `agent-space`，在 `app.json` 的 `mcpServers` 里声明：`python3 back
 
 **挂仪表盘**（属于设计稿 0.4.x 的内容，现在已能用）：
 
-1. 把 `apps/agent-space-multica/dashboard/panel-templates/agent-space-tasks/` 复制到 Kiro Crew 数据目录（`KIROCREW_HOME`，默认是用户主目录下的 `.kiro/crew`）里的 `panel-templates/`。
+1. 把 App 里的 `dashboard/panel-templates/agent-space-tasks/` 复制到 Kiro Crew 数据目录（`KIROCREW_HOME`，默认是用户主目录下的 `.kiro/crew`）里的 `panel-templates/`。
 2. 让 Bot 调用 `dashboard_templates`（query 填 `agent-space`），再调用 `dashboard_apply(template_id="agent-space-tasks")`。
 
 模板 version 2 已用官方 `load_template` 校验通过。
@@ -494,8 +493,8 @@ server `agent-space`，在 `app.json` 的 `mcpServers` 里声明：`python3 back
 
 | 检查 | 结果 |
 |---|---|
-| `cd apps/agent-space-multica/backend && python3 -m unittest discover -s tests` | 91 项全部通过（原 44 项 + 0.4.0 新增 47 项；`test_bridge` 里的 UI 路由契约测试已适配 0.4.0 UI 的 `/tasks/${id}/${asked.action}` 写法）。89 项时 Homebrew python3 和 Kiro Crew 自带 python3 各跑过一遍；补字段（it_421fc612）后只用 Homebrew python3 跑了一遍 |
-| 0.4.1 产出文件接回和「我的」判定（it_701b7b8d），同一条命令 | 127 项全部通过（新增 `test_artifacts.py` 的 32 项，以及 `test_mcp.py` 的 4 项）。详见 `archive/agent-space-multica/changes/CHANGES_0.4.1.md` §10、§12 |
+| `cd backend && python3 -m unittest discover -s tests` | 91 项全部通过（原 44 项 + 0.4.0 新增 47 项；`test_bridge` 里的 UI 路由契约测试已适配 0.4.0 UI 的 `/tasks/${id}/${asked.action}` 写法）。89 项时 Homebrew python3 和 Kiro Crew 自带 python3 各跑过一遍；补字段后只用 Homebrew python3 跑了一遍 |
+| 0.4.1 产出文件接回和「我的」判定，同一条命令 | 127 项全部通过（新增 `test_artifacts.py` 的 32 项，以及 `test_mcp.py` 的 4 项） |
 | `app.json` 官方校验 `AppManifest.validate(app_root)` | `[]`；正确读出 `mcpServers`、`skills`、`notifications.channels`、`permissions.bots=["wake"]` |
 | 仪表盘模板 `load_template` | 通过，version 2 |
 
@@ -505,7 +504,7 @@ server `agent-space`，在 `app.json` 的 `mcpServers` 里声明：`python3 back
 - **MCP 工具**：协议；MCP 进程不碰凭证、不联网；队列只接受允许清单里的操作，过期请求不执行；`list_agents` 带 `mine` 和 `shared`；`launch_task` 幂等，返回深链，并记下所属 Bot；`@` 被拒；后台不在线时不排队；结果正文和产出正确；`confirm_result` 不带同意参数时被拒且状态不变，带上后确认一次，再确认返回 `already_acked`；cancel、rerun 不带同意参数时一个写请求都不发，只给 ref 也能找到任务；所有结果、队列和看板里都没有 PAT。
 - **跟进提醒**：铃铛只响一次、深链正确、正文中英都有；叫醒只传 ref、只叫一次；没勾选（404）时退避；仪表盘记录的结构、去重和 8 KiB 上限；origin 伪造时不推送；403 被记录。
 - **登录窗口**：默认 600 秒，回调页中英文案都写 10 分钟。
-- **补字段（it_421fc612）**：`launched_by` 的三种来源都走真实流程（Bot 线程里的 MCP 交出、页面 HTTP 交出及其幂等重试、没有 slug 的 MCP 交出、没有记录的旧任务），Bot 名字来自 `crew_bots` 缓存，取消勾选后名字为 null、slug 保留，只有 Bot 发起的任务进 `owners()`（叫醒和仪表盘不受影响）；`get_task`、`list_tasks` 与 board 一致。`settings_url` 的值和拼不出时为 null。`attempts[]` 的字段、消息条数上限、与 `get_task` 一致、不是 live 时为空。`connection.storage` 在 board 和 MCP 里都是 `file`。示例 JSON 的 agents 字段、`launched_by` 字段和三种 `via` 都与契约测试对齐。
+- **补字段**：`launched_by` 的三种来源都走真实流程（Bot 线程里的 MCP 交出、页面 HTTP 交出及其幂等重试、没有 slug 的 MCP 交出、没有记录的旧任务），Bot 名字来自 `crew_bots` 缓存，取消勾选后名字为 null、slug 保留，只有 Bot 发起的任务进 `owners()`（叫醒和仪表盘不受影响）；`get_task`、`list_tasks` 与 board 一致。`settings_url` 的值和拼不出时为 null。`attempts[]` 的字段、消息条数上限、与 `get_task` 一致、不是 live 时为空。`connection.storage` 在 board 和 MCP 里都是 `file`。示例 JSON 的 agents 字段、`launched_by` 字段和三种 `via` 都与契约测试对齐。
 
 ## 7. 未做项与已知限制
 

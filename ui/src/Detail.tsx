@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 import { useEffect, useState } from 'react'
 import { useAppApi, type AppApi } from '@kirocrew/app-sdk'
 import { actionBlocked, artifactHref, feedbackRoundTaskId, fileProblems, fileSize, firstCommit, isDismissed, launchedBy, localStepName, previewOf, retiredByFeedback, safeUrl, TONE, type BoardTask, type ResultFile, type RuntimeRef } from './board'

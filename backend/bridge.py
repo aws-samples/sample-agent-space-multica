@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """Bridge (TK-C2): launch, correlation table, per-issue reflow, terminal decision, resume-once.
 
 All state lives in SQLite under the app data directory; the backend process is stateless

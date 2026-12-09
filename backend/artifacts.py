@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """Output files an agent hands back (0.4.1, docs/agent-space-multica/ARTIFACT_FLOW_RESEARCH.md section 5.1).
 
 The agent attaches files to its own result comment (`multica issue comment add <issue> --content-file result.md

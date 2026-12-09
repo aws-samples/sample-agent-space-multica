@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """Agent Space stdio MCP server (0.4.0): lets any Kiro Crew Bot launch, follow, cancel and rerun
 Multica tasks through this app.
 
@@ -28,7 +30,7 @@ from bridge import Bridge, Store, data_dir  # noqa: E402
 from multica_client import feedback_text_problem  # noqa: E402
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "agent-space", "version": "0.5.6"}
+SERVER_INFO = {"name": "agent-space", "version": "0.6.0"}
 WRITE_WAIT_S = 25
 MAX_RESULT_CHARS = 60_000
 SKILL_HINT = "Read skill agent-space-multica/agent-space-tasks before the first call."

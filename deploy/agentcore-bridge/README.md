@@ -35,6 +35,6 @@ reference flow.
 | `HOW_IT_WORKS.md` | How the pieces work together, with a sequence diagram and a code guide |
 | `LICENSE`, `NOTICE` | MIT-0; third-party components it downloads and their licenses |
 
-Run the tests: `cd apps/agent-space-multica/deploy/agentcore-bridge && python3 -m unittest tests.test_bridge tests.test_bridge_host tests.test_provision`
+Run the tests: `cd deploy/agentcore-bridge && python3 -m unittest tests.test_bridge tests.test_bridge_host tests.test_provision`
 (`test_provision.py` runs `provision.sh` against a fake `aws` on PATH: no AWS calls).
 Reference flow: `DEPLOY.md`.

@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // "No Multica yet?" (0.4.6): the guide's parameter file must be one the CloudFormation template accepts, in both modes.
 // Read the template's own Parameters, AllowedPattern and Rules rather than repeating them here.
 import assert from 'node:assert/strict'

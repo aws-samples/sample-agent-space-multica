@@ -3,7 +3,14 @@
 [中文](DEPLOY.md) · English
 
 > **Sample code for demonstration and evaluation only, not for production use.** The templates and scripts here are
-> examples: review, test and adapt them before you rely on them.
+> examples: review, test and adapt them before you rely on them. What runs in your account is your responsibility
+> under the [AWS Shared Responsibility Model](https://aws.amazon.com/compliance/shared-responsibility-model/).
+
+> **Cost.** These resources are billed to your AWS account while they exist: the bridge EC2 instance and its EBS
+> volume, the NAT gateway its subnet uses (if you create one for it), the AgentCore Runtime while it runs tasks, the
+> Bedrock model calls those tasks make, the S3 artifact bucket, the Secrets Manager secret and the CloudWatch logs. An
+> internal ALB, or AWS Private CA for the HTTPS listener below, adds its own charges. Check the AWS pricing pages for
+> your Region, and run `cleanup` (see "Rollback and deletion") when you are done.
 
 **The app ships CloudFormation reference templates (under `deploy/` in the app folder). Adapt them to your own needs.** The steps below are a reference flow: the platform owner, in their own terminal and with their own AWS credentials, provisions an AgentCore runtime so that it shows up in Multica. Choose the account, network, naming and model for your own environment. Every `<...>` in this guide is a placeholder. The app takes no part in provisioning: it only explains these steps in the "Prepare a runtime → AgentCore" wizard, and discovers the runtime once it is online (`kind=agentcore`).
 
@@ -88,6 +95,24 @@ The script fills in a few more stack C parameters itself: `RuntimeArn` (stack B'
 **Reference approach: reach Multica through an internal ALB.** The bridge EC2 sits in a private subnet with a NAT route and reaches the internet through NAT. It reaches the Multica API through port 80 of the internal ALB. Review the ALB security group's inbound rules for your own network and add them yourself.
 
 > **Plain HTTP on port 80, no TLS.** On this path the daemon sends the owner PAT and every task's token to the ALB over HTTP, unencrypted inside the VPC. We recommend HTTPS on 443 instead: either add an HTTPS listener to the internal ALB (with an ACM private certificate), set `MULTICA_SERVER_URL` to `https://…` and `MULTICA_API_PORT` to `443`, or use option (c) below. See also "Known limits" under Security.
+
+**Switching this path to HTTPS on 443 (recommended).** The templates keep `MulticaApiPort` at `80` by default because
+the internal ALB is yours, not the templates', and HTTPS on it needs a certificate only you can issue: a private
+certificate that the host must also trust. The reference templates install no CA certificate on the host. The steps:
+
+1. Issue a certificate for the name the host will use (the ALB's DNS name, or a private DNS name you point at it)
+   with ACM and AWS Private CA. AWS Private CA is billed per CA per month; see its pricing page.
+2. Add an HTTPS listener on 443 to the internal ALB with that certificate, forwarding to the same target as the
+   port-80 listener.
+3. Make the host trust your private CA: add the CA certificate to the host's system trust store (for example in an
+   AMI you build, or in your own copy of the UserData). Without this, the Multica CLI refuses the certificate and the
+   daemon does not connect.
+4. Set `MULTICA_SERVER_URL=https://<that name>` and `MULTICA_API_PORT=443`, run `c` again (the change set updates the
+   bridge's one egress rule to 443), then `net`, and add the inbound rule it prints for port 443.
+5. Once the runtime shows online, remove the port-80 inbound rule from the ALB's security group and, when nothing else
+   uses it, the port-80 listener.
+
+If you cannot issue a private certificate, option (c) gives you TLS with a public certificate instead.
 
 The bridge EC2's security group has **no inbound rules at all**, and the instance gets no public IP. There are only three kinds of outbound traffic:
 
@@ -296,7 +321,7 @@ The AgentCore runtime uses only the Multica agent's **instructions** (`CLAUDE.md
 ## Tests
 
 ```
-cd apps/agent-space-multica/deploy/agentcore-bridge && python3 -m unittest tests.test_bridge tests.test_bridge_host tests.test_lint tests.test_provision tests.test_runner_and_params
+cd deploy/agentcore-bridge && python3 -m unittest tests.test_bridge tests.test_bridge_host tests.test_lint tests.test_provision tests.test_runner_and_params
 ```
 
 `test_lint.py` runs `lint.sh` with fake cfn-lint, cfn-guard and shellcheck, and checks three things:
@@ -307,7 +332,7 @@ cd apps/agent-space-multica/deploy/agentcore-bridge && python3 -m unittest tests
 `test_runner_and_params.py` covers three things:
 
 - Offline checks of the EC2 runner template: no inbound rules; least privilege; no PAT in the template; the device name is built from parameters;
-- The parameter names match across the script's `PARAM_KEYS`, `provision.env.example`, this guide, and the app's generator (`apps/agent-space-multica/ui/src/cfnGuide.ts`);
+- The parameter names match across the script's `PARAM_KEYS`, `provision.env.example`, this guide, and the app's generator (`ui/src/cfnGuide.ts`);
 - After an app-generated parameter file is turned into stack parameters with the script's mapping, stack C and the runner stack accept it: every key exists, every required item is present, and `AllowedPattern`, `AllowedValues` and numeric ranges are all met.
 
 `test_bridge_host.py` covers: fetching the PAT; writing the profile (0600, merging existing fields, not printing the PAT); finding the runtime by device name; a sharing plan that only adds and never removes; idempotence (a second run sends no PATCH); clear failures on registration timeout and on 401/403; a reproducible bundle. It also has offline template checks for stacks B and C: every reference resolves; no inbound rules; the roles have only the 8 actions listed above; no PAT in the templates; the device name is built from parameters; UserData is under 16 KB. The template checks read the templates with cfn-lint's own YAML parser (`tests/cfn_template.py`). With cfn-lint installed (`pip install cfn-lint==1.61.0`, the same one item 1 of "Pre-deployment checks" installs), they also run in the folder you copied out. Without cfn-lint the template checks are skipped, and the skip reason says what is missing. The "Security self-check" section of `ec2-runner/README.en.md` cites exactly these test cases, so install cfn-lint before you run them:

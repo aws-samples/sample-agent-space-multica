@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """Push each Bot's Agent Space task digest onto that Bot's Dashboard (App Kit "Member records").
 
 POST {KIROCREW_GATEWAY_ORIGIN}/api/member-records/{slug} with the app token; the gateway
@@ -28,18 +30,40 @@ RESEND_UNCHANGED_S = 600  # refresh an unchanged value so the page never marks i
 MAX_AGE_S = 1800
 MAX_PUSHES_PER_PASS = 10  # gateway quota is 30 records a minute per app
 CREW_BOTS_REFRESH_S = 300
+# GET /api/members refused because the owner has not approved yet: 404 when permissions.bots "read" is not granted (the
+# host's members_access gate answers an app 404, never 403, and writes a denied SEL row), 403 when the /api/members
+# path itself is still held back. Either way, wait for the App page instead of asking every pass.
+CREW_BOTS_NOT_APPROVED = frozenset({403, 404})
 RETRY_AFTER_FAILURE_S = 300  # e.g. a 403 while the owner has not approved the grant yet
 NOTIFY_CHANNEL = "needs-you"  # declared in app.json notifications.channels
 WAKE_CODES = frozenset({"needs_confirm", "stalled", "failed"})  # UX_REDESIGN_0.4.md section 16
 WAKE_NOT_ALLOWED_RETRY_S = 3600  # 404: the owner has not ticked this Bot for the app (yet)
 ERROR_KEY = agent_tools.SIDE_PATH_ERROR_KEY
-#: Host-rendered text must be words, not codes; the bell has no locale hook for an app, so both languages ship.
+CREW_BOTS_WANTED_KEY = "crew_bots_wanted"  # 0.6.0: set by GET /api/board after a 403, so the list is asked for again
+UI_LOCALE_KEY = "ui_locale"  # 0.6.0: the App page's language, reported on GET /api/board?locale=
+#: Host-rendered text must be words, not codes. The bell has no locale hook for an app, so each note goes out in the
+#: language the App page last reported. shortcut: English until the page has been opened once; upgrade when the host
+#: gives an app backend the dashboard language.
 NOTE_BODY = {
-    "confirm_result": "待你确认：结论已回，看过后确认接回，或交新任务、放弃（不接回） · Needs your confirmation: the result is back; pick it up, hand off a new task, or drop it",
-    "decide_stalled": "失联：运行时不在线，等你决定等待、取消或重跑 · Stalled: the runtime is offline; wait, cancel or rerun",
-    "decide_failed": "失败：看原因后决定重跑、交新任务或不再处理 · Failed: check the reason, then rerun, hand off a new task, or let it go",
-    "reconnect": "连不上 Multica：检查连接或重新登录 · Multica is unreachable: check the connection or sign in again",
+    "confirm_result": {"zh-CN": "待你确认：结论已回，看过后确认接回，或交新任务、放弃（不接回）",
+                       "en": "Needs your confirmation: the result is back; pick it up, hand off a new task, or drop it"},
+    "decide_stalled": {"zh-CN": "失联：运行时不在线，等你决定等待、取消或重跑", "en": "Stalled: the runtime is offline; wait, cancel or rerun"},
+    "decide_failed": {"zh-CN": "失败：看原因后决定重跑、交新任务或不再处理",
+                      "en": "Failed: check the reason, then rerun, hand off a new task, or let it go"},
+    "reconnect": {"zh-CN": "连不上 Multica：检查连接或重新登录", "en": "Multica is unreachable: check the connection or sign in again"},
+    "setup": {"zh-CN": "尚未配置：打开 Agent Space，填写 Multica 地址并登录", "en": "Not set up yet: open Agent Space, enter your Multica address and sign in"},
 }
+
+
+def note_kind(item: dict[str, Any]) -> str:
+    """A connection that was never set up is not "unreachable" (0.6.0, App store review)."""
+    return "setup" if item["kind"] == "reconnect" and item["reason_code"] == "not_configured" else item["kind"]
+
+
+def remember_locale(store: Any, language: str) -> None:
+    """Written only when it changes, since the page polls the board."""
+    if store.kv_get(UI_LOCALE_KEY) != language:
+        store.kv_set(UI_LOCALE_KEY, language)
 
 
 def _urllib_http(method: str, url: str, headers: dict[str, str], body: bytes | None) -> tuple[int, bytes]:
@@ -185,6 +209,7 @@ class BotRecords:
         woken: dict[str, float] = store.kv_get("woken") or {}
         outcome: dict[str, Any] = {"notified": {}, "woken": {}}
         current = set()
+        language = "zh-CN" if store.kv_get(UI_LOCALE_KEY) == "zh-CN" else "en"
         for item in board["needs_you"]:
             key = f"{item['task_ref'] or 'connection'}:{item['kind']}:{item['reason_code'] if item['kind'] == 'reconnect' else ''}"
             current.add(key)
@@ -192,7 +217,7 @@ class BotRecords:
                 continue
             link = agent_tools.task_link(item["task_ref"]) if item["task_ref"] else agent_tools.APP_ROUTE
             status = self._post("/api/notifications/push", {"channel": NOTIFY_CHANNEL, "title": item["title"] or "Agent Space",
-                                                            "body": NOTE_BODY[item["kind"]], "url": link, "group_key": key[:120]})
+                                                            "body": NOTE_BODY[note_kind(item)][language], "url": link, "group_key": key[:120]})
             outcome["notified"][key] = status
             if status == 200:
                 notified[key] = self.clock()
@@ -233,10 +258,17 @@ class BotRecords:
         return outcome
 
     def refresh_crew_bots(self, bridge: Bridge) -> str | int:
-        """GET /api/members (permissions.bots "read"): the Bots the owner ticked for this app, cached for the board."""
+        """GET /api/members (permissions.bots "read"): the Bots the owner ticked for this app, cached for the board.
+        0.6.0: after a refusal ("read" not approved yet: 404, or 403 for a held-back path) it waits for the App page to
+        open instead of asking every 5 minutes, since each refusal is a line in the security log; approving happens next
+        to that page."""
         cached = bridge.store.kv_get("crew_bots") or {}
         if self.clock() - float(cached.get("fetched") or 0) < CREW_BOTS_REFRESH_S:
             return "fresh"
+        if cached.get("error") in CREW_BOTS_NOT_APPROVED:
+            if not bridge.store.kv_get(CREW_BOTS_WANTED_KEY):
+                return "waiting_for_approval"
+            bridge.store.kv_set(CREW_BOTS_WANTED_KEY, None)
         try:
             status, raw = self.http("GET", f"{self.origin}/api/members", {"Cookie": self._cookie()}, None)
         except Exception as exc:  # noqa: BLE001 - never stops the reflow

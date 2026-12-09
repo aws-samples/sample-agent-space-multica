@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """skills/agent-space-setup/SKILL.md names exactly what deploy/ defines.
 
 The skill has no logic of its own: a Crew agent reads it, asks the user, and writes parameter files and scripts that

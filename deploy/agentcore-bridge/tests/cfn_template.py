@@ -3,8 +3,8 @@
 """Load a CloudFormation YAML template as plain JSON data for the offline template tests: no AWS, no network.
 
 First choice is cfn-lint's own YAML parser (`pip install cfn-lint`, already the first pre-deploy check in DEPLOY.md),
-so the template tests also run in a copy of the app's public export. In the source repository the Ruby converter
-pilot/infra/ec2/asx-b6a/lint/cfn2json.rb is the fallback (both give the same data for these templates). With neither,
+so the template tests also run in a copy of the app's public export. A Ruby converter that only the development
+repository carries is the fallback there (both give the same data for these templates). With neither,
 AVAILABLE is False and the template tests are skipped with WHY as the reason.
 """
 from __future__ import annotations

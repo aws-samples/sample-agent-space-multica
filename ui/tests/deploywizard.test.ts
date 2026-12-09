@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // The deploy wizard (full-page dialog, four flows): it must write exactly what the one-page guides it replaces wrote,
 // keep only harmless values on this computer, and block "Next" only on a form step whose values the templates refuse.
 import assert from 'node:assert/strict'

@@ -2,7 +2,7 @@
   "name": "agent-space-multica-ui",
   "private": true,
   "license": "MIT-0",
-  "version": "0.5.6",
+  "version": "0.6.0",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",

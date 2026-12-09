@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """The task views every surface renders: status codes, results, buttons, the flow timeline, the card, the board and the
 Bot's next step. Derived here once for the App page, the MCP tools and the Bot Dashboard (UX_REDESIGN_0.4.md section 11)."""
 from __future__ import annotations

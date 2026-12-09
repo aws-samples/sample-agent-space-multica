@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // Subset of the host SDK typings (static/dist/vendor/kirocrew-app-sdk.d.ts) this app uses.
 declare module '@kirocrew/app-sdk' {
   export interface AppApi {
@@ -13,7 +15,8 @@ declare module '@kirocrew/app-sdk' {
   export function activeLocale(): string
   export function useLanguageGeneration(): number
   export function fmtDateTime(value: Date | string | number | null | undefined): string
-  // Chat launcher (permissions.chatLaunch). Feature-detected in App.tsx: absent or refused on hosts that don't implement it.
+  // Chat launcher. Feature-detected in AiSetup.tsx: absent on hosts that don't implement it. The app calls only openChat,
+  // which needs no grant; createChat (which needs permissions.chatLaunch) is never called, so none is declared.
   export interface ChatLauncher {
     createChat(options: { slotKey: string; agent?: string; title?: string }): Promise<unknown>
     /** 0.13.1: agent names the agent of a NEW chat (no slotKey); autoSend false only stages the message. */

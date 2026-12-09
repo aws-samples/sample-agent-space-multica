@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // 0.5.2: the words of the feedback that started a round, for the flow's "round N" box (its opening words) and its details
 // (the whole text). Read live from Multica through the backend's GET /api/tasks/<id>/feedback (0.5.1, #51), which answers
 // only for feedback this app sent. Kept in this page's memory only: never localStorage, never sessionStorage, never sent

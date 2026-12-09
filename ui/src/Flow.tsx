@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // 0.4.6 flow grouping: one piece of work handed off in several steps. The backend says which flow a task belongs to and
 // lists its steps (task.flow); this file only draws the mark on a card and the chain in the details.
 import { feedbackRoundTaskId, flowName, TONE, type BoardTask } from './board'

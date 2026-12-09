@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """App cron backstop (design §00.7, reviewer §6.4 item 4): one reflow pass even when the
 backend process is not running. Uses the same SQLite store and lease as the backend, so a
 concurrent pass is skipped and resume-once still holds through the unique key."""

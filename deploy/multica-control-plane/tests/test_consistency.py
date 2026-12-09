@@ -3,7 +3,7 @@
 """The template, the docs, the guide in the app, the script and the example parameter files name the same parameters,
 and nothing secret is written into the template. Standard library only (no cfn-lint needed):
 
-    python3 -m unittest discover -s apps/agent-space-multica/deploy/multica-control-plane/tests
+    cd deploy/multica-control-plane && python3 -m unittest discover -s tests
 
 The folder ships inside the app (deploy/multica-control-plane/). The checks against the source repository's own docs
 (USER_GUIDE.md, the P0 compose) are skipped in the public app export, which does not carry them.

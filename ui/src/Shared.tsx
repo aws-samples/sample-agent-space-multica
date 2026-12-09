@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { AppApiError } from '@kirocrew/app-sdk'
 import { escapeStep, fullscreenButton, restoreScroll, scrollSnapshot } from './drawerView'

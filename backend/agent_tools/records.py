@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """The Bot Dashboard record (POST /api/member-records/{slug}): one Bot's task digest, held under the gateway's size cap."""
 from __future__ import annotations
 

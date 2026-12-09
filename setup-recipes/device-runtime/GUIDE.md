@@ -5,6 +5,10 @@ This recipe follows the rules of the `agent-space-setup` skill (rules 1–8). No
 > **Sample code for demonstration and evaluation only, not for production use.** Say so to the user before the
 > first script.
 
+> **Before you start**, tell the user, in their language: this recipe turns their own computer into a Multica
+> runtime, and agents assigned to it act on issue text with the user's local rights on this computer. So use it only
+> with a workspace they control, and keep the runtime's `shared_with` empty (do not share it with anyone in Multica).
+
 Only **this computer**: the computer the user is talking to you from. The scripts run the user's own Multica CLI;
 none of them downloads anything.
 

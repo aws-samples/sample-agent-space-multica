@@ -1,8 +1,8 @@
 {
   "name": "agent-space-multica",
-  "version": "0.5.6",
+  "version": "0.6.0",
   "displayName": "Agent Space",
-  "description": "Hand a step to a cloud or teammate agent, and get the verified result back into your Kiro Crew flow, exactly once.",
+  "description": "Hand a step to a cloud or teammate agent, and get the verified result back into your Kiro Crew flow, exactly once. Sample code for demonstration and evaluation only, not for production use.",
   "author": "Amazon Web Services",
   "license": "MIT-0",
   "minKiroCrewVersion": "0.13.0",
@@ -18,7 +18,7 @@
     "When Multica is unreachable, the app says not connected or not available instead of showing stale or made-up data",
     "Speaks English and Simplified Chinese, and switches with Kiro Crew's language setting",
     "A task board that says, for every hand-off, what came back, whether it is done and what needs you; the same states in the app, in any Bot's chat and on the Bot's Dashboard",
-    "A Bot can hand off and follow tasks from its own chat through the app's MCP tools; confirming, cancelling or rerunning needs your consent. Once you approve notifications and Bot wake-ups, the app can ring the bell and wake that Bot when a task needs you (not yet verified on a live gateway)"
+    "A Bot, or a chat on Kiro Crew's default agent, can hand off and follow tasks through the app's MCP tools; confirming, cancelling or rerunning goes through Kiro Crew's tool approval in that chat, plus a user_confirmed flag the agent sets itself, so keep per-call approval on. Once you approve notifications and Bot wake-ups, the app can ring the bell and wake that Bot when a task needs you (not yet verified on a live gateway)"
   ],
   "useCases": [
     "Hand one local step to a Multica agent and resume the step once its task really finished",
@@ -48,7 +48,7 @@
     },
     {
       "label": "README",
-      "url": "https://github.com/<owner>/<repo>#readme"
+      "url": "https://github.com/aws-samples/sample-agent-space-multica#readme"
     }
   ],
   "ui": {
@@ -115,7 +115,6 @@
   "permissions": {
     "api": [
       "/apps/agent-space-multica/api",
-      "/apps/agent-space-multica/api/*",
       "/api/member-records/*",
       "/api/members"
     ],
@@ -125,21 +124,12 @@
     "bots": [
       "read",
       "wake"
-    ],
-    "chatLaunch": {
-      "keyPrefix": "agent-space-multica-",
-      "agents": [
-        "kirocrew"
-      ],
-      "memoryModes": [
-        "persistent"
-      ]
-    }
+    ]
   },
   "l10n": {
     "zh-CN": {
       "displayName": "Agent Space",
-      "description": "把活交出去，结果自己回来：本地一步交给云上或同事的 agent，任务真正结束、结论核对过，才回到你的流程，而且只回来一次。",
+      "description": "把活交出去，结果自己回来：本地一步交给云上或同事的 agent，任务真正结束、结论核对过，才回到你的流程，而且只回来一次。仅用于演示和评估，不适用于生产环境。",
       "pageLabel": "Agent Space",
       "highlights": [
         "交出前先在本地记一笔，同一步不会交出两次；再在 Multica 建 issue，明确指派给一个 agent",
@@ -147,7 +137,7 @@
         "连不上 Multica 时如实显示未连接或暂不可用，不拿旧数据或假数据充数",
         "界面有中文和英文，跟着 Kiro Crew 的语言设置切换",
         "任务台把每次交出说清楚：返回了什么、算不算完成、哪些等你处理；App、任意 Bot 的对话和 Bot 仪表盘说法一致",
-        "Bot 可以在它自己的对话里用 App 的 MCP 工具交出、跟进；确认、取消、重跑都要你同意。批准通知和叫醒 Bot 之后，任务需要你时 App 可以响铃并叫醒发起它的 Bot（真实网关上还没验证）"
+        "Bot 或 Kiro Crew 默认 agent 的普通对话都可以用 App 的 MCP 工具交出、跟进；确认、取消、重跑走的是该对话里 Kiro Crew 的工具审批，外加 agent 自己设置的 user_confirmed，所以请保持逐次审批。批准通知和叫醒 Bot 之后，任务需要你时 App 可以响铃并叫醒发起它的 Bot（真实网关上还没验证）"
       ]
     }
   }

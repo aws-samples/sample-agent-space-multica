@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """0.4.3 (REVIEW_0.4.2 C-7): the HTTP Handler itself, on a real ThreadingHTTPServer bound to 127.0.0.1 on a free port.
 
 The gateway's proxy signature check is replaced by a controllable double (the real one lives in Kiro Crew), so these tests
@@ -71,7 +73,7 @@ class HttpHandler(McpHarness):
         self.assertEqual(response.status, 200)
         self.assertEqual((response.getheader("Cache-Control"), response.getheader("X-Content-Type-Options")), ("no-store", "nosniff"))
         self.assertIn("tasks", json.loads(data))
-        self.assertTrue(response.getheader("Server").startswith("AgentSpaceMultica/0.5.6"))
+        self.assertTrue(response.getheader("Server").startswith("AgentSpaceMultica/0.6.0"))
 
     def test_body_limits_and_shape(self):
         response, data = self.request("POST", "/api/launch", b"x" * (self.server.MAX_REQUEST_BYTES + 1))

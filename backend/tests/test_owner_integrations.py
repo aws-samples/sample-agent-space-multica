@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """PR B: live finding #1 (a hand-off without bot_slug has no owning Bot: say so, infer the slug only where Kiro Crew's own
 session key names the Bot, and offer the call that records the owner) and #7 (list_tasks / get_task carry the board's
 integrations, status codes only). Multica is the P0 fixture double; no network."""

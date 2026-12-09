@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """setup-recipes/: one folder per environment "Let AI set it up" can help with.
 
 A recipe has no code of its own. A Crew agent following skills/agent-space-setup reads the folder at run time, asks

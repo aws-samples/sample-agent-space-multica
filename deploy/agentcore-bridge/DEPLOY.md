@@ -2,7 +2,9 @@
 
 中文 · [English](DEPLOY.en.md)
 
-> **仅用于演示和评估，不适用于生产环境。** 这里的模板和脚本是示例代码，使用前请自行审阅、测试并按需修改。
+> **仅用于演示和评估，不适用于生产环境。** 这里的模板和脚本是示例代码，使用前请自行审阅、测试并按需修改。在你账号里运行的资源由你负责，见 [AWS 责任共担模型](https://aws.amazon.com/compliance/shared-responsibility-model/)。
+
+> **费用。** 下面这些资源存在期间都会计入你的 AWS 账单：bridge EC2 实例和它的 EBS 卷、它所在子网用的 NAT 网关（如果是为它新建的）、执行任务时的 AgentCore Runtime、这些任务调用的 Bedrock 模型、S3 制品桶、Secrets Manager secret 和 CloudWatch 日志。内部 ALB，以及下面 HTTPS 监听要用的 AWS Private CA，另有费用。请按你所在区域查看 AWS 价格页面，用完后运行 `cleanup`（见「回滚和删除」）。
 
 **App 自带 CloudFormation 参考模板（在 App 目录的 `deploy/` 下），按自己的需求修改即可。** 下面的步骤是参考流程：平台 owner 在自己的终端、用自己的 AWS 凭证，开通一个 AgentCore 运行时，让它出现在 Multica 里。账号、网络、命名、模型这些都按你自己的环境来定，文中的 `<...>` 都是占位符。App 不参与开通：它只在「准备运行时 → AgentCore」向导里说明这些步骤，并在运行时在线后发现它（`kind=agentcore`）。
 
@@ -87,6 +89,16 @@ stack C 还有几个参数由脚本自动填写：`RuntimeArn`（stack B 的输�
 **参考做法：经内部 ALB 访问 Multica。** bridge EC2 放在带 NAT 路由的私有子网，经 NAT 出网；经内部 ALB 的 80 端口访问 Multica API。ALB 安全组的入站规则请按自己的网络审阅后添加。
 
 > **80 端口是明文 HTTP，没有 TLS。** 走这条路时，daemon 发给 ALB 的 owner PAT 和每个任务的令牌在 VPC 里不加密传输。建议改用 HTTPS 443：给内部 ALB 加 HTTPS 监听（用 ACM 私有证书），`MULTICA_SERVER_URL` 写 `https://…`、`MULTICA_API_PORT` 写 `443`；或者用下面的方案 (c)。另见「安全」一节的「已知限制」。
+
+**把这条路径改成 HTTPS 443（推荐）。** 模板的 `MulticaApiPort` 默认仍是 `80`：内部 ALB 是你自己的，不归模板管；在它上面开 HTTPS 要一张只有你能签发的私有证书，而且主机还得信任它。参考模板不会在主机上安装 CA 证书。步骤：
+
+1. 用 ACM 和 AWS Private CA，为主机要访问的名字（ALB 的 DNS 名，或者你指向它的私有 DNS 名）签发证书。AWS Private CA 按每个 CA 每月计费，见它的价格页面。
+2. 在内部 ALB 上加一个 443 的 HTTPS 监听，用这张证书，转发到和 80 监听相同的目标。
+3. 让主机信任你的私有 CA：把 CA 证书加进主机的系统信任库（例如在你自己构建的 AMI 里，或者在你自己改的 UserData 里）。不做这一步，Multica CLI 会拒绝这张证书，daemon 连不上。
+4. 把 `MULTICA_SERVER_URL` 设为 `https://<这个名字>`、`MULTICA_API_PORT` 设为 `443`，再跑一次 `c`（change set 会把 bridge 唯一的出站规则改成 443），然后跑 `net`，按它打印的命令加 443 的入站规则。
+5. 运行时显示在线后，从 ALB 安全组删掉 80 的入站规则；没有别的用途时，也删掉 80 的监听。
+
+签发不了私有证书时，方案 (c) 用公有证书同样能走 TLS。
 
 bridge EC2 的安全组**没有任何入站规则**，也不分配公网 IP。出站只有三类：
 
@@ -295,7 +307,7 @@ AgentCore 运行时只使用 Multica agent 的**指令**（`CLAUDE.md` / `AGENTS
 ## 测试
 
 ```
-cd apps/agent-space-multica/deploy/agentcore-bridge && python3 -m unittest tests.test_bridge tests.test_bridge_host tests.test_lint tests.test_provision tests.test_runner_and_params
+cd deploy/agentcore-bridge && python3 -m unittest tests.test_bridge tests.test_bridge_host tests.test_lint tests.test_provision tests.test_runner_and_params
 ```
 
 `test_lint.py` 用假的 cfn-lint、cfn-guard 和 shellcheck 运行 `lint.sh`，核对三件事：
@@ -306,7 +318,7 @@ cd apps/agent-space-multica/deploy/agentcore-bridge && python3 -m unittest tests
 `test_runner_and_params.py` 覆盖三件事：
 
 - EC2 runner 模板的离线检查：没有入站规则；最小权限；PAT 不在模板里；设备名由参数生成；
-- 这几处的参数名一致：脚本的 `PARAM_KEYS`、`provision.env.example`、本文和 App 的生成器（`apps/agent-space-multica/ui/src/cfnGuide.ts`）；
+- 这几处的参数名一致：脚本的 `PARAM_KEYS`、`provision.env.example`、本文和 App 的生成器（`ui/src/cfnGuide.ts`）；
 - App 生成的参数文件按脚本的映射转成 stack 参数后，能被 stack C 和 runner stack 接受：键名都存在，必填项都有，`AllowedPattern`、`AllowedValues` 和数值范围都满足。
 
 `test_bridge_host.py` 覆盖：取 PAT、写 profile（0600、合并已有字段、不打印 PAT）、按设备名找到运行时、只增不减的共享计划、幂等（第二次运行不发 PATCH）、注册超时和 401/403 时明确失败、bundle 可复现。还有 stack B / C 的离线模板检查：引用都能解析；没有入站规则；角色只有上面列出的 8 个 action；PAT 不在模板里；设备名由参数生成；UserData 小于 16 KB。模板检查用 cfn-lint 自带的 YAML 解析器读模板（`tests/cfn_template.py`）。装了 cfn-lint（`pip install cfn-lint==1.61.0`，也就是「部署前检查」第 1 项要装的那个），在你复制出来的目录里也能跑。没装 cfn-lint，模板检查就会跳过，跳过原因会写明缺什么。安全自查引用的就是这些用例，所以请装好 cfn-lint 再跑：

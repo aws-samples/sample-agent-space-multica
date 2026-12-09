@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // The 0.3.0 three-lane flow (crew / multica / runtime), rebuilt on the 0.4.0 board:
 // tasks[].timeline for the steps, attempts[] for one runtime node per attempt, the agent's runtime for
 // "where it runs", and launched_by for who handed it off. Pure, so the layout rules can be tested.

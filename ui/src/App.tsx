@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAppApi, useAppInfo } from '@kirocrew/app-sdk'
 import styles from './styles.css?inline'
@@ -17,7 +19,7 @@ import { API, backendDiagnosis, ConfirmDialog, Drawer, FeedbackDialog, friendlyE
 import { AgentWizard, CapacityWizard } from './Wizards'
 import { FLOWS, type FlowId } from './wizardPlan'
 import type { Text } from './copy'
-import { useText } from './i18n'
+import { currentLanguage, useText } from './i18n'
 
 // 0.4.5 (K-7): this file is the task desk and the root component. The connection drawer, the approvals guide and the
 // sync bar are in Connect.tsx, the hand-off form in Launch.tsx, the two wizards in Wizards.tsx, the Agents tab in
@@ -205,7 +207,8 @@ export default function AgentSpaceMultica() {
 
   const refresh = useCallback(async () => {
     try {
-      const body = await api.get<unknown>(`${API}/board`, { redirect: 'error' })
+      // 0.6.0: the language goes along so the bell speaks the page's language (the backend has no locale of its own)
+      const body = await api.get<unknown>(`${API}/board?locale=${encodeURIComponent(currentLanguage())}`, { redirect: 'error' })
       if (!isBoard(body)) throw new Error('malformed')
       // The only motion: a card that moved to another column, and a result that came back.
       const next = new Map(body.tasks.map((task) => [task.ref, task.stage]))

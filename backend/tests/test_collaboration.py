@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """0.4.7 agent to agent (research report AGENT_TO_AGENT_RESEARCH.md, option A): another Multica agent works on the same issue.
 Shown for what it is (role, how it was started, numbered within its own agent), never controlled from the app, and never the
 result. Against the fake Multica of test_bridge / test_mcp (no network)."""

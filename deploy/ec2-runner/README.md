@@ -2,7 +2,9 @@
 
 中文 · [English](README.en.md)
 
-> **仅用于演示和评估，不适用于生产环境。** 这里的模板和脚本是示例代码，使用前请自行审阅、测试并按需修改。
+> **仅用于演示和评估，不适用于生产环境。** 这里的模板和脚本是示例代码，使用前请自行审阅、测试并按需修改。在你账号里运行的资源由你负责，见 [AWS 责任共担模型](https://aws.amazon.com/compliance/shared-responsibility-model/)。
+
+> **费用。** 下面这些资源存在期间都会计入你的 AWS 账单：runner EC2 实例（默认 `t3.medium`）和它的 EBS 卷、它所在子网用的 NAT 网关（如果是为它新建的）、它执行任务时调用的 Bedrock 模型、S3 制品桶、Secrets Manager secret 和 CloudWatch 日志。Multica 前面的内部 ALB 另有费用。请按你所在区域查看 AWS 价格页面，用完后运行 `cleanup`。
 
 **App 自带 CloudFormation 参考模板（在 App 目录的 `deploy/` 下），按自己的需求修改即可。** 这台 EC2 上跑一个普通的 `multica daemon` 和真正的 Claude Code。Claude Code 用实例角色调用 Bedrock，实例角色只能调用你指定的那一个推理配置文件。在 Multica 里，它显示为运行时 `Claude (ec2-<部署名>-rt-<用途>)`；App 按 `ec2-` 前缀认出它是云上 runner。
 

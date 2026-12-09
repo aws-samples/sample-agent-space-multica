@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """Web sign-in (cli_callback -> /api/tokens -> /api/me): state check, timeout, nothing stored on failure,
 JWT never written, listener loopback-only and closed afterwards. No real Multica: a transport double."""
 from __future__ import annotations

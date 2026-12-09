@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // Product copy in two languages: short, active, confident; every problem points at the next step.
 // No internal requirement or ticket numbers appear in user-facing text.
 //

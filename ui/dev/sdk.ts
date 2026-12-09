@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // Mock of the @kirocrew/app-sdk surface the app uses. Scenario + theme + lang come from the page URL.
 import { useMemo } from 'react'
 
@@ -35,7 +37,7 @@ export function fmtDateTime(value: Date | string | number | null | undefined) {
   if (value === null || value === undefined) return '—'
   return new Date(value).toLocaleString(activeLocale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
-// ?chat=1 gives the page a chat launcher (as a host with permissions.chatLaunch would); without it the hook is absent,
+// ?chat=1 gives the page a chat launcher (as a host with the chat launcher hook would); without it the hook is absent,
 // like on Kiro Crew 0.13.1. openChat only records what it was asked to open.
 export const useChatLauncher = params.get('chat')
   ? () => ({ createChat: async () => undefined, openChat: (options: { slotKey?: string }) => { document.title = `openChat:${options.slotKey}` } })

@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """0.4.1 output files: ATTEMPT-RESULT schema 2, the read-only streamed download, the attachment checks and what the
 board / get_task / the local route expose. Multica is the fake transport from test_bridge (no network)."""
 from __future__ import annotations

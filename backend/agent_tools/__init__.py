@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """Bot integration (0.4.0): the request queue between the app's MCP server and its backend,
 plus the compact task views both the MCP tools and the Bot Dashboard record read.
 

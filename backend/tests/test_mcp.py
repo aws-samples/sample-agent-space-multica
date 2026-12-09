@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """0.4.0 Bot integration: the MCP tools, the request queue they write, the backend drain that
 runs each request through server.route, and the Bot Dashboard record. Multica is the P0
 fixture double from test_bridge; the backend drain runs inside the MCP tool's wait loop
@@ -751,7 +753,7 @@ class LiveFixes042(McpHarness):
 
 
 class ReleaseFixes042(McpHarness):
-    """0.4.2 release wrap-up (it_ff9aae3f): optional local step, node times, each attempt's own runtime."""
+    """0.4.2 release wrap-up: optional local step, node times, each attempt's own runtime."""
 
     def code(self, ref):
         return next(t for t in self.board()["tasks"] if t["ref"] == ref)
@@ -799,7 +801,7 @@ class ReleaseFixes042(McpHarness):
 
 
 class Fixes043(McpHarness):
-    """0.4.3 (it_089ccac9, REVIEW_0.4.2 §4 items 1-4 and 10, plus cancel / abandon for everything waiting on the user)."""
+    """0.4.3 (REVIEW_0.4.2 §4 items 1-4 and 10, plus cancel / abandon for everything waiting on the user)."""
 
     def code(self, ref):
         return next(t for t in self.board()["tasks"] if t["ref"] == ref)
@@ -1010,7 +1012,7 @@ class CancelledConclusion043(McpHarness):
 
 
 class Fixes044(McpHarness):
-    """0.4.4 (it_9fc07a62, REVIEW_0.4.3 section 5 items 1-5 and 8-10)."""
+    """0.4.4 (REVIEW_0.4.3 section 5 items 1-5 and 8-10)."""
 
     def code(self, ref):
         return next(t for t in self.board()["tasks"] if t["ref"] == ref)
@@ -1204,7 +1206,7 @@ class Fixes044(McpHarness):
 
 
 class Fixes045(McpHarness):
-    """0.4.5 (it_0aca26a3, REVIEW_0.4.3 section 5 "later": K-7, K-8, F-4)."""
+    """0.4.5 (REVIEW_0.4.3 section 5 "later": K-7, K-8, F-4)."""
 
     def old_launches(self, count, *, base, closed=1, state="failed"):
         with self.store.tx() as db:
@@ -1407,12 +1409,67 @@ class DashboardRecord(McpHarness):
         wakes = [(p, b) for p, b in calls if p.endswith("/wake")]
         self.assertEqual(len(bells), 1)
         self.assertEqual((bells[0]["channel"], bells[0]["url"], bells[0]["title"]), ("needs-you", f"/apps/agent-space-multica?task={ref}", "P1 bridge probe"))
-        self.assertIn("待你确认", bells[0]["body"]); self.assertIn("Needs your confirmation", bells[0]["body"])
+        # 0.6.0: one language, the page's; English before the page has said which
+        self.assertIn("Needs your confirmation", bells[0]["body"]); self.assertNotIn("待你确认", bells[0]["body"])
         self.assertEqual(wakes, [("/api/members/build-bot/wake", {"ref": ref})])  # the ref only, never task text
         records.follow_up(self.server.BRIDGE)
         self.assertEqual(len([p for p, _ in calls if p == "/api/notifications/push"]), 1)
         self.assertEqual(len([p for p, _ in calls if p.endswith("/wake")]), 1)
         self.assertNotIn(PAT, json.dumps(calls))
+
+    def test_bell_speaks_the_page_language_and_says_not_set_up(self):
+        # 0.6.0 (App store review): before setup the bell says "not set up yet", in the language the page last reported
+        calls = []
+
+        def http(method, url, headers, body):
+            calls.append((url.split("5476", 1)[1], json.loads(body) if body else None))
+            return (200, b'{"token": "t", "expires_in": 300}') if url.endswith("/token") else (200, b"{}")
+
+        records = BotRecords(env=self._env(), http=http)
+        self.server.route("GET", "/api/board?locale=zh-CN", {})
+        self.assertEqual(self.store.kv_get("ui_locale"), "zh-CN")
+        credentials.clear(self.server.DATA_DIR)
+        records.follow_up(self.server.BRIDGE)
+        bells = [b for p, b in calls if p == "/api/notifications/push"]
+        self.assertEqual([b["body"] for b in bells], [self.server.bot_records.NOTE_BODY["setup"]["zh-CN"]])
+        self.assertNotIn("unreachable", bells[0]["body"])
+
+    def test_bot_list_waits_for_the_page_after_a_refusal(self):
+        # 0.6.0 (App store review): a refused GET /api/members is not retried every 5 minutes, only after the page opens.
+        # The host refuses an app without permissions.bots "read" with 404 (members_access), a held-back path with 403.
+        for refusal in (404, 403):
+            with self.subTest(refusal=refusal):
+                self.store.kv_set("crew_bots", None)
+                self.store.kv_set(self.server.bot_records.CREW_BOTS_WANTED_KEY, None)
+                calls, now = [], [1000.0]
+
+                def http(method, url, headers, body, refusal=refusal, calls=calls):
+                    calls.append(url)
+                    return (200, b'{"token": "t", "expires_in": 3600}') if url.endswith("/token") else (refusal, b"{}")
+
+                records = BotRecords(env=self._env(), http=http, clock=lambda now=now: now[0])
+                members = lambda calls=calls: len([u for u in calls if u.endswith("/api/members")])  # noqa: E731
+                self.assertEqual(records.refresh_crew_bots(self.server.BRIDGE), refusal)
+                now[0] += 3 * self.server.bot_records.CREW_BOTS_REFRESH_S
+                self.assertEqual(records.refresh_crew_bots(self.server.BRIDGE), "waiting_for_approval")
+                self.assertEqual(members(), 1)
+                self.server.route("GET", "/api/board", {})  # the owner opens the app page, where approving happens
+                self.assertEqual(records.refresh_crew_bots(self.server.BRIDGE), refusal)
+                self.assertEqual(members(), 2)
+
+    def test_bot_list_keeps_refreshing_after_other_failures(self):
+        # only "not approved yet" waits for the page; a gateway that is down (500) is asked again after the refresh window
+        calls, now = [], [1000.0]
+
+        def http(method, url, headers, body):
+            calls.append(url)
+            return (200, b'{"token": "t", "expires_in": 3600}') if url.endswith("/token") else (500, b"{}")
+
+        records = BotRecords(env=self._env(), http=http, clock=lambda: now[0])
+        self.assertEqual(records.refresh_crew_bots(self.server.BRIDGE), 500)
+        now[0] += 2 * self.server.bot_records.CREW_BOTS_REFRESH_S
+        self.assertEqual(records.refresh_crew_bots(self.server.BRIDGE), 500)
+        self.assertEqual(len([u for u in calls if u.endswith("/api/members")]), 2)
 
     def test_wake_not_allowed_backs_off(self):
         calls = []

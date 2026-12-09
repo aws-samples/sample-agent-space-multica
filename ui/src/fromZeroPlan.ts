@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // "No Multica yet?" (0.4.6; now the deploy wizard's Multica flows): what it generates from the user's answers. The app never calls AWS and holds no AWS
 // credentials: it only turns the answers into the CloudFormation parameter file, the commands the user runs with their
 // own --profile, and the console link. Pure, so tests check it against deploy/multica-control-plane/template.yaml.

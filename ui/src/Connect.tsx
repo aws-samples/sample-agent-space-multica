@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAppApi } from '@kirocrew/app-sdk'
 import { connectRequest, formWebUrl, guideDismissKey, guideItems, guideList, guideMode, isLoopbackUrl, loginNeedsWebUrl, loginOrigin, sameOriginPath, syncChoices, syncInterval, workspaceLabel, GUIDE_TODO, type Board, type Connection, type IntegrationItem } from './board'

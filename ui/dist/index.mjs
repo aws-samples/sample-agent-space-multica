@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 import { Fragment as e, useCallback as t, useEffect as n, useLayoutEffect as r, useMemo as i, useRef as a, useState as o, useSyncExternalStore as s } from "react";
 import * as c from "@kirocrew/app-sdk";
 import { useAppApi as l, useAppInfo as u } from "@kirocrew/app-sdk";
@@ -10282,7 +10284,7 @@ function ga() {
 		}]), window.setTimeout(() => fe((e) => e.filter((e) => e.id !== n)), 6e3);
 	}, []), G = t(async () => {
 		try {
-			let t = await e.get(`${Y}/board`, { redirect: "error" });
+			let t = await e.get(`${Y}/board?locale=${encodeURIComponent(mt())}`, { redirect: "error" });
 			if (!b(t)) throw Error("malformed");
 			let n = new Map(t.tasks.map((e) => [e.ref, e.stage]));
 			if (pe.current) {

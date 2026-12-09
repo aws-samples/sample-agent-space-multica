@@ -1,8 +1,60 @@
 # Agent Space 更新说明 / Release notes
 
-这一份写给用 Agent Space 的人：每一版你能看到、用到的变化。从 0.4.3 起滚动更新，新版本写在最上面。开发者看的逐条记录（为什么改、改了哪些文件、怎么测的）：0.5.6、0.5.5、0.5.4、0.5.3、0.5.2、0.5.1 和 0.5.0 没有单独的记录文件，写在仓库各 PR 的描述里（0.5.6 见它自己的 PR；0.5.5：#55、#56；0.5.4 见它自己的 PR；0.5.3 见它自己的 PR 和 `SECURITY_NOTES.md`；0.5.2：#52；0.5.1：#50、#51；0.5.0：#41、#43–#47）；0.4.9、0.4.7 和 0.4.6 按 PR 分在仓库的 `docs/agent-space-multica/reviews/`（0.4.9：`DEPLOY_WIZARD_CHANGES.md`；0.4.7：`MULTICA_FROM_ZERO_CHANGES.md`、`RUNTIME_CFN_GUIDE_CHANGES.md`、`FLOW_TIMELINE_CHANGES.md`、`AGENT_COLLAB_CHANGES.md`；0.4.6：`AGENTCORE_FORMAL_PATH_CHANGES.md`、`FLOW_GROUPING_CHANGES.md`、`TEST_FINDINGS_FIX_CHANGES.md`、`PR_B_CHANGES.md`），0.4.5 在同目录的 `CHANGES_0.4.5.md`，更早的版本在仓库的 `archive/agent-space-multica/changes/`；0.4.1 和 0.4.2 的用户说明见 `archive/agent-space-multica/changes/RELEASE_0.4.2.md`。
+这一份写给用 Agent Space 的人：每一版你能看到、用到的变化。从 0.4.3 起滚动更新，新版本写在最上面。开发者看的逐条记录（为什么改、改了哪些文件、怎么测的）：0.6.0、0.5.6、0.5.5、0.5.4、0.5.3、0.5.2、0.5.1 和 0.5.0 没有单独的记录文件，写在仓库各 PR 的描述里（0.6.0 和 0.5.6 各见它自己的 PR；0.5.5：#55、#56；0.5.4 见它自己的 PR；0.5.3 见它自己的 PR 和 `SECURITY_NOTES.md`；0.5.2：#52；0.5.1：#50、#51；0.5.0：#41、#43–#47）；0.4.9、0.4.7 和 0.4.6 按 PR 分在仓库的 `docs/agent-space-multica/reviews/`（0.4.9：`DEPLOY_WIZARD_CHANGES.md`；0.4.7：`MULTICA_FROM_ZERO_CHANGES.md`、`RUNTIME_CFN_GUIDE_CHANGES.md`、`FLOW_TIMELINE_CHANGES.md`、`AGENT_COLLAB_CHANGES.md`；0.4.6：`AGENTCORE_FORMAL_PATH_CHANGES.md`、`FLOW_GROUPING_CHANGES.md`、`TEST_FINDINGS_FIX_CHANGES.md`、`PR_B_CHANGES.md`），0.4.5 的 `CHANGES_0.4.5.md` 只留在开发仓库（0.6.0 起不随公开副本发布），更早的版本在仓库的 `archive/agent-space-multica/changes/`；0.4.1 和 0.4.2 的用户说明见 `archive/agent-space-multica/changes/RELEASE_0.4.2.md`。
 
-These notes are for people who use Agent Space: what you can see and use in each version. They start at 0.4.3 and the newest version is on top. Detailed records for developers (why something changed, which files changed, how it was tested): for 0.5.6, 0.5.5, 0.5.4, 0.5.3, 0.5.2, 0.5.1 and 0.5.0 there is no separate record file; see the repository's pull request descriptions (0.5.6: its own PR; 0.5.5: #55, #56; 0.5.4: its own PR; 0.5.3: its own PR and `SECURITY_NOTES.md`; 0.5.2: #52; 0.5.1: #50, #51; 0.5.0: #41, #43–#47). The rest are in Chinese: for 0.4.9, 0.4.7 and 0.4.6, one file per PR under `docs/agent-space-multica/reviews/` in the repository (0.4.9: `DEPLOY_WIZARD_CHANGES.md`; 0.4.7: `MULTICA_FROM_ZERO_CHANGES.md`, `RUNTIME_CFN_GUIDE_CHANGES.md`, `FLOW_TIMELINE_CHANGES.md`, `AGENT_COLLAB_CHANGES.md`; 0.4.6: `AGENTCORE_FORMAL_PATH_CHANGES.md`, `FLOW_GROUPING_CHANGES.md`, `TEST_FINDINGS_FIX_CHANGES.md`, `PR_B_CHANGES.md`); for 0.4.5, `CHANGES_0.4.5.md` in the same folder; older versions under `archive/agent-space-multica/changes/`. User notes for 0.4.1 and 0.4.2 are in `archive/agent-space-multica/changes/RELEASE_0.4.2.md`.
+These notes are for people who use Agent Space: what you can see and use in each version. They start at 0.4.3 and the newest version is on top. Detailed records for developers (why something changed, which files changed, how it was tested): for 0.6.0, 0.5.6, 0.5.5, 0.5.4, 0.5.3, 0.5.2, 0.5.1 and 0.5.0 there is no separate record file; see the repository's pull request descriptions (0.6.0 and 0.5.6: each its own PR; 0.5.5: #55, #56; 0.5.4: its own PR; 0.5.3: its own PR and `SECURITY_NOTES.md`; 0.5.2: #52; 0.5.1: #50, #51; 0.5.0: #41, #43–#47). The rest are in Chinese: for 0.4.9, 0.4.7 and 0.4.6, one file per PR under `docs/agent-space-multica/reviews/` in the repository (0.4.9: `DEPLOY_WIZARD_CHANGES.md`; 0.4.7: `MULTICA_FROM_ZERO_CHANGES.md`, `RUNTIME_CFN_GUIDE_CHANGES.md`, `FLOW_TIMELINE_CHANGES.md`, `AGENT_COLLAB_CHANGES.md`; 0.4.6: `AGENTCORE_FORMAL_PATH_CHANGES.md`, `FLOW_GROUPING_CHANGES.md`, `TEST_FINDINGS_FIX_CHANGES.md`, `PR_B_CHANGES.md`); for 0.4.5, `CHANGES_0.4.5.md`, kept in the development repository only (not in the public copy since 0.6.0); older versions under `archive/agent-space-multica/changes/`. User notes for 0.4.1 and 0.4.2 are in `archive/agent-space-multica/changes/RELEASE_0.4.2.md`.
+
+## 0.6.0
+
+**中文**
+
+这一版按 App 市场维护者的意见和 PCSR Guardian 的可选建议修改，为上架到 `aws-samples/sample-agent-space-multica` 做准备。
+
+- **铃铛提醒：没配置时说「尚未配置」，只用一种语言。** 以前没填 Multica 地址时，铃铛提醒的是「重新连接」，而且中英文各写一遍。现在没配置时说「尚未配置：打开 Agent Space，填写 Multica 地址并登录」；语言跟你上次打开 Agent Space 页面时界面的语言走，从没打开过页面时用英文。
+- **批准之前不再反复请求成员列表。** App 读取 Kiro Crew 的 Bot 列表要用 `GET /api/members`，这个权限在你批准之前会被拒绝。以前被拒后每 5 分钟还会再试一次；现在被拒一次就停下，等你打开 Agent Space 页面时才再试（页面开着时最多每 5 分钟一次）。
+- **App 权限收窄。**
+  - 去掉了 `permissions.chatLaunch`。它只管 `createChat`，App 从来没调用过；App 打开对话用的是 `openChat`，不需要授权。
+  - `permissions.api` 里访问 App 自己后台的两条合并成一条 `/apps/agent-space-multica/api`（它是前缀，本来就覆盖子路径）。这一条不能删：网关这边 App 令牌本身就能访问自己的路径，但 App 页面里的 SDK 客户端发请求之前只按 `permissions.api` 检查，不声明的话页面的请求都会被拒。
+  - `/api/members` 这一条保留前缀写法（包括 `/api/members/<id>/wake`，用于叫醒 Bot）。要收窄成只允许列表和叫醒，得用「段内 `*`」（`/api/members/*/wake`），这需要 App Kit seam level 23（Kiro Crew 0.15）才支持；0.14.x 会把 `*` 当成普通字符，叫醒请求就会被拒绝。等 Kiro Crew 0.15 正式发布后再收窄。
+- **说明写得更清楚了。**
+  - 谁来同意：App 的写操作要经过 Kiro Crew 的工具审批，再加上 agent 自己设置的 `user_confirmed` 标记；这个标记不是你本人的确认，所以请保持逐次审批开着。`app.json` 的亮点、README 和 `agent-space-tasks` 技能的说法已经统一。
+  - 哪些对话有这些工具：Bot 的对话，以及默认 agent 上的对话。
+  - README 新增「Setup recipes」一节，说明 `setup-recipes/` 是什么、怎么用；网络一栏补充了 App 对本机 Kiro Crew 网关的调用。
+  - README 的安装命令改为真实地址：`kirocrew app install https://github.com/aws-samples/sample-agent-space-multica --ref v0.6.0`；`app.json` 的链接指向这个仓库。
+  - `app.json` 的简介加了「示例代码，仅用于演示和评估」的说明。
+- **源文件都加了 SPDX 头。** `backend/`、`ui/`、`deploy/ec2-runner/` 下的 `.py`、`.ts`、`.tsx`、`.mjs`、`.sh`、`.css` 文件开头加上 Amazon 版权行和 `SPDX-License-Identifier: MIT-0`；构建出来的 `ui/dist/index.mjs` 也带这个头。JSON 文件不能写注释，没有加。
+- **部署文档（PCSR Guardian 可选建议）：**
+  - AgentCore 部署指南新增「改用 HTTPS 443（推荐）」一节，一步一步写怎么切换。**默认值没有改**，`MulticaApiPort` 还是 80：内网 ALB 是你自己的，不是模板建的，模板里没有可以复用的证书参数或 HTTPS 监听器；在它上面开 HTTPS 需要只有你能签发的私有证书，主机还得信任这张证书的 CA。直接把默认值改成 443，现有部署就连不上了。
+  - 部署指南和 EC2 runner 的说明在免责声明旁边加了 AWS 责任共担模型的链接，并说明会产生 AWS 费用、用完请删除。
+  - 「把这台电脑接成运行时」这个环境的说明开头加了「开始之前」：请用你自己能管理的 workspace，`shared_with` 保持为空。
+  - 文档和测试头部里指向开发仓库的路径和内部工作项编号删掉或改写了；`CHANGES_0.4.5.md` 只留在开发仓库，不再随公开副本发布。
+- **没有加 `agentReadOnlyDirs`。** 它只能指定目录，并且会让沙箱里的所有进程（包括 App 的 MCP 服务器）都只能读这些目录；App 的 `connection.json` 和 MCP 服务器要写的 `bridge.sqlite3` 在同一个数据目录里，加了以后 MCP 服务器就写不了数据库。要加得先把文件挪开并做迁移，留到以后。
+- 没有新的接口或写操作。
+
+**English**
+
+This version follows the App market maintainer's review and the PCSR Guardian's optional suggestions, in preparation for listing from `aws-samples/sample-agent-space-multica`.
+
+- **The bell says "Not set up yet", in one language.** Before, with no Multica address filled in, the bell said "reconnect", in both Chinese and English. Now it says "Not set up yet: open Agent Space, enter your Multica address and sign in", in the language the Agent Space page last used; English until the page has been opened once.
+- **No repeated member-list calls before approval.** The app reads Kiro Crew's Bot list with `GET /api/members`, which is refused until you approve the permission. Before, a refused call was retried every 5 minutes; now the app stops after one refusal and tries again only when you open the Agent Space page (at most once every 5 minutes while it is open).
+- **Narrower app permissions.**
+  - `permissions.chatLaunch` is gone. It only covers `createChat`, which the app never called; the app opens chats with `openChat`, which needs no grant.
+  - The two `permissions.api` entries for the app's own backend are now one, `/apps/agent-space-multica/api` (a prefix, so it already covers the paths below it). It cannot go: the gateway lets the app's token reach its own paths anyway, but the App SDK client in the page checks each path against `permissions.api` before sending, so without it every page request would be refused.
+  - The `/api/members` entry stays a prefix (it includes `/api/members/<id>/wake`, used to wake a Bot). Narrowing it to just the list and wake needs an in-segment `*` (`/api/members/*/wake`), which needs App Kit seam level 23 (Kiro Crew 0.15); 0.14.x treats the `*` as a literal character, so wake requests would be refused. It will be narrowed once Kiro Crew 0.15 is released.
+- **Clearer descriptions.**
+  - Who says yes: the app's writes go through Kiro Crew's tool approval plus a `user_confirmed` flag the agent sets itself; that flag is not your own confirmation, so keep per-call approval on. The `app.json` highlights, the README and the `agent-space-tasks` skill now say the same thing.
+  - Which chats have the tools: a Bot's chats, and chats on the default agent.
+  - The README has a new "Setup recipes" section on what `setup-recipes/` is and how it is used; the network row now mentions the app's calls to the local Kiro Crew gateway.
+  - The README install command now uses the real address: `kirocrew app install https://github.com/aws-samples/sample-agent-space-multica --ref v0.6.0`; the `app.json` links point to that repository.
+  - The `app.json` description now says this is sample code for demonstration and evaluation.
+- **SPDX headers on the source files.** The `.py`, `.ts`, `.tsx`, `.mjs`, `.sh` and `.css` files under `backend/`, `ui/` and `deploy/ec2-runner/` now start with the Amazon copyright line and `SPDX-License-Identifier: MIT-0`, and so does the built `ui/dist/index.mjs`. JSON files cannot carry comments and have none.
+- **Deployment docs (PCSR Guardian optional suggestions):**
+  - The AgentCore deployment guide has a new section, "Switching this path to HTTPS on 443 (recommended)", with the steps. **The default is unchanged**: `MulticaApiPort` stays 80. The internal ALB is yours, not the templates', and they have no certificate parameter or HTTPS listener to reuse; HTTPS on it needs a private certificate only you can issue, and the host must trust its CA. Making 443 the default would leave existing deployments unable to connect.
+  - The deployment guides and the EC2 runner notes link the AWS Shared Responsibility Model next to the disclaimer, and say the stacks cost money and should be deleted when you are done.
+  - The notes of the "This computer as a runtime" recipe open with "Before you start": use a workspace you control and keep `shared_with` empty.
+  - Development-repository paths and internal work-item IDs are removed or rewritten in docs and test headers; `CHANGES_0.4.5.md` stays in the development repository and is no longer in the public copy.
+- **No `agentReadOnlyDirs`.** It takes directories only and makes them read-only for every sandboxed process, the app's MCP server included. The app's `connection.json` sits in the same data directory as the `bridge.sqlite3` the MCP server writes, so adding it would stop the MCP server from writing its database. It needs the file moved and a migration first; left for later.
+- No new endpoint or write.
 
 ## 0.5.6
 
@@ -353,7 +405,7 @@ These notes are for people who use Agent Space: what you can see and use in each
 - **取消后的说明更清楚。** 取消以后，Multica 里那个 issue 会回到「待办」，这是 Multica 自己的做法；App 里它记为「已取消」，界面上会写明这一点。
 - **Bot 交出时忘了说明自己是谁，现在会被提醒。** 在 Bot 自己的对话里交出，App 能认出是哪个 Bot（包括带记忆库的 Bot）。在别的对话里认不出时，Bot 会收到提示：这个任务不会叫醒它，也不会出现在它的仪表盘上，还会告诉它怎么补上，不用重新交出。
 - **Bot 可以自己查通知、叫醒和仪表盘有没有开通。** 查任务时会一起返回这三项的状态，只有状态，不含令牌。
-- **AgentCore 的准备向导按正式的部署流程重写了。** 改成 7 步，每一步写明在哪里做、做什么、怎么算成功；运行时的名字由部署参数生成，不用再手填。附带一套参考部署模板，配套说明在仓库的 `pilot/agentcore-bridge/`。
+- **AgentCore 的准备向导按正式的部署流程重写了。** 改成 7 步，每一步写明在哪里做、做什么、怎么算成功；运行时的名字由部署参数生成，不用再手填。附带一套参考部署模板，当时放在开发仓库里；0.4.7 起随 App 发布，在 `deploy/agentcore-bridge/`。
 - **AgentCore 上选了不允许的模型时，任务会直接失败并写明原因**，不会再悄悄换成默认模型。
 
 **English**
@@ -363,7 +415,7 @@ These notes are for people who use Agent Space: what you can see and use in each
 - **Clearer wording after a cancel.** After a cancel, the issue in Multica goes back to todo. That is how Multica works. In the app it is recorded as "Cancelled", and the screen says so.
 - **A Bot that forgets to say who it is when it hands off is now reminded.** When a Bot hands off in its own conversation, the app can tell which Bot it is (including Bots with a memory store). When the app can't tell in another conversation, the Bot is told that this task won't wake it and won't appear on its Dashboard, and how to fix that without handing off again.
 - **A Bot can check for itself whether notifications, wake-up and the Dashboard are set up.** Looking up a task also returns the status of these three. Only the status, never a token.
-- **The AgentCore setup wizard was rewritten to follow the formal deployment flow.** It now has 7 steps, and each says where to do it, what to do, and what success looks like. The runtime name comes from the deployment parameters, so you no longer type it. A reference deployment template is included, with notes under `pilot/agentcore-bridge/` in the repository.
+- **The AgentCore setup wizard was rewritten to follow the formal deployment flow.** It now has 7 steps, and each says where to do it, what to do, and what success looks like. The runtime name comes from the deployment parameters, so you no longer type it. A reference deployment template is included; it was then kept in the development repository, and ships with the app under `deploy/agentcore-bridge/` since 0.4.7.
 - **On AgentCore, choosing a model that is not allowed makes the task fail right away with the reason**, instead of quietly switching to the default model.
 
 ## 0.4.5

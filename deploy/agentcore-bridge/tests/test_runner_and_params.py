@@ -5,14 +5,14 @@
 - the EC2 runner stack (deploy/ec2-runner/stack-runner.yaml): references resolve, no inbound rule, least
   privilege, no PAT anywhere, device name from parameters, UserData under 16 KB;
 - parameter names agree across provision.sh (PARAM_KEYS), provision.env.example, DEPLOY.md and the App's
-  generator (apps/agent-space-multica/ui/src/cfnGuide.ts), and the wizard's commands use real script steps;
+  generator (ui/src/cfnGuide.ts), and the wizard's commands use real script steps;
 - the parameter file the App generates, mapped to stack parameters exactly as provision.sh maps them, is accepted
   by stack C and by the runner stack (every key exists, every required one is set, AllowedPattern / AllowedValues /
   number ranges hold).
 
 Template checks read YAML with cfn-lint's parser (tests/cfn_template.py; pip install cfn-lint==1.61.0), so they also run in a
 copy of the app's public export; the generator runs under node. Each part is skipped when its tool is missing.
-Run: cd apps/agent-space-multica/deploy/agentcore-bridge && python3 -m unittest tests.test_runner_and_params
+Run: cd deploy/agentcore-bridge && python3 -m unittest tests.test_runner_and_params
 """
 from __future__ import annotations
 

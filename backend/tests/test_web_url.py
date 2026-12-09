@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """0.4.7: the Multica web address links open. Live finding: with "Multica web address" left empty at connect, links fell
 back to the API address (a port-forward on 127.0.0.1:18080) instead of the web page (127.0.0.1:3000), and there was no way
 to change it without disconnecting. Covers POST /api/connection/web_url (check, consent, PAT untouched, links at once),

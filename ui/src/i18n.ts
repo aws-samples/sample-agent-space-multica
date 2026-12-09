@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // Which language the page speaks, taken from Kiro Crew's own UI language.
 //
 // The App Kit exposes the dashboard language to apps as `activeLocale()` (read at call time),

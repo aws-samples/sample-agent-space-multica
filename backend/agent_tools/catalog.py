@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """The agent and runtime directory the board and list_agents show: runtime kinds, Multica links, capacity, model facts and
 the owner's Kiro Crew Bots. Multica data only (cached by the backend's reflow, or live from GET /api/agents); no AWS call."""
 from __future__ import annotations

@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // "Prepare a runtime" CloudFormation generator (the deploy wizard's runtime flows): turns what the user typed into the parameter file, the commands and
 // the console links for the reference provisioning script (deploy/agentcore-bridge/deployment/provision.sh). Pure
 // functions only: the app never calls AWS and never holds AWS credentials; the user runs everything in their own

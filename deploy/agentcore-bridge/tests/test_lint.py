@@ -4,7 +4,7 @@
 
 A missing tool or rule file stops it before any check runs (exit 2, nothing downloaded); a cfn-guard FAIL on any
 template fails it (exit 1) after all four templates were checked.
-Run: cd apps/agent-space-multica/deploy/agentcore-bridge && python3 -m unittest tests.test_lint
+Run: cd deploy/agentcore-bridge && python3 -m unittest tests.test_lint
 """
 from __future__ import annotations
 

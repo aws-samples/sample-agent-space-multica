@@ -4,7 +4,7 @@
 
 Covers the preview-then-confirm order of deploy_stack: a declined preview is deleted again and nothing is executed,
 a stack left in REVIEW_IN_PROGRESS is previewed again as CREATE, and the placeholder guard stops before any aws call.
-Run: cd apps/agent-space-multica/deploy/agentcore-bridge && python3 -m unittest tests.test_provision
+Run: cd deploy/agentcore-bridge && python3 -m unittest tests.test_provision
 """
 from __future__ import annotations
 

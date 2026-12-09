@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """0.4.10 "continue with feedback" (提意见继续): the one comment the app writes, the next round, only the final round picked up.
 
 Design: reviews/HUMAN_IN_LOOP_CONTINUE_DESIGN.md §3; the user's 2026-11-27 ruling took all six recommendations."""

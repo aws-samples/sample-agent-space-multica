@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // "Let AI set up another environment": one entry for all of setup-recipes/. The request names the skill and the
 // folder, never a recipe, so adding or removing a recipe needs no UI change; the chat opens with it filled in, unsent.
 import assert from 'node:assert/strict'

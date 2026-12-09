@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """Regenerate fixtures/board.example.json from the real derivation (run from backend/: python3 tests/make_board_example.py).
 
 Each status code is produced end to end (launch -> Multica double -> reflow) in a fresh store, exactly as the tests in

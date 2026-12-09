@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 import { useState, type FormEvent } from 'react'
 import { useAppApi } from '@kirocrew/app-sdk'
 import { agentGroups, initialOf, workspaceLabel, type Board, type BoardTask, type RuntimeRef } from './board'

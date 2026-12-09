@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 import { useState } from 'react'
 import type { ChatLauncher } from '@kirocrew/app-sdk'
 import { useChatLauncher } from './AiSetup'

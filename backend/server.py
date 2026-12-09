@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """agent-space-multica backend: loopback-only, proxy-authenticated, stateless (state in SQLite)."""
 from __future__ import annotations
 
@@ -29,7 +31,7 @@ import credentials  # noqa: E402
 import runtime  # noqa: E402
 import bot_records  # noqa: E402
 from multica_client import ID_PATTERN, InputError, MulticaClient, MulticaError, NotFound, normalize_base_url  # noqa: E402
-from web_login import WebLogin  # noqa: E402
+from web_login import WebLogin, page_language  # noqa: E402
 
 MAX_REQUEST_BYTES = 64 * 1024
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
@@ -96,6 +98,15 @@ def board() -> dict[str, Any]:
     catalog = agent_tools.directory_from_cache(BRIDGE.store, view, snapshot["launches"])
     integrations = agent_tools.integrations_view(BRIDGE.store.kv_get("integrations") or {}, BRIDGE.store.kv_get(bot_records.ERROR_KEY))
     return {**agent_tools.board(snapshot, view, catalog, integrations, BRIDGE.store.kv_get("crew_bots")), "observed_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+
+def page_opened(locale: str) -> None:
+    """0.6.0: the App page reads the board. Its language is kept for the bell, and a Bot list refused before the owner
+    approved "read" is asked for again on the next pass (bot_records.refresh_crew_bots)."""
+    if locale:
+        bot_records.remember_locale(BRIDGE.store, page_language(locale))
+    if (BRIDGE.store.kv_get("crew_bots") or {}).get("error") in bot_records.CREW_BOTS_NOT_APPROVED and not BRIDGE.store.kv_get(bot_records.CREW_BOTS_WANTED_KEY):
+        BRIDGE.store.kv_set(bot_records.CREW_BOTS_WANTED_KEY, True)
 
 
 def agents() -> dict[str, Any]:
@@ -188,7 +199,9 @@ def route(method: str, target: str, body: dict[str, Any], *, queued: bool = Fals
     caller = _consent(op, body, queued) if op else ""
     if method == "GET" and target == "/api/settings":
         return agent_tools.settings_view(BRIDGE.store)
-    if method == "GET" and target == "/api/board":
+    path, _, query = target.partition("?")
+    if method == "GET" and path == "/api/board":
+        page_opened(urllib.parse.parse_qs(query).get("locale", [""])[0])
         return board()
     if method == "GET" and target == "/api/agents":
         return agents()
@@ -335,7 +348,7 @@ def request_loop() -> None:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "AgentSpaceMultica/0.5.6"
+    server_version = "AgentSpaceMultica/0.6.0"
     sys_version = ""
 
     def log_message(self, _format: str, *_args: object) -> None:

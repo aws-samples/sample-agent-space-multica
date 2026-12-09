@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """0.4.6 flow grouping: launches.parent_ref / flow_id / flow_title, the migration of a 0.4.5 database, the flow_id rule,
 an unknown parent_ref, launch_task's parent_ref and flow_title, and the flow fields on cards, list_tasks and the Bot record.
 Multica is the P0 fixture double from test_bridge; no network."""

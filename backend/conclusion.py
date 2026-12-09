@@ -1,6 +1,8 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """ATTEMPT-RESULT parsing (REQ-GP-03, M10).
 
-Same wire format as the P0 parser (pilot/scenarios/p0-api/parse_attempt_result.py), plus:
+Same wire format as the P0 parser (kept in the development repository), plus:
 - an optional integer ``schema_version``; absent means 1 (the P0-proven launcher format).
   Any other version fails closed (``unknown_schema_version``).
 - schema 2 (0.4.1): ``commit_sha`` and ``branch`` become optional and ``files`` is added

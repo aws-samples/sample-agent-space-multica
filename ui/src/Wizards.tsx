@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 import { useEffect, useRef, useState } from 'react'
 import {
   agentSuggestion, AGENT_STEPS, AUTH_CHOICES, capacitySteps, defaultDeviceName, devicePrefix, deviceNameProblem, discovered, initialOf,

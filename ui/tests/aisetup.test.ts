@@ -1,7 +1,9 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // "Let AI set it up": the button opens a chat with the request filled in and never sends it; the request names the
 // skill that ships with the app and the flow; a Bot gets its own thread.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { AI_SETUP_AGENT, AI_SETUP_SKILL, aiSetupLaunch } from '../src/setupChat.ts'
 import { canLaunchChat } from '../src/board.ts'
@@ -14,9 +16,21 @@ test('a new chat runs the ordinary agent; a Bot gets its own thread; nothing is 
   assert.deepEqual(aiSetupLaunch('hi'), { agent: AI_SETUP_AGENT, message: 'hi', autoSend: false })
   assert.deepEqual(aiSetupLaunch('hi', null), { agent: AI_SETUP_AGENT, message: 'hi', autoSend: false })
   assert.deepEqual(aiSetupLaunch('hi', 'member-build-bot'), { slotKey: 'member-build-bot', message: 'hi', autoSend: false })
-  // the agent is one the app declares for chats it opens
+  // 0.6.0: openChat needs no grant and the app never calls createChat, so it declares no chatLaunch
   const manifest = JSON.parse(read('../../app.json'))
-  assert.ok(manifest.permissions.chatLaunch.agents.includes(AI_SETUP_AGENT))
+  assert.equal(manifest.permissions.chatLaunch, undefined)
+  const sources = readdirSync(new URL('../src/', import.meta.url)).filter(name => /\.tsx?$/.test(name) && !name.endsWith('.d.ts'))
+  for (const name of sources) assert.doesNotMatch(read(`../src/${name}`), /createChat\(/, name)
+})
+
+test('permissions.api admits the page\'s own backend: the SDK client checks every path against it before sending', () => {
+  // The gateway lets the app's token reach /apps/<name>/... anyway, but useAppApi() refuses any path that no
+  // permissions.api entry matches, in the browser, before the request leaves (Kiro Crew 0.13.0 through 0.15 rc).
+  const manifest = JSON.parse(read('../../app.json'))
+  const API = read('../src/Shared.tsx').match(/export const API = '([^']+)'/)?.[1]
+  assert.equal(API, '/apps/agent-space-multica/api')
+  assert.ok(manifest.permissions.api.includes(API), `permissions.api must keep ${API}`)
+  assert.ok(manifest.permissions.api.every((entry: string) => !entry.startsWith(`${API}/`)), 'the bare prefix already covers the paths below it')
 })
 
 test('the request names the shipped skill, the flow and its wizard title, in both languages', () => {

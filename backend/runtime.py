@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """Shared wiring for the backend process and the cron backstop: data dir, store, client."""
 from __future__ import annotations
 

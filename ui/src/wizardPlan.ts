@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // The step-by-step deploy wizard: four flows in one full-page dialog. Pure data and functions only; the page is
 // DeployWizard.tsx (this file is wizardPlan.ts, not deployWizard.ts, so the two never clash on a case-insensitive
 // disk). The app never calls AWS and holds no AWS credentials: every step either asks for a few values, or shows one

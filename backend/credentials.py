@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """PAT storage, read only by the app backend (red line S1, REQ-SEC-10).
 
 App Kit exposes no keychain API to app backends, so v0.1 offers the two fallbacks the

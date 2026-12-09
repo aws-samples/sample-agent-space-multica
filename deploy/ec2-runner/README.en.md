@@ -3,7 +3,13 @@
 [中文](README.md) · English
 
 > **Sample code for demonstration and evaluation only, not for production use.** The templates and scripts here are
-> examples: review, test and adapt them before you rely on them.
+> examples: review, test and adapt them before you rely on them. What runs in your account is your responsibility
+> under the [AWS Shared Responsibility Model](https://aws.amazon.com/compliance/shared-responsibility-model/).
+
+> **Cost.** These resources are billed to your AWS account while they exist: the runner EC2 instance (default
+> `t3.medium`) and its EBS volume, the NAT gateway its subnet uses (if you create one for it), the Bedrock model calls
+> its tasks make, the S3 artifact bucket, the Secrets Manager secret and the CloudWatch logs. An internal ALB in front
+> of Multica adds its own charges. Check the AWS pricing pages for your Region, and run `cleanup` when you are done.
 
 **The app ships CloudFormation reference templates (under `deploy/` in the app directory). Change them to fit your needs.** This EC2 instance runs a plain `multica daemon` and real Claude Code. Claude Code calls Bedrock with the instance role, and the instance role can call only the one inference profile you name. In Multica it shows up as the runtime `Claude (ec2-<deployment>-rt-<purpose>)` (`<deployment>` is the deployment name, `<purpose>` is the purpose). The app recognizes it as a cloud runner by the `ec2-` prefix.
 

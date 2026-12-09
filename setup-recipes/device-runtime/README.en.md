@@ -5,6 +5,10 @@
 > **Sample code for demonstration and evaluation only, not for production use.** Review and test the scripts the
 > agent writes before you run them.
 
+> **Before you start**: this recipe turns your own computer into a Multica runtime. Agents assigned to it act on
+> issue text with your local rights on this computer. So connect it only to a workspace you control, and keep the
+> runtime's `shared_with` empty (do not share it with anyone in Multica).
+
 - **What it does**: signs this computer's Multica CLI (v0.11.0) in to your Multica, then starts a daemon named
   `device-<name>`, so agents can run here. The scripts only run the CLI you installed; nothing is downloaded.
 - **You need**:

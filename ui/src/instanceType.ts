@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // The instance type is typed in, not picked from a list (the deploy wizard). The pages only check its shape, with the
 // very pattern the three templates' InstanceType AllowedPattern uses since #35 (tests/deploywizard.test.ts reads the
 // templates and compares the string). Whether the type exists in the Region is left to CloudFormation, so a type that

@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """Targeted unit tests for TK-C2: terminal decision, dedupe/resume-once, source_task_id,
 schema fail-closed, no status writes. Fixtures are P0 Multica v0.11.0 responses
 (tests/fixtures/p0-*.json, each records its source exchange file)."""
@@ -432,7 +434,8 @@ class UiBackendRouteContract(unittest.TestCase):
         self.assertTrue(ui_paths)
         # v0.1.2: the restored disconnect button must be reachable through the proxy
         self.assertIn("/connection/disconnect", ui_paths)
-        exact = set(re.findall(r'target == "(/api/[^"]+)"', server_py))
+        # 0.6.0: GET /api/board takes ?locale=, so route() matches its path without the query
+        exact = set(re.findall(r'(?:target|path) == "(/api/[^"]+)"', server_py))
         # 0.5.1: GET /api/tasks/<id>/feedback (the words of your feedback, read from Multica) is the server's _FEEDBACK_TEXT_ROUTE
         self.assertIn('rf"^/api/tasks/({ID_PATTERN})/feedback$"', server_py)
         task_route = re.compile(r"^/api/tasks/[^/]+/(cancel|rerun|feedback)$")
@@ -440,7 +443,7 @@ class UiBackendRouteContract(unittest.TestCase):
             self.assertFalse(ui_path.startswith("/api/"), f"UI path repeats /api: {ui_path}")
             # 0.4.0 UI: the cancel/rerun call is one template whose action is 'cancel' | 'rerun' at that point (App.tsx Consent)
             for action in (("cancel", "rerun") if "${asked.action}" in ui_path else ("",)):
-                backend_target = "/api" + ui_path.replace("${encodeURIComponent(taskId)}", "00000003-0000-4000-8000-000000000003").replace("${asked.action}", action)
+                backend_target = "/api" + ui_path.split("?", 1)[0].replace("${encodeURIComponent(taskId)}", "00000003-0000-4000-8000-000000000003").replace("${asked.action}", action)
                 self.assertTrue(backend_target in exact or task_route.match(backend_target), f"no backend route for {ui_path} ({action})")
 
 

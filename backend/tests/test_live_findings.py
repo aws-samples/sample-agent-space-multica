@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """The 2026-11-26 live-test findings (docs/agent-space-multica/reviews/TEST_FINDINGS_FIX_CHANGES.md), PR A: #2, #3, #4, #5
 and #6. Each class reproduces what the hand-off note recorded against the fake Multica from test_bridge (no network)."""
 from __future__ import annotations

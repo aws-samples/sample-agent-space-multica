@@ -1,9 +1,10 @@
 # Multica control plane on AWS (reference template)
 
 > **Sample code for demonstration and evaluation only, not for production use.** Review, test and adapt the template
-> and the script before you rely on them.
+> and the script before you rely on them. What runs in your account is your responsibility under the
+> [AWS Shared Responsibility Model](https://aws.amazon.com/compliance/shared-responsibility-model/).
 >
-> **仅用于演示和评估，不适用于生产环境。** 模板和脚本是示例代码，使用前请自行审阅、测试并按需修改。
+> **仅用于演示和评估，不适用于生产环境。** 模板和脚本是示例代码，使用前请自行审阅、测试并按需修改。在你账号里运行的资源由你负责，见 [AWS 责任共担模型](https://aws.amazon.com/compliance/shared-responsibility-model/)。
 
 Deploy a Multica v0.11.0 control plane in your own AWS account with one CloudFormation stack, then connect Agent
 Space to it. The Agent Space app walks you through this on its Connect page (**No Multica yet?**): it fills in the

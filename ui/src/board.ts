@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // Read model returned by GET /api/board (docs/agent-space-multica/UX_REDESIGN_0.4.md section 11;
 // example: backend/tests/fixtures/board.example.json). The backend derives every status; this file
 // only types it and turns it into view decisions. Every visible word comes from copy.ts.

@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """0.5.4 (LIVE-52): a failed sync records its error code, the type of why Multica could not be reached, and when this run of
 failures began (failing_since), so "since when, and what kind" can be answered later. Only codes, a type name and times:
 never a response body."""

@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // Mock Agent Space backend for local UI review. Binds 127.0.0.1 only.
 // GET /api/board is the backend's own example (backend/tests/fixtures/board.example.json), with live-looking
 // times and a longer result text so folding and timing can be reviewed. 0.4.4 (K-10): tasks with two attempts (a rerun,

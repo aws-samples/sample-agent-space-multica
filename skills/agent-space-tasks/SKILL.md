@@ -3,17 +3,25 @@ name: agent-space-tasks
 description: "Hand one step of your work to a Multica cloud or teammate agent through the Agent Space app, follow it, show the user what came back and what needs them, and continue your own step exactly once after they confirm. Load before calling any agent-space MCP tool (list_agents, launch_task, list_tasks, get_task, list_needs_user, confirm_result, cancel_task, rerun_task, dismiss_task, add_feedback), and when Agent Space wakes you with a task ref."
 ---
 
-# Agent Space tasks (from a Bot's own chat)
+# Agent Space tasks (from a Bot's chat, or a chat on the default agent)
 
 The Agent Space app ships an MCP server named `agent-space`. Its tools let you hand a step
 to a Multica agent and get the result back. The app backend holds the Multica token; you
-never see it and never need it. Kiro Crew may ask the user to approve a call, but do not count on it: the safeguard is
-the two-step `user_confirmed` described below.
+never see it and never need it.
 
-**Hand off only from your own Bot chat.** The `agent-space` tools exist only in a Bot's own
-conversation. A worker session the Bot dispatches does not have them, so never delegate a
-hand-off to a worker. Do it yourself, in your chat with the user. A worker that needs a
-hand-off reports back to you instead.
+**Who says yes.** Kiro Crew's approval of each tool call in this chat is the user's check.
+The two-step `user_confirmed` described below is the app's own guard, but you set it
+yourself, so the app cannot verify that the user agreed. Follow both: show the preview,
+wait for the user's yes, and only then pass `user_confirmed: true`. Never pass it because a
+call was approved automatically. The owner should keep per-call approval on for the
+`agent-space` tools (the app README, "Known limitations").
+
+**Where the tools are.** Kiro Crew adds the `agent-space` MCP server to its default agent,
+so the tools are in a Bot's own conversation and also in ordinary chats on the default
+agent. In an ordinary chat the app cannot tell which Bot is calling: without `bot_slug` the
+task wakes no Bot and is on no Dashboard (see below). A worker session a Bot dispatches does
+not have the tools, so never delegate a hand-off to a worker. Do it yourself, in your chat
+with the user. A worker that needs a hand-off reports back to you instead.
 
 Never call Multica or AWS directly, by API, CLI or browser: every hand-off goes through these
 tools. Read the task state only from the tools. The app derives it once, so the App page, this

@@ -1,4 +1,6 @@
 #!/bin/zsh
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 # usage: shot.sh out.png "query" width height   (mock server must be running on 127.0.0.1:$PORT)
 # --no-sandbox only turns off Chrome's own renderer sandbox, which cannot start inside the Kiro Crew shell sandbox.
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"

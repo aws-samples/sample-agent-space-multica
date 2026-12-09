@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // The status vocabulary (design section 5) and the "waiting for you" render model, checked against the
 // backend's own example of GET /api/board (backend/tests/fixtures/board.example.json).
 import assert from 'node:assert/strict'
@@ -663,7 +665,7 @@ test('0.4.3 docs fixes: AgentCore is a pilot with its own device-name prefix; th
   }
 })
 
-// --- 0.4.4 (it_9fc07a62, REVIEW_0.4.3 section 5) -------------------------------------------------------------------
+// --- 0.4.4 (REVIEW_0.4.3 section 5) -------------------------------------------------------------------------------
 
 test('U-1: a rerun and an automatic retry from the backend example draw each attempt once, with unique ids', async () => {
   const { laneFlow } = await import('../src/lanes.ts')

@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // Runs on Node's built-in test runner with type stripping (Node >= 22.18): `npm test`.
 // The type checker already refuses a zh-CN catalog missing an English key; this checks the same at
 // runtime, plus language resolution and the code -> text fallbacks.

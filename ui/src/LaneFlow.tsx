@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // Detail drawer flow: the 0.3.0 three-lane design (your Kiro Crew / Multica / where it runs) on 0.4.0 data.
 // Nodes sit in their lane, one column per step, joined by drawn links with arrows. A retry is an arc back into
 // the run lane; a lost runtime is a broken dashed link. Clicking a node opens its details beside it.

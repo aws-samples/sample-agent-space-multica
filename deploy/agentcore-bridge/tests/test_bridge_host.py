@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT-0
 """Bridge EC2 host helpers (stack C) and the stack C template: no AWS, no network.
 
-Run: cd apps/agent-space-multica/deploy/agentcore-bridge && python3 -m unittest tests.test_bridge_host
+Run: cd deploy/agentcore-bridge && python3 -m unittest tests.test_bridge_host
 The template checks read YAML with cfn-lint's parser (tests/cfn_template.py; pip install cfn-lint==1.61.0), so they also run
 in a copy of the app's public export; they are skipped only when neither cfn-lint nor, in the source repository, ruby
 is available.

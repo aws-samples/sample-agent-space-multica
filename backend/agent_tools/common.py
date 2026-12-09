@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """Small helpers every agent_tools module uses: time stamps, the Bot slug pattern and the App page's route."""
 from __future__ import annotations
 

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT-0
 """Launcher + AgentCore runtime, end to end in-process: a fake `claude` and a fake `multica`, no AWS.
 
-Run: cd apps/agent-space-multica/deploy/agentcore-bridge && python3 -m unittest tests.test_bridge
+Run: cd deploy/agentcore-bridge && python3 -m unittest tests.test_bridge
 """
 from __future__ import annotations
 

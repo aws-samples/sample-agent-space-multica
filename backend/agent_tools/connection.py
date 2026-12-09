@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """How the app is connected: the sync settings, the backend's heartbeat, the one connection derivation (to Multica) and
 the integration status (to Kiro Crew: bell, Bot wake-up, Bot Dashboard, Bot list)."""
 from __future__ import annotations

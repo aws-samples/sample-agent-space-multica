@@ -1,3 +1,5 @@
+// Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+// SPDX-License-Identifier: MIT-0
 // 0.5.4: the task drawer's "full screen": the drawer spreads over the whole app page by CSS only (never the browser's
 // Fullscreen API, which a host iframe may not allow). Page memory only: closing the drawer brings back the half view.
 // Pure logic here, so it is tested without a browser; Shared.tsx's Drawer renders it.
