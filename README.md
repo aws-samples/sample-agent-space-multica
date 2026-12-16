@@ -63,7 +63,7 @@ the installed app.
 From the Kiro Crew App Store (once listed), or from git:
 
 ```sh
-kirocrew app install https://github.com/aws-samples/sample-agent-space-multica --ref v0.6.0
+kirocrew app install https://github.com/aws-samples/sample-agent-space-multica --ref v0.6.1
 ```
 
 Then open **/apps**, find **Agent Space** and enable it.

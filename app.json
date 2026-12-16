@@ -1,6 +1,6 @@
 {
   "name": "agent-space-multica",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "displayName": "Agent Space",
   "description": "Hand a step to a cloud or teammate agent, and get the verified result back into your Kiro Crew flow, exactly once. Sample code for demonstration and evaluation only, not for production use.",
   "author": "Amazon Web Services",
@@ -75,8 +75,7 @@
     "entryPoint": "backend/server.py",
     "type": "python",
     "port": "auto",
-    "healthCheck": "/health",
-    "routes": "/apps/agent-space-multica/api"
+    "healthCheck": "/health"
   },
   "crons": [
     {

@@ -73,7 +73,7 @@ class HttpHandler(McpHarness):
         self.assertEqual(response.status, 200)
         self.assertEqual((response.getheader("Cache-Control"), response.getheader("X-Content-Type-Options")), ("no-store", "nosniff"))
         self.assertIn("tasks", json.loads(data))
-        self.assertTrue(response.getheader("Server").startswith("AgentSpaceMultica/0.6.0"))
+        self.assertTrue(response.getheader("Server").startswith("AgentSpaceMultica/0.6.1"))
 
     def test_body_limits_and_shape(self):
         response, data = self.request("POST", "/api/launch", b"x" * (self.server.MAX_REQUEST_BYTES + 1))

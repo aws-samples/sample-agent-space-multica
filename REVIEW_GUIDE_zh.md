@@ -1,6 +1,6 @@
 # Agent Space 上架审核说明（中文）
 
-- 版本：App **0.6.0**（`app.json` 的 `version`），App id `agent-space-multica`。代码注释里的「0.4.10」（比如 `multica_client.py`、`server.py`、`bridge.py`）指的就是 0.5.0 的「提意见继续」：开发期间用过这个版本号，没有单独发布。0.5.1 在它之上加了：意见之后流程接着走（#50）、别的 agent 还在跑时不能重跑、流转图「你的意见」节点显示原文（#51）。0.5.2 只改界面：流转图里由意见发起的「第 N 轮」框也显示这条意见的开头，点开看全文，用的是 0.5.1 的同一个只读接口，没有新路由，也没有新的写操作。0.5.3 处理静态扫描的提示：几处低风险的加固，其余在误报处加带理由的忽略标记，没有新功能（见 4.4）。0.5.4 界面上：详情的状态卡加一行「按你的意见：“……”」，「流程」里那一步加「含意见」标记；页面内存只缓存读到的原文，读不到的按退避时间、等同步成功后再读，Multica 恢复连接后马上再读。后端两处小改：Multica 的评论列表不是 list 时报 `invalid_comments_response`（502），不再当成「没有评论」；意见读不到时往 `backend.log` 记一行原因代码；同步失败时 `kv.last_sync` 多记 `error_type`（连不上时被包住的异常类型名，比如 `ConnectionRefusedError`）和 `failing_since`（这一轮失败开始的时间），只记类型和时间（`runtime.failed_sync`、`multica_client.unreachable_kind`）。界面上，Multica 地址是本机时「连不上 Multica」提示检查端口转发；卡片只有本机记录（`truth=local_record`）时，流转图上方写「Multica 连不上，运行记录暂时不显示」。任务详情抽屉多一个「全屏 / 退出全屏」按钮（带 `aria-label` 和 `aria-pressed`），只用 CSS 铺满 App 页面，不调用浏览器的 Fullscreen API；状态只在组件内存里，不写 localStorage（`ui/src/drawerView.ts`、`Shared.tsx` 的 `Drawer`）。没有新路由，也没有新的写操作。0.5.5 加了 `setup-recipes/`（可插拔的环境配方，一种环境一个子目录，第一批两种：在这台电脑上按官方方式装 Multica，以及把这台电脑接成运行时）和一个通用入口「让 AI 帮我搭其他环境」，放在连接页「还没有 Multica？」卡片和「准备运行时」抽屉的第一步。入口不认识任何配方，只预填一句话让 agent 去读这个目录；配方是数据，由 agent 按 `agent-space-setup` 的规则写成脚本，用户自己运行。后端没有改动，只改了版本号。0.5.6 按开源审核（PCSR）第一轮意见整改：许可证改为 MIT-0、版权行改为 Amazon，各 README、部署指南和部署向导第一步加了「仅用于演示和评估，不适用于生产环境」的说明，像生产指引的标题改名，补了几处安全说明（内部 ALB 80 端口无 TLS、runner 上的 Claude Code 能读到 owner PAT、`bypassPermissions` 模式下 agent 能访问外网、保持逐次审批）。没有功能改动。0.6.0 按 App 商店维护者的上架意见改：`app.json` 的 `links` 和 README 的安装命令指向公开仓库；删掉没用到的 `permissions.chatLaunch`；`permissions.api` 的两条自身路由合并成一条前缀（页面的 SDK 客户端要靠它放行，不能全删）；还没配置时铃铛说「尚未配置」，铃铛只用页面的语言；`bots: read` 还没批准时，后台不再每 5 分钟请求一次 `GET /api/members`；说明文字和 skill 对齐「谁来说同意」和「哪些对话有工具」；源文件加了 SPDX 头。
+- 版本：App **0.6.1**（`app.json` 的 `version`），App id `agent-space-multica`。代码注释里的「0.4.10」（比如 `multica_client.py`、`server.py`、`bridge.py`）指的就是 0.5.0 的「提意见继续」：开发期间用过这个版本号，没有单独发布。0.5.1 在它之上加了：意见之后流程接着走（#50）、别的 agent 还在跑时不能重跑、流转图「你的意见」节点显示原文（#51）。0.5.2 只改界面：流转图里由意见发起的「第 N 轮」框也显示这条意见的开头，点开看全文，用的是 0.5.1 的同一个只读接口，没有新路由，也没有新的写操作。0.5.3 处理静态扫描的提示：几处低风险的加固，其余在误报处加带理由的忽略标记，没有新功能（见 4.4）。0.5.4 界面上：详情的状态卡加一行「按你的意见：“……”」，「流程」里那一步加「含意见」标记；页面内存只缓存读到的原文，读不到的按退避时间、等同步成功后再读，Multica 恢复连接后马上再读。后端两处小改：Multica 的评论列表不是 list 时报 `invalid_comments_response`（502），不再当成「没有评论」；意见读不到时往 `backend.log` 记一行原因代码；同步失败时 `kv.last_sync` 多记 `error_type`（连不上时被包住的异常类型名，比如 `ConnectionRefusedError`）和 `failing_since`（这一轮失败开始的时间），只记类型和时间（`runtime.failed_sync`、`multica_client.unreachable_kind`）。界面上，Multica 地址是本机时「连不上 Multica」提示检查端口转发；卡片只有本机记录（`truth=local_record`）时，流转图上方写「Multica 连不上，运行记录暂时不显示」。任务详情抽屉多一个「全屏 / 退出全屏」按钮（带 `aria-label` 和 `aria-pressed`），只用 CSS 铺满 App 页面，不调用浏览器的 Fullscreen API；状态只在组件内存里，不写 localStorage（`ui/src/drawerView.ts`、`Shared.tsx` 的 `Drawer`）。没有新路由，也没有新的写操作。0.5.5 加了 `setup-recipes/`（可插拔的环境配方，一种环境一个子目录，第一批两种：在这台电脑上按官方方式装 Multica，以及把这台电脑接成运行时）和一个通用入口「让 AI 帮我搭其他环境」，放在连接页「还没有 Multica？」卡片和「准备运行时」抽屉的第一步。入口不认识任何配方，只预填一句话让 agent 去读这个目录；配方是数据，由 agent 按 `agent-space-setup` 的规则写成脚本，用户自己运行。后端没有改动，只改了版本号。0.5.6 按开源审核（PCSR）第一轮意见整改：许可证改为 MIT-0、版权行改为 Amazon，各 README、部署指南和部署向导第一步加了「仅用于演示和评估，不适用于生产环境」的说明，像生产指引的标题改名，补了几处安全说明（内部 ALB 80 端口无 TLS、runner 上的 Claude Code 能读到 owner PAT、`bypassPermissions` 模式下 agent 能访问外网、保持逐次审批）。没有功能改动。0.6.0 按 App 商店维护者的上架意见改：`app.json` 的 `links` 和 README 的安装命令指向公开仓库；删掉没用到的 `permissions.chatLaunch`；`permissions.api` 的两条自身路由合并成一条前缀（页面的 SDK 客户端要靠它放行，不能全删）；还没配置时铃铛说「尚未配置」，铃铛只用页面的语言；`bots: read` 还没批准时，后台不再每 5 分钟请求一次 `GET /api/members`；说明文字和 skill 对齐「谁来说同意」和「哪些对话有工具」；源文件加了 SPDX 头。
 - 对象：Kiro Crew App 商店的审核人。本文说明 App 做什么、怎么最快试用、申请了哪些权限、用到哪些凭证和网络，以及每条就绪规则我们怎么满足、证据在哪里。
 - 位置：本文就在 App 的根目录（`REVIEW_GUIDE_zh.md`），会随公开仓库一起发布。文中的路径都相对于 App 根目录，也就是公开仓库的根目录。公开仓库是 `aws-samples/sample-agent-space-multica`。
 - 「仅源仓库」：少数证据只在作者的源仓库里（App 目录以外，比如发布前用的扫描和导出脚本），公开仓库里看不到。这些地方都标了「仅源仓库」，并写出要点。
@@ -27,7 +27,7 @@ Agent Space 连接 Kiro Crew 和用户自己部署的 Multica（一个任务和 
 
 ### 2.1 安装和信任
 
-1. 安装：从商店安装，或者 `kirocrew app install https://github.com/aws-samples/sample-agent-space-multica --ref v0.6.0`。最低宿主版本是 Kiro Crew 0.13.0（`minKiroCrewVersion`）。安装不跑构建：`ui/dist/index.mjs` 已经提交在仓库里，后端只用 Python 标准库和宿主自带的 `kiro_crew.apps.proxy_auth`。
+1. 安装：从商店安装，或者 `kirocrew app install https://github.com/aws-samples/sample-agent-space-multica --ref v0.6.1`。最低宿主版本是 Kiro Crew 0.13.0（`minKiroCrewVersion`）。安装不跑构建：`ui/dist/index.mjs` 已经提交在仓库里，后端只用 Python 标准库和宿主自带的 `kiro_crew.apps.proxy_auth`。
 2. 在 `/apps` 里启用。App 有可执行部分（Python 后台、cron、MCP server），所以启用时会弹出第三方信任框，要选「信任这个 App」。也可以在 *Settings → Security → Third-party apps* 打开「信任所有第三方 App」的总开关。没有信任时，启用会返回 `app_execution_denied`，后台、cron、MCP server 和技能都不会注册。
    - `README.md` 的「Trust the app when you enable it」一节写了这三点：信任框、`app_execution_denied`、上面那个总开关。
    - 模板自查第 6 项提到的配置键 `agent.apps_allow_third_party`，就是这个总开关在 `config.json` 里对应的键。README 只写了开关的位置，没有写这个键名。
@@ -196,7 +196,7 @@ App **从不写 issue 的状态**：请求体里有 `status` 字段就直接拒�
 
 | 项 | 状态 | 证据或说明 |
 |---|---|---|
-| `app.json` 合法：kebab-case `name`、semver `version`、必填字段都不为空 | 满足 | `agent-space-multica`、`0.6.0`；Kiro Crew 0.13.1 自带的 `AppManifest.from_json_file(...).validate(app_root)` 没有报错 |
+| `app.json` 合法：kebab-case `name`、semver `version`、必填字段都不为空 | 满足 | `agent-space-multica`、`0.6.1`；Kiro Crew 0.15.0 自带的 `AppManifest.from_json_file(...).validate(app_root)` 没有报错 |
 | `agents`、`skills`、`sops`、`ui.entry`、`ui.pages[].entryPoint`、`backend.entryPoint` 里没有 `..` 或绝对路径 | 满足 | 没有 `agents` 和 `sops`；其余都是相对路径 |
 | 权限最小，并且每一项都在用 | 满足 | 逐项用途见 3.1。0.6.0 删掉了 `chatLaunch`：它只管 `createChat`，App 从不调用；打开对话的按钮用的是宿主的 `openChat`，不需要授权（见第 5 节）。`/api/members` 仍是前缀，原因见 3.1 |
 | 图标：正方形、不透明、512×512 | 满足 | 见 R4 |
@@ -273,7 +273,7 @@ App **从不写 issue 的状态**：请求体里有 `status` 字段就直接拒�
 
 **发布前还没做的**：
 - 公开仓库是 `aws-samples/sample-agent-space-multica`，`app.json` 的 `links` 已指向它（0.6.0）；
-- 从公开 git 地址免凭证安装 v0.6.0 的自测，要在发布这个 tag 之后做。
+- 从公开 git 地址免凭证安装 v0.6.1 的自测，要在发布这个 tag 之后做。
 
 ## 6. 上架申请模板各字段建议
 
@@ -284,7 +284,7 @@ App **从不写 issue 的状态**：请求体里有 `status` 字段就直接拒�
 | Existing issues | 必勾 | 勾选 | 先确认没有重复申请 |
 | App name | 必填 | `agent-space-multica` | 必须和 `app.json` 的 `name` 一致 |
 | Git repository URL | 必填 | `https://github.com/aws-samples/sample-agent-space-multica` | 公开、能免凭证 https clone |
-| Ref to pin | 必填 | `v0.6.0`，或者这个 tag 对应的 40 位 commit SHA | 模板接受分支、tag 或 SHA，写 SHA 最稳；建议和 `app.json` 的 `version` 对应，商店显示的版本号是从 `version` 读的 |
+| Ref to pin | 必填 | `v0.6.1`，或者这个 tag 对应的 40 位 commit SHA | 模板接受分支、tag 或 SHA，写 SHA 最稳；建议和 `app.json` 的 `version` 对应，商店显示的版本号是从 `version` 读的 |
 | Display name | 必填 | `Agent Space` | 和 `displayName` 一致 |
 | Summary | 必填 | `Hand a step to a cloud or teammate agent, and get the verified result back into your Kiro Crew flow, exactly once. Sample code for demonstration and evaluation only, not for production use.` | 纯文本，和 `app.json` 的 `description` 逐字相同，这样 issue 和商店显示的内容一致（商店显示的是 `description` 全文；0.6.0 在末尾加了「仅用于演示和评估，不适用于生产环境」的说明）。中文意思：把一步交给云上或同事的 agent，结果核对过后回到你的 Kiro Crew 流程，而且只回来一次。「需要自建 Multica、不需要 AWS 账号」这两点写在条目的 `note` 里，供维护者参考 |
 | Category and tags | 必填 | `agents-automation; agents, automation, orchestration, multica` | 主分类是 Agents & Automation；标签和 `app.json` 的 `tags` 一致 |
@@ -296,10 +296,10 @@ App **从不写 issue 的状态**：请求体里有 `status` 字段就直接拒�
 ```json
 {
   "name": "agent-space-multica",
-  "source": { "type": "git", "url": "https://github.com/aws-samples/sample-agent-space-multica", "ref": "v0.6.0" },
+  "source": { "type": "git", "url": "https://github.com/aws-samples/sample-agent-space-multica", "ref": "v0.6.1" },
   "author": { "name": "Amazon Web Services", "url": "https://github.com/aws-samples", "kind": "organization" },
   "categories": ["agents-automation"],
-  "note": "Python backend, cron and MCP server (trust prompt on enable). Needs a self-hosted Multica; no AWS account. MIT-0, pinned to v0.6.0. Reviewer notes (Chinese): REVIEW_GUIDE_zh.md at the repository root."
+  "note": "Python backend, cron and MCP server (trust prompt on enable). Needs a self-hosted Multica; no AWS account. MIT-0, pinned to v0.6.1. Reviewer notes (Chinese): REVIEW_GUIDE_zh.md at the repository root."
 }
 ```
 

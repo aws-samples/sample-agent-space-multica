@@ -30,7 +30,7 @@ from bridge import Bridge, Store, data_dir  # noqa: E402
 from multica_client import feedback_text_problem  # noqa: E402
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "agent-space", "version": "0.6.0"}
+SERVER_INFO = {"name": "agent-space", "version": "0.6.1"}
 WRITE_WAIT_S = 25
 MAX_RESULT_CHARS = 60_000
 SKILL_HINT = "Read skill agent-space-multica/agent-space-tasks before the first call."

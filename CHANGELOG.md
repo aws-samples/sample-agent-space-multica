@@ -4,6 +4,16 @@
 
 These notes are for people who use Agent Space: what you can see and use in each version. They start at 0.4.3 and the newest version is on top. Detailed records for developers (why something changed, which files changed, how it was tested): for 0.6.0, 0.5.6, 0.5.5, 0.5.4, 0.5.3, 0.5.2, 0.5.1 and 0.5.0 there is no separate record file; see the repository's pull request descriptions (0.6.0 and 0.5.6: each its own PR; 0.5.5: #55, #56; 0.5.4: its own PR; 0.5.3: its own PR and `SECURITY_NOTES.md`; 0.5.2: #52; 0.5.1: #50, #51; 0.5.0: #41, #43–#47). The rest are in Chinese: for 0.4.9, 0.4.7 and 0.4.6, one file per PR under `docs/agent-space-multica/reviews/` in the repository (0.4.9: `DEPLOY_WIZARD_CHANGES.md`; 0.4.7: `MULTICA_FROM_ZERO_CHANGES.md`, `RUNTIME_CFN_GUIDE_CHANGES.md`, `FLOW_TIMELINE_CHANGES.md`, `AGENT_COLLAB_CHANGES.md`; 0.4.6: `AGENTCORE_FORMAL_PATH_CHANGES.md`, `FLOW_GROUPING_CHANGES.md`, `TEST_FINDINGS_FIX_CHANGES.md`, `PR_B_CHANGES.md`); for 0.4.5, `CHANGES_0.4.5.md`, kept in the development repository only (not in the public copy since 0.6.0); older versions under `archive/agent-space-multica/changes/`. User notes for 0.4.1 and 0.4.2 are in `archive/agent-space-multica/changes/RELEASE_0.4.2.md`.
 
+## 0.6.1
+
+**中文**
+
+- 从 `app.json` 删掉了不起作用的顶层 `backend.routes` 键；行为不变。
+
+**English**
+
+- Removed the inert top-level `backend.routes` key from `app.json`; no behavior change.
+
 ## 0.6.0
 
 **中文**
