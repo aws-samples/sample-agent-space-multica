@@ -348,7 +348,7 @@ def request_loop() -> None:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "AgentSpaceMultica/0.6.1"
+    server_version = "AgentSpaceMultica/0.6.2"
     sys_version = ""
 
     def log_message(self, _format: str, *_args: object) -> None:

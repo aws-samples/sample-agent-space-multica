@@ -1,7 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: MIT-0
-// Read model returned by GET /api/board (docs/agent-space-multica/UX_REDESIGN_0.4.md section 11;
-// example: backend/tests/fixtures/board.example.json). The backend derives every status; this file
+// Read model returned by GET /api/board (example: backend/tests/fixtures/board.example.json). The backend derives every status; this file
 // only types it and turns it into view decisions. Every visible word comes from copy.ts.
 import type { Text } from './copy'
 
@@ -435,7 +434,7 @@ export function modelSummary(runtime: RuntimeRef): { model: string | null; isDef
 export const AUTH_CHOICES: Record<string, string[]> = { ec2_runner: ['iam', 'key'], agentcore: ['agentcore'], personal_device: ['local'] }
 
 /** Whether this host can open a Bot's existing chat from an app (feature-detected, never assumed): no openChat, no button.
- *  createChat doesn't count: it only creates new chats under the app's own key prefix, never a Bot's member thread. */
+ *  A launcher that only creates chats under the app's own key prefix doesn't count: it can never open a Bot's member thread. */
 export function canLaunchChat<T extends { openChat?: unknown }>(launcher: T | null | undefined): launcher is T {
   return Boolean(launcher && typeof launcher.openChat === 'function')
 }

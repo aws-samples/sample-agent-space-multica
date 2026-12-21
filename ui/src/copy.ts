@@ -6,7 +6,7 @@
 // `en` is the source catalog. `zhCN` is typed as `Catalog`, so a key missing from either side is a
 // type error (`npm run typecheck`), and tests/copy.test.ts checks the same parity at runtime.
 // Any language other than Chinese gets English. The backend sends codes only; they are worded here.
-// The status vocabulary follows docs/agent-space-multica/UX_REDESIGN_0.4.md section 5 word for word.
+// The status vocabulary is the 0.4 design's, word for word (the same codes as backend/agent_tools/status.py).
 import type { StatusCode, Stage } from './board'
 
 export type Lang = 'en' | 'zh-CN'

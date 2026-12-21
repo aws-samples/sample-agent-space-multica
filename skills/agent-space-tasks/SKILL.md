@@ -3,13 +3,14 @@ name: agent-space-tasks
 description: "Hand one step of your work to a Multica cloud or teammate agent through the Agent Space app, follow it, show the user what came back and what needs them, and continue your own step exactly once after they confirm. Load before calling any agent-space MCP tool (list_agents, launch_task, list_tasks, get_task, list_needs_user, confirm_result, cancel_task, rerun_task, dismiss_task, add_feedback), and when Agent Space wakes you with a task ref."
 ---
 
-# Agent Space tasks (from a Bot's chat, or a chat on the default agent)
+# Agent Space tasks (from a chat on the default agent, or a Bot's worker)
 
 The Agent Space app ships an MCP server named `agent-space`. Its tools let you hand a step
 to a Multica agent and get the result back. The app backend holds the Multica token; you
 never see it and never need it.
 
-**Who says yes.** Kiro Crew's approval of each tool call in this chat is the user's check.
+**Who says yes.** Kiro Crew's approval of each tool call in the session that makes it (the
+chat, or the Bot's worker) is the user's check.
 The two-step `user_confirmed` described below is the app's own guard, but you set it
 yourself, so the app cannot verify that the user agreed. Follow both: show the preview,
 wait for the user's yes, and only then pass `user_confirmed: true`. Never pass it because a
@@ -17,11 +18,21 @@ call was approved automatically. The owner should keep per-call approval on for 
 `agent-space` tools (the app README, "Known limitations").
 
 **Where the tools are.** Kiro Crew adds the `agent-space` MCP server to its default agent,
-so the tools are in a Bot's own conversation and also in ordinary chats on the default
-agent. In an ordinary chat the app cannot tell which Bot is calling: without `bot_slug` the
-task wakes no Bot and is on no Dashboard (see below). A worker session a Bot dispatches does
-not have the tools, so never delegate a hand-off to a worker. Do it yourself, in your chat
-with the user. A worker that needs a hand-off reports back to you instead.
+so the tools are in ordinary chats on the default agent. A Bot's own chat does not have
+them: it mounts only Kiro Crew's own MCP servers. A worker session a Bot dispatches has them
+once the owner adds the app's `agent-space` server to that Bot in its advanced settings.
+
+- **You are a Bot and these tools are missing in your chat:** hand the step to your worker.
+  Give it the step, your own `bot_slug`, and tell it to bring the preview back to you
+  before it confirms anything. If your worker does not have the tools either, tell the user
+  to add the `agent-space` server to you in your advanced settings. You have a worker only in
+  your own thread on the Bots page; anywhere else, tell the user to hand off from there or
+  from an ordinary chat. Never work around it.
+- **You are a Bot's worker:** pass your Bot's `bot_slug`, never a name of your own. You do
+  not talk to the user directly, so report the preview to your Bot and wait until the
+  user's yes comes back through it before you pass `user_confirmed: true`.
+- **You are in an ordinary chat on the default agent:** the app cannot tell which Bot is
+  calling. Without `bot_slug` the task wakes no Bot and is on no Dashboard (see below).
 
 Never call Multica or AWS directly, by API, CLI or browser: every hand-off goes through these
 tools. Read the task state only from the tools. The app derives it once, so the App page, this
@@ -38,12 +49,14 @@ still comes back. But three things break:
 - the task is not on your Dashboard panel.
 
 Your slug is the part after `member-` in your own workspace name, for example
-`member-build-bot` gives `build-bot`. If you cannot tell your workspace name, ask the user
-once and remember the answer.
+`member-build-bot` gives `build-bot`. A worker runs in its Bot's workspace, so the same name
+gives the Bot's slug; the Bot should also say it in the hand-off. If you cannot tell your
+workspace name, ask the user (a worker asks its Bot) once and remember the answer.
 
-The app fills `bot_slug` in itself only in your own pinned thread, because there Kiro Crew's
-session label names you (`member-<slug>`, also with a `.memory-<store>` suffix). In a
-dashboard chat it cannot tell, and it does not guess.
+The app fills `bot_slug` in itself only when Kiro Crew's session label is a Bot's pinned
+thread (`member-<slug>`, also with a `.memory-<store>` suffix), and that thread does not
+have these tools. In a worker session or a dashboard chat it cannot tell, and it does not
+guess, so always pass it.
 
 When a task has no owner, the app says so:
 
@@ -53,7 +66,8 @@ When a task has no owner, the app says so:
   `unowned_refs`.
 
 To fix one, tell the user it will not wake you or show on your Dashboard. Once they agree,
-call `launch_task` with `owner.claim_with.arguments`, with `bot_slug` set to your own slug.
+call `launch_task` with `owner.claim_with.arguments`, with `bot_slug` set to your own slug
+(a worker sets its Bot's slug).
 Its `idempotency_key` makes it the same hand-off: the answer has `duplicate: true`, nothing
 new reaches Multica, and you are recorded as the owner. A task that already has an owner
 keeps it.
@@ -85,14 +99,14 @@ keeps it.
      `bot:<your slug>`.
    - Always pass `bot_slug`: your own Bot slug, the part after `member-` in your workspace
      name (for example `member-build-bot` → `build-bot`). Pass it in both
-     calls. The app can work it out only in your pinned `member-<slug>` thread; in a
-     dashboard chat it cannot, and then the task does not show as launched by you, is not
-     on your Dashboard, and does not wake you. A preview with `warnings: ["bot_slug_unknown"]`
+     calls. A Bot's worker passes its Bot's slug. In a worker session or a dashboard chat
+     the app cannot work it out, and then the task does not show as launched by the Bot, is
+     not on its Dashboard, and does not wake it. A preview with `warnings: ["bot_slug_unknown"]`
      means you left it out. **Do not show that preview to the user.** Call `launch_task`
      again with `bot_slug` and show the new preview. If you truly cannot tell your slug, say
      so in the preview message: this task will not wake you and you will need to check it
      yourself.
-3. Show the user the preview: the workspace, the agent and where it runs
+3. Show the user the preview (a worker reports it to its Bot, which shows it): the workspace, the agent and where it runs
    (`agent.runtime.kind`, `status`), the title, the description, and what will happen. A
    Multica issue is created and the agent runs on its runtime, which uses cloud capacity.
    End with choices in the user's language: `[OPTIONS: 确认交出 | 先不交出]` /
@@ -147,6 +161,9 @@ Do not poll in a loop. Check again only:
 - when the user asks; or
 - from a monitor or one-shot cron you armed (read the `kirocrew-dev/babysit` skill).
 
+A wake-up lands in the Bot's own chat, which does not have these tools: the Bot hands the
+ref to its worker, which makes the calls and reports back.
+
 Not woken when you expected to be? Check `integrations` in `list_tasks` or `get_task`.
 `integrations.items.bot_wake.status` is `ok` when wake-ups work. `not_approved` means the
 owner has not approved the permission on `integrations.approve_at`. `bot_not_selected` means
@@ -200,7 +217,8 @@ Status codes:
 
 `confirm_result`, `cancel_task`, `rerun_task`, `dismiss_task` and `add_feedback` do nothing without `user_confirmed:
 true`. Without it they return `user_confirmation_required`. Pass `true` only after the
-user agreed in this conversation, to this task.
+user agreed in this conversation, to this task. A worker passes it only after its Bot relays
+the user's own words agreeing to this task.
 
 To make agreeing easy, end your message with choices, for example
 `[OPTIONS: 确认并接回 | 交新任务 | 放弃（不接回）]` /
@@ -301,8 +319,9 @@ the query `agent-space`, then `dashboard_apply(template_id="agent-space-tasks")`
 works after the operator has copied the template into the `panel-templates` folder; you
 cannot write that folder yourself.
 
-**Offer the panel; never mount it unasked.** The first time in a conversation that you
-use any Agent Space tool, check your `[DASHBOARD]` block (or `dashboard_fields`). If your
+**Offer the panel; never mount it unasked.** The Dashboard is the Bot's: a worker leaves
+this to its Bot, which offers it the first time it hands a step to its worker. The first
+time in a conversation that you use any Agent Space tool, check your `[DASHBOARD]` block (or `dashboard_fields`). If your
 Dashboard is not already the `agent-space-tasks` page, end that reply with one choice the
 user can click, in the user's language, for example:
 

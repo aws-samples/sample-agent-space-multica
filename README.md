@@ -26,10 +26,11 @@ Hand one step of your Kiro Crew work to a cloud or teammate agent on your own
 - **Pick the result up once.** A result comes back only when the task really finished. Output files are downloaded
   and checked against the name, size and sha256 the agent declared; files that do not match are refused. You confirm,
   and the step continues once.
-- **Work from a chat.** A Kiro Crew Bot can hand off and follow tasks from its own chat through the app's MCP tools.
-  Kiro Crew adds the app's MCP server to its default agent, so ordinary chats on that agent have the tools too.
-  Confirming, cancelling and rerunning go through Kiro Crew's tool approval in that chat, plus a `user_confirmed`
-  flag the agent sets itself (see Known limitations).
+- **Work from a chat.** Ordinary chats on Kiro Crew's default agent can hand off and follow tasks through the app's
+  MCP tools: Kiro Crew adds the app's MCP server to that agent. A Bot's own chat does not have the tools; a Bot hands
+  off through its worker once you add the app's `agent-space` server to that Bot. Confirming, cancelling and
+  rerunning go through Kiro Crew's tool approval in that chat, plus a `user_confirmed` flag the agent sets itself
+  (see Known limitations).
 - **Follow a flow handed off in steps.** Steps that continue each other are shown as one flow, and a task's lane
   chart draws every step of it, each one joined to the step it continues.
 - **See other agents on the same issue.** When an agent in Multica @mentions, reassigns or is woken onto the issue,
@@ -63,7 +64,7 @@ the installed app.
 From the Kiro Crew App Store (once listed), or from git:
 
 ```sh
-kirocrew app install https://github.com/aws-samples/sample-agent-space-multica --ref v0.6.1
+kirocrew app install https://github.com/aws-samples/sample-agent-space-multica --ref v0.6.2
 ```
 
 Then open **/apps**, find **Agent Space** and enable it.
@@ -111,8 +112,8 @@ Everything below is declared in `app.json`; the consent dialog lists it too.
 | `permissions.network` | Calls the Multica address you enter. Besides Multica, the backend calls only the local Kiro Crew gateway (Bot Dashboard records, notifications and Bot wake-ups) and, when Multica answers a file download with a redirect (for example to S3 or CloudFront), that one https address, without the token |
 | `permissions.storage` | Local records (SQLite), connection settings, the token file if you chose it, downloaded output files |
 | `credentialMasks`: `secrets/` | Hides the token directory from a Bot's sandbox (see limitations) |
-| `mcpServers`: `agent-space` (`backend/mcp_server.py`) | 10 tools a Bot uses to hand off, follow, confirm, continue with feedback, cancel, rerun and dismiss |
-| `skills`: `agent-space-tasks` | Tells a Bot how to use those tools; see [SKILL.md](skills/agent-space-tasks/SKILL.md) |
+| `mcpServers`: `agent-space` (`backend/mcp_server.py`) | 10 tools a chat on the default agent, or a Bot through its worker, uses to hand off, follow, confirm, continue with feedback, cancel, rerun and dismiss |
+| `skills`: `agent-space-tasks` | Tells the agent (a default-agent chat or a Bot's worker) how to use those tools; see [SKILL.md](skills/agent-space-tasks/SKILL.md) |
 | `skills`: `agent-space-setup` | Lets a Kiro Crew agent help you, by conversation, set up Multica or a runtime in your own AWS. It writes the scripts; you run them. It never calls AWS or Multica. The "Let AI set it up" buttons next to the deploy wizards open a chat with this request filled in. See [README](skills/agent-space-setup/README.en.md) |
 | `notifications`: "Needs you" | Rings the bell when a task needs you (after you approve it) |
 | `permissions.api`: `/apps/agent-space-multica/api` | The app page calls its own backend. The gateway would accept these calls without the entry, but the page's App SDK client checks every path against `permissions.api` before it sends, so the entry stays. It is a prefix, so it also covers `/apps/agent-space-multica/api/...`; 0.6.0 dropped the redundant `.../api/*` entry |
@@ -157,9 +158,12 @@ See [setup-recipes/README.en.md](setup-recipes/README.en.md).
 - **Agents on cloud runtimes can reach the internet.** On AgentCore, Claude Code runs in `bypassPermissions` mode in
   a Runtime with public network access; the EC2 runner has outbound HTTPS too, and Claude Code there can read the
   runtime owner's PAT. Hand them only work and data you accept on those terms.
-- **Which chats have the tools.** A Bot's own chat and ordinary chats on Kiro Crew's default agent have the app's
-  tools; worker sessions a Bot dispatches do not. Each `launch_task` call must carry the Bot's `bot_slug`; without it
-  (for example from an ordinary chat) the task wakes no Bot and is on no Dashboard.
+- **Which chats have the tools.** Ordinary chats on Kiro Crew's default agent have the app's tools. A Bot's own chat
+  does not: it mounts only Kiro Crew's own MCP servers. A worker a Bot dispatches has them once you add the app's
+  `agent-space` server to that Bot in its advanced settings, so a Bot hands off through its worker. A Bot has a
+  worker only in its own thread on the Bots page; run from the agent picker or a channel, it has none. Each
+  `launch_task` call must carry the Bot's `bot_slug`, which the Bot gives its worker; without it (for example from an
+  ordinary chat) the task wakes no Bot and is on no Dashboard.
 - **Token storage.** The token lives in the backend's memory or in a 0600 file, not in the system keychain: an
   unsigned app backend on a shared interpreter cannot get a keychain item other processes of the same user cannot
   read. `credentialMasks` does not apply on macOS with the kiro-cli built-in sandbox on, or on native Windows, and has

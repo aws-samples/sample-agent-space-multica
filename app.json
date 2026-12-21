@@ -1,9 +1,9 @@
 {
   "name": "agent-space-multica",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "displayName": "Agent Space",
   "description": "Hand a step to a cloud or teammate agent, and get the verified result back into your Kiro Crew flow, exactly once. Sample code for demonstration and evaluation only, not for production use.",
-  "author": "Amazon Web Services",
+  "author": "www",
   "license": "MIT-0",
   "minKiroCrewVersion": "0.13.0",
   "tags": [
@@ -13,18 +13,19 @@
     "multica"
   ],
   "highlights": [
+    "Sample code for demonstration and evaluation only, not for production use",
     "Records the step locally before anything is sent, so it is never handed off twice, then creates a Multica issue assigned to one agent",
     "The task board says what each hand-off is doing; a task's details show what came back first, then the flow; you can cancel, rerun, or hand off a new task",
     "When Multica is unreachable, the app says not connected or not available instead of showing stale or made-up data",
     "Speaks English and Simplified Chinese, and switches with Kiro Crew's language setting",
-    "A task board that says, for every hand-off, what came back, whether it is done and what needs you; the same states in the app, in any Bot's chat and on the Bot's Dashboard",
-    "A Bot, or a chat on Kiro Crew's default agent, can hand off and follow tasks through the app's MCP tools; confirming, cancelling or rerunning goes through Kiro Crew's tool approval in that chat, plus a user_confirmed flag the agent sets itself, so keep per-call approval on. Once you approve notifications and Bot wake-ups, the app can ring the bell and wake that Bot when a task needs you (not yet verified on a live gateway)"
+    "A task board that says, for every hand-off, what came back, whether it is done and what needs you; the same states in the app, in any chat that has the app's tools and on the Bot's Dashboard",
+    "A chat on Kiro Crew's default agent can hand off and follow tasks through the app's MCP tools. A Bot's own chat does not have them; a Bot hands off through its worker once you add the app's agent-space server to that Bot, passing the Bot's bot_slug. Confirming, cancelling or rerunning goes through Kiro Crew's tool approval in that chat, plus a user_confirmed flag the agent sets itself, so keep per-call approval on. Once you approve notifications and Bot wake-ups, the app can ring the bell and wake that Bot when a task needs you (not yet verified on a live gateway)"
   ],
   "useCases": [
     "Hand one local step to a Multica agent and resume the step once its task really finished",
     "See where a cross-resource task is stuck: task status, failure_reason, runtime online state, run_outcome",
     "Cancel or rerun a task whose runtime went offline while it was still running",
-    "Let a Bot hand a step to Multica from its own chat and continue once the verified result is back"
+    "Let a Bot hand a step to Multica through its worker and continue once the verified result is back"
   ],
   "configuration": [
     "Open the app, enter your Multica address and workspace ID, then sign in once in your browser; the app requests a 30-day token for you",
@@ -131,12 +132,13 @@
       "description": "把活交出去，结果自己回来：本地一步交给云上或同事的 agent，任务真正结束、结论核对过，才回到你的流程，而且只回来一次。仅用于演示和评估，不适用于生产环境。",
       "pageLabel": "Agent Space",
       "highlights": [
+        "示例代码，仅用于演示和评估，不适用于生产环境",
         "交出前先在本地记一笔，同一步不会交出两次；再在 Multica 建 issue，明确指派给一个 agent",
         "任务台说清每次交出；详情先讲返回了什么，再看流转图；可以取消、重跑或交新任务",
         "连不上 Multica 时如实显示未连接或暂不可用，不拿旧数据或假数据充数",
         "界面有中文和英文，跟着 Kiro Crew 的语言设置切换",
-        "任务台把每次交出说清楚：返回了什么、算不算完成、哪些等你处理；App、任意 Bot 的对话和 Bot 仪表盘说法一致",
-        "Bot 或 Kiro Crew 默认 agent 的普通对话都可以用 App 的 MCP 工具交出、跟进；确认、取消、重跑走的是该对话里 Kiro Crew 的工具审批，外加 agent 自己设置的 user_confirmed，所以请保持逐次审批。批准通知和叫醒 Bot 之后，任务需要你时 App 可以响铃并叫醒发起它的 Bot（真实网关上还没验证）"
+        "任务台把每次交出说清楚：返回了什么、算不算完成、哪些等你处理；App、任何带 App 工具的对话和 Bot 仪表盘说法一致",
+        "Kiro Crew 默认 agent 的普通对话可以用 App 的 MCP 工具交出、跟进。Bot 自己的对话没有这些工具；你给这个 Bot 加上 App 的 agent-space 服务器后，Bot 通过它的 worker 交出，并传上 Bot 的 bot_slug。确认、取消、重跑走的是该对话里 Kiro Crew 的工具审批，外加 agent 自己设置的 user_confirmed，所以请保持逐次审批。批准通知和叫醒 Bot 之后，任务需要你时 App 可以响铃并叫醒发起它的 Bot（真实网关上还没验证）"
       ]
     }
   }

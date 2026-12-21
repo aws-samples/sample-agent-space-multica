@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 # SPDX-License-Identifier: MIT-0
-# Start the Multica daemon of an EC2 runner under the device name ec2-<name>
-# (docs/agent-space-multica/UX_REDESIGN_0.4.md §15.5, TK-B6a / TK-B8).
+# Start the Multica daemon of an EC2 runner under the device name ec2-<name>.
 # Multica v0.11.0 shows a runtime as "<executor> (<device name>)" and has no
 # runtime-type field; the App reads the type from the ec2- prefix.
 #

@@ -11,7 +11,7 @@ import { runtimeLabel } from './lanes'
 // 0.4.5 (K-7): the Agents tab, split out of App.tsx.
 
 /** "Open chat" for a Bot in this Kiro Crew: the host opens its chat thread; the app never sends anything. */
-/** Shown only when the host has openChat: opens the Bot's existing thread (conductor ruling: openChat, not createChat).
+/** Shown only when the host has openChat: opens the Bot's existing thread, not a new one.
  *  If the host still refuses at click time, the user is told where to find it. */
 function CrewChatButton({ agent, launcher, onFallback }: { agent: CrewAgent; launcher: ChatLauncher; onFallback: (text: string) => void }) {
   const t = useText()
@@ -83,7 +83,7 @@ export function AgentsView({ board, busy, onOpenTask, onNew, onPrepare, onSync, 
     <div className="ms-agents-cols">
       <section className="ms-card ms-agents-main" aria-label={t.agents.title}>
         {/* ⑦ No agent at all: say why, instead of "Mine: none yet" twice. No button here: an empty list only shows
-            while the checklist does, and its current step is the one way in (AGENT_RUNTIME_P0_BATCH1_CHANGES.md ⑦). */}
+            while the checklist does, and its current step is the one way in. */}
         {board.agents.length === 0 && <div className="ms-empty">
           <p>{setup.onlineRuntimes > 0 ? t.agents.noAgentsHasRuntime(setup.onlineRuntimes) : t.agents.noAgentsNoRuntime}</p>
         </div>}

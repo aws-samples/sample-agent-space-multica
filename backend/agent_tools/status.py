@@ -1,7 +1,7 @@
 # Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 # SPDX-License-Identifier: MIT-0
 """The task views every surface renders: status codes, results, buttons, the flow timeline, the card, the board and the
-Bot's next step. Derived here once for the App page, the MCP tools and the Bot Dashboard (UX_REDESIGN_0.4.md section 11)."""
+Bot's next step. Derived here once for the App page, the MCP tools and the Bot Dashboard."""
 from __future__ import annotations
 
 import time
@@ -16,7 +16,7 @@ from .common import _iso, task_link
 from .connection import board_connection, integrations_view
 
 #: The 0.4 status vocabulary shared by the App page, the MCP tools and the Bot Dashboard
-#: (docs/agent-space-multica/UX_REDESIGN_0.4.md section 5). Codes only; every surface translates them.
+#: (the 0.4 design). Codes only; every surface translates them.
 #: 0.4.3: abandoned = a result came back and the user chose 「放弃（不接回）」 (a local mark, like 「不再处理」 on a failed task).
 STAGE_OF = {"handing_off": "handing_off", "queued": "running", "running": "running", "retrying": "running", "stalled": "running",
             "needs_confirm": "needs_confirm", "resumed": "resumed", "failed": "ended", "cancelled": "ended", "abandoned": "ended",
@@ -554,7 +554,7 @@ def link_flows(cards: list[dict[str, Any]], every: list[dict[str, Any]] | None =
 
 def task_card(entry: dict[str, Any], *, detail: bool = False, agents: dict[str, dict[str, Any]] | None = None,
               links: dict[str, Any] | None = None, bots: dict[str, str] | None = None) -> dict[str, Any]:
-    """One task as every surface shows it (UX_REDESIGN_0.4.md section 11, plus status_detail and needs_user)."""
+    """One task as every surface shows it (the board card, plus status_detail and needs_user)."""
     code, reason_code = status_of(entry)
     chain = entry.get("tasks")
     latest = latest_task(chain, entry["agent_id"]) if chain else None
@@ -619,7 +619,7 @@ def task_card(entry: dict[str, Any], *, detail: bool = False, agents: dict[str, 
 
 def board(snapshot: dict[str, Any], connection: dict[str, Any], catalog: dict[str, Any] | None = None,
           integrations: dict[str, Any] | None = None, crew_bots: dict[str, Any] | None = None) -> dict[str, Any]:
-    """GET /api/board and the MCP list views: one derivation, every surface renders it (UX_REDESIGN_0.4.md sections 11 and 14)."""
+    """GET /api/board and the MCP list views: one derivation, every surface renders it."""
     conn = board_connection(connection)
     live = conn["truth"] == "live"
     catalog = catalog or {"agents": [], "runtimes": [], "links": links_for(None, None)}

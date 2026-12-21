@@ -8,7 +8,7 @@
 /** The skill the message names (skills/agent-space-setup/SKILL.md, shipped with the app). */
 export const AI_SETUP_SKILL = 'agent-space-setup'
 /** The ordinary Kiro Crew agent a new chat runs. openChat needs no manifest grant, so app.json declares no
- *  permissions.chatLaunch (0.6.0: that grant only covers createChat, which the app never calls). */
+ *  permissions.chatLaunch (0.6.0: that grant only covers chats an app creates under its own key prefix, and this app creates none). */
 export const AI_SETUP_AGENT = 'kirocrew'
 
 export type AiSetupLaunch = { agent?: string; slotKey?: string; message: string; autoSend: false }

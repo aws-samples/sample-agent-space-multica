@@ -141,7 +141,7 @@ backend/server.py（由网关启动，持有 PAT）── request_loop 每秒取
 | `dismissed` | 用户对失败任务选了「不再处理」时为 true（见 3.6） |
 | `status_code`、`stage`、`terminal` | 见 3.4。`stage` 是看板列：`handing_off` \| `running` \| `needs_confirm` \| `resumed` \| `ended` \| `unknown` |
 | `attempt`、`max_attempts`、`started_at`、`updated_at`、`elapsed_s` | 最新一次尝试的次数和上限、开始时间、本地记录的更新时间（ISO）、从发起到现在的秒数 |
-| `status_detail` | `{stage, status_code, reason_code, attempt, max_attempts, task_status, failure_reason, runtime_status}`。`task_status` 和 `failure_reason` 是 Multica 的原值。0.4.2 起去掉了 `launch_state`（它是交出阶段，不是任务状态，见 `archive/agent-space-multica/changes/CHANGES_0.4.2.md` §2） |
+| `status_detail` | `{stage, status_code, reason_code, attempt, max_attempts, task_status, failure_reason, runtime_status}`。`task_status` 和 `failure_reason` 是 Multica 的原值。0.4.2 起去掉了 `launch_state`（它是交出阶段，不是任务状态） |
 | `result` | 见 3.5 |
 | `timeline[]` | `{node, state, at, note}` 依次是 `local` → `issue` → `dispatch` → `run`（每次尝试一个节点，带 `attempt`、`task_id`）→ `conclusion` → `resume`。`state` 取 `done`、`active`、`waiting`、`failed`、`skipped`、`unknown`；`run` 节点取 Multica 的任务状态，runtime 不在线时取 `stalled`；被替代的尝试 `note` 为 `superseded` |
 | `actions[]` | 当前允许的操作：`confirm_result`、`cancel`、`rerun`、`dismiss`、`sync_now`。`dismiss` 只出现在还没选过「不再处理」的失败卡片上 |
@@ -421,7 +421,7 @@ server `agent-space`，在 `app.json` 的 `mcpServers` 里声明：`python3 back
 **任务记在哪个 Bot 名下**：只有通过 MCP `launch_task` 发起的任务才会记下发起的 Bot。
 
 - 优先用传入的 `bot_slug`；没传时，如果会话 label 是 Bot 自己的线程 `member-<slug>`，就取其中的 slug。
-- 0.4.2：Kiro Crew 只给 MCP 进程一个 `KIROCREW_SESSION_LABEL`（会话 key）。在 dashboard 对话里它是 `dashboard:chat-<n>-<ts>`，不含 Bot，所以 skill 要求 Bot 两次调用都显式传 `bot_slug`；没有 slug 时预览和结果都带 `warnings: ["bot_slug_unknown"]`。`bot_slug` 不参与幂等键，同样的参数补上 `bot_slug` 再调一次，会给已有的任务补记归属（见 `archive/agent-space-multica/changes/CHANGES_0.4.2.md` §3）。
+- 0.4.2：Kiro Crew 只给 MCP 进程一个 `KIROCREW_SESSION_LABEL`（会话 key）。在 dashboard 对话里它是 `dashboard:chat-<n>-<ts>`，不含 Bot，所以 skill 要求 Bot 两次调用都显式传 `bot_slug`；没有 slug 时预览和结果都带 `warnings: ["bot_slug_unknown"]`。`bot_slug` 不参与幂等键，同样的参数补上 `bot_slug` 再调一次，会给已有的任务补记归属（0.4.2 起）。
 - 记录存在 `launch_owners` 表里，只在后台执行这条排队的发起请求时写入。
 - **从 App 页面发起的任务（`POST /api/launch`）不记 Bot 归属，所以不会叫醒任何 Bot**，但照样响铃（有测试）。它只在 `app_launches` 表里记一笔，供卡片上的 `launched_by.via = "app"` 使用；这张表不参与叫醒和仪表盘。
 - MCP 发起但拿不到 slug 时同样不记归属：任务照常运行，只是没有叫醒和仪表盘，卡片上是 `launched_by.via = "unknown"`。

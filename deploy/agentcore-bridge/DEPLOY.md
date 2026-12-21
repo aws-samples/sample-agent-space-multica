@@ -51,7 +51,7 @@
 
    App 的向导第 2 步给出的是同一条命令（AgentCore 那一版只复制 `agentcore-bridge`）。以后再复制一次，会更新模板和脚本，但保留 `my-deploy.json` 和 `agentcore-bridge/deployment/live/` 下的状态文件。
 
-   没装 App，或者 App 版本低于 0.4.7（那时还没有 `deploy/`）时，其他获取方式、每个目录的必需文件，统一见 App 文档 `USER_GUIDE.md` §3.6「获取部署文件」。
+   没装 App，或者 App 版本低于 0.4.7（那时还没有 `deploy/`）时，从 App 源码仓库（`app.json` 里的「Source」链接）根目录的 `deploy/` 取这些文件。
 
 ## 参数
 
@@ -106,7 +106,7 @@ bridge EC2 的安全组**没有任何入站规则**，也不分配公网 IP。�
 - 53 到 VPC DNS（`<vpc-dns-ip>/32`，即 VPC CIDR 的基地址 + 2）；
 - 80 到 ALB 的安全组（`MULTICA_API_SG_ID`，`MULTICA_API_PORT=80`）。这是 bridge 自己 SG 上的出站规则，模板只加这一条。
 
-**为什么用内部 ALB**：Multica 后端常见的做法是只监听本机回环地址（例如 Docker Compose 端口绑在 `127.0.0.1:8080`），单独的 bridge EC2 不能直连。内部 ALB 也是给同 VPC 的 EC2 runner 用的入口（`ARCHITECTURE.md`「runner 在同一个 VPC 里」），bridge 用同一个入口，和 runner 同构，不用改 Multica 主机。
+**为什么用内部 ALB**：Multica 后端常见的做法是只监听本机回环地址（例如 Docker Compose 端口绑在 `127.0.0.1:8080`），单独的 bridge EC2 不能直连。内部 ALB 也是给同 VPC 的 EC2 runner 用的入口（见 `deploy/ec2-runner/`），bridge 用同一个入口，和 runner 同构，不用改 Multica 主机。
 
 | 参数 | 参考做法的值 |
 |---|---|
@@ -294,7 +294,7 @@ CFN_LINT=cfn-lint CFN_GUARD=cfn-guard GUARD_RULES=output/wa-Security-Pillar.guar
 - **PAT**：只放在 Secrets Manager。模板参数里只有 secret 的 ARN；UserData、参数默认值和 stack 输出里都没有 PAT。实例上，`asx_acb_host.py write-profile`（以 root 身份运行的 `ExecStartPre`）每次启动时读取 PAT，写进 daemon 用户主目录（`/srv/asx-acb/home`）下的 `.multica/profiles/agentcore/config.json`（0600，属主 `mbridge`），日志里只记它的 sha256 前缀。share 只在内存里持有 PAT。CloudWatch Agent 的过滤规则会丢掉所有看起来像令牌的行（`mul_`、`mat_`、`mdt_`、`Bearer …`）。
 - **实例角色**：只能读这一个 secret；只能对这一个 Runtime ARN 调 `InvokeAgentRuntime`、`StopRuntimeSession`；只能写自己的日志组；只能读 bundle 这一个对象。没有 `AmazonSSMManagedInstanceCore`，所以不能用 SSM 登录或执行命令。
 - **主机**：IMDSv2 必选，hop limit 1；EBS 加密；没有 SSH 密钥；daemon 以 `mbridge` 用户运行，unit 开了 `ProtectSystem=strict` 等沙箱选项。
-- **已知限制**：路径 (a) 下 bridge 到 ALB 是 VPC 内的 HTTP（与 runner 相同，ARCHITECTURE.md R13），PAT 以明文经过 VPC 内网。**推荐做法**：给内部 ALB 加一个 HTTPS 监听（用 ACM 私有证书），`MULTICA_SERVER_URL` 用 `https://`，`MULTICA_API_PORT` 填 `443`。主机上任何进程都能经 IMDS 拿到实例角色的临时凭证；这台主机只跑 bridge，所以把它当作一个整体来防护。
+- **已知限制**：路径 (a) 下 bridge 到 ALB 是 VPC 内的 HTTP（与 runner 相同，是已知风险），PAT 以明文经过 VPC 内网。**推荐做法**：给内部 ALB 加一个 HTTPS 监听（用 ACM 私有证书），`MULTICA_SERVER_URL` 用 `https://`，`MULTICA_API_PORT` 填 `443`。主机上任何进程都能经 IMDS 拿到实例角色的临时凭证；这台主机只跑 bridge，所以把它当作一个整体来防护。
 - **agent 能访问外网**：AgentCore 里的 Claude Code 以 `bypassPermissions` 模式运行（工具调用不再逐个询问），Runtime 的网络模式是 `PUBLIC`（`stack-b-runtime.yaml`），所以任务（或混进任务内容里的提示注入）可以访问任意外网地址。执行角色只能调用你选的那一个模型，microVM 里没有 Multica 令牌。只交给它你能接受走这条路的工作和数据。另外请保持 Kiro Crew 对 App MCP 工具的逐次审批开启：确认、取消、重跑等操作要求 `user_confirmed: true`，这个标记由 Bot 自己填，App 核实不了你是否真的同意（见 App 目录的 `SECURITY_NOTES.md` 1.2）。
 
 ## 试点阶段不支持（V6）

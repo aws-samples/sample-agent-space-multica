@@ -1,18 +1,52 @@
 # Agent Space 更新说明 / Release notes
 
-这一份写给用 Agent Space 的人：每一版你能看到、用到的变化。从 0.4.3 起滚动更新，新版本写在最上面。开发者看的逐条记录（为什么改、改了哪些文件、怎么测的）：0.6.0、0.5.6、0.5.5、0.5.4、0.5.3、0.5.2、0.5.1 和 0.5.0 没有单独的记录文件，写在仓库各 PR 的描述里（0.6.0 和 0.5.6 各见它自己的 PR；0.5.5：#55、#56；0.5.4 见它自己的 PR；0.5.3 见它自己的 PR 和 `SECURITY_NOTES.md`；0.5.2：#52；0.5.1：#50、#51；0.5.0：#41、#43–#47）；0.4.9、0.4.7 和 0.4.6 按 PR 分在仓库的 `docs/agent-space-multica/reviews/`（0.4.9：`DEPLOY_WIZARD_CHANGES.md`；0.4.7：`MULTICA_FROM_ZERO_CHANGES.md`、`RUNTIME_CFN_GUIDE_CHANGES.md`、`FLOW_TIMELINE_CHANGES.md`、`AGENT_COLLAB_CHANGES.md`；0.4.6：`AGENTCORE_FORMAL_PATH_CHANGES.md`、`FLOW_GROUPING_CHANGES.md`、`TEST_FINDINGS_FIX_CHANGES.md`、`PR_B_CHANGES.md`），0.4.5 的 `CHANGES_0.4.5.md` 只留在开发仓库（0.6.0 起不随公开副本发布），更早的版本在仓库的 `archive/agent-space-multica/changes/`；0.4.1 和 0.4.2 的用户说明见 `archive/agent-space-multica/changes/RELEASE_0.4.2.md`。
+这一份写给用 Agent Space 的人：每一版你能看到、用到的变化。从 0.4.3 起滚动更新，新版本写在最上面。开发者看的逐条记录（为什么改、改了哪些文件、怎么测的）留在开发仓库，不随这个副本发布：0.5.0 起写在各版本的 PR 描述里，更早的版本是单独的记录文件。0.5.3 的安全处理另见本目录的 `SECURITY_NOTES.md`。
 
-These notes are for people who use Agent Space: what you can see and use in each version. They start at 0.4.3 and the newest version is on top. Detailed records for developers (why something changed, which files changed, how it was tested): for 0.6.0, 0.5.6, 0.5.5, 0.5.4, 0.5.3, 0.5.2, 0.5.1 and 0.5.0 there is no separate record file; see the repository's pull request descriptions (0.6.0 and 0.5.6: each its own PR; 0.5.5: #55, #56; 0.5.4: its own PR; 0.5.3: its own PR and `SECURITY_NOTES.md`; 0.5.2: #52; 0.5.1: #50, #51; 0.5.0: #41, #43–#47). The rest are in Chinese: for 0.4.9, 0.4.7 and 0.4.6, one file per PR under `docs/agent-space-multica/reviews/` in the repository (0.4.9: `DEPLOY_WIZARD_CHANGES.md`; 0.4.7: `MULTICA_FROM_ZERO_CHANGES.md`, `RUNTIME_CFN_GUIDE_CHANGES.md`, `FLOW_TIMELINE_CHANGES.md`, `AGENT_COLLAB_CHANGES.md`; 0.4.6: `AGENTCORE_FORMAL_PATH_CHANGES.md`, `FLOW_GROUPING_CHANGES.md`, `TEST_FINDINGS_FIX_CHANGES.md`, `PR_B_CHANGES.md`); for 0.4.5, `CHANGES_0.4.5.md`, kept in the development repository only (not in the public copy since 0.6.0); older versions under `archive/agent-space-multica/changes/`. User notes for 0.4.1 and 0.4.2 are in `archive/agent-space-multica/changes/RELEASE_0.4.2.md`.
+These notes are for people who use Agent Space: what you can see and use in each version. They start at 0.4.3 and the newest version is on top. Detailed records for developers (why something changed, which files changed, how it was tested) stay in the development repository and are not part of this copy: from 0.5.0 on they are in each version's pull request description, and older versions have separate record files. For the 0.5.3 security fixes, see also `SECURITY_NOTES.md` in this directory.
+
+## 0.6.2
+
+**中文**
+
+这一版只改作者和版本号，App 的行为不变。
+
+- **`app.json` 的 `author` 改为 `www`**（以前是「Amazon Web Services」）。许可证（MIT-0）、`LICENSE` 和 `NOTICE` 里的版权行都不变；`links` 的源码和 README 链接仍指向公开仓库 `https://github.com/aws-samples/sample-agent-space-multica`。
+- **随这一版首次公开 0.6.1 的说明修正。** 公开仓库的 v0.6.1 只包含删掉 `backend.routes` 和改版本号，它的 CHANGELOG 也只写了删键这一条。下面 0.6.1 一节里的其余内容（改正「哪些对话有 App 的工具」、亮点第一条的「示例代码」说明、去掉开发仓库路径、`ui/dist` 的 source map 重新构建），以及同期对 `REVIEW_GUIDE_zh.md` 的更新，是在那之后完成的，随 0.6.2 第一次出现在公开仓库里。
+- 版本号改为 0.6.2：`app.json`、`ui/package.json`、MCP 服务器报告的 `serverInfo`、后端 HTTP 响应的 `Server` 头，以及 README 安装命令里的 `--ref v0.6.2`。`ui/dist` 没有嵌入版本号，没有重新构建。
+- 没有新的接口、写操作或权限。
+
+**English**
+
+This version only changes the author and the version number; the app behaves exactly as before.
+
+- **`author` in `app.json` is now `www`** (it was "Amazon Web Services"). The license (MIT-0) and the copyright line in `LICENSE` and `NOTICE` are unchanged; the source and README `links` still point to the public repository `https://github.com/aws-samples/sample-agent-space-multica`.
+- **The 0.6.1 documentation corrections are published for the first time with this version.** The public v0.6.1 contains only the `backend.routes` removal and the version bump, and its CHANGELOG lists only the removal. The rest of the 0.6.1 section below (which chats have the app's tools, the "sample code" note in the first highlight, the development-repository paths removed, the rebuilt `ui/dist` source map), together with the `REVIEW_GUIDE_zh.md` updates made at the same time, was finished after that and first appears in the public repository with 0.6.2.
+- Version 0.6.2 in `app.json`, `ui/package.json`, the MCP server's reported `serverInfo`, the backend's HTTP `Server` header and the README install command (`--ref v0.6.2`). `ui/dist` embeds no version number and was not rebuilt.
+- No new endpoints, write operations or permissions.
 
 ## 0.6.1
 
 **中文**
 
-- 从 `app.json` 删掉了不起作用的顶层 `backend.routes` 键；行为不变。
+这一版只改清单里一个没有作用的键和说明文字，App 的行为不变。
+
+- **`app.json` 删掉了 `backend.routes`。** 它的值是 `/apps/agent-space-multica/api`，但 Kiro Crew 并不读它：后端由 `backend.entryPoint`（`backend/server.py`）启动，网关在 `/apps/agent-space-multica/api/` 把请求转发给这个进程，不看 `backend.routes`。删掉后页面访问后端的路径、端口和签名校验都和以前一样。`permissions.api` 里的 `/apps/agent-space-multica/api` 不变（页面的 SDK 客户端靠它放行）。
+- **改正「哪些对话有 App 的工具」。** 以前的说明说 Bot 自己的对话有 `agent-space` 工具，其实没有：Bot 自己的对话只挂 Kiro Crew 自己的 MCP 服务器。有这些工具的是 Kiro Crew 默认 agent 的普通对话；你在 Bot 的高级设置里给它加上 App 的 `agent-space` 服务器后，这个 Bot 派出的 worker 也有。所以 Bot 通过 worker 交出，worker 要传 Bot 的 `bot_slug`。`app.json` 的亮点和用例、README 的「Work from a chat」和「Which chats have the tools」、`agent-space-tasks` 技能都改成了这个说法；技能不再禁止从 worker 交出，并写明 worker 先把预览交回 Bot，等你同意后才确认。
+- **亮点第一条写明「示例代码，仅用于演示和评估，不适用于生产环境」。** 商店卡片上的简介会被截短，简介末尾的这句说明在卡片上看不到。
+- **说明和注释里去掉了 0.6.0 审核指出的开发仓库路径，以及几处同类引用。** 涉及 CHANGELOG 开头、部署指南（包括指向公开副本里没有的用户指南的那一句，改为指向源码仓库的 `deploy/`）、`BOT_INTEGRATION_0.4.0.md` 和几处代码注释；旧注释里其他历史设计文档的名字没有逐一清理；`.gitleaksignore` 的行号更新为当前文件的行号；界面源码里提到宿主另一个开对话接口的注释改了措辞（`ui/dist` 因此重新构建：`index.mjs` 逐字节不变，只有 source map 变了，包括里面嵌入的注释，以及少了一行注释后挪动的行号映射）。
+- 版本号改为 0.6.1：`app.json`、`ui/package.json`、MCP 服务器报告的 `serverInfo`、后端 HTTP 响应的 `Server` 头。
+- 没有新的接口、写操作或权限。
 
 **English**
 
-- Removed the inert top-level `backend.routes` key from `app.json`; no behavior change.
+This version only drops one inert manifest key and corrects documentation; the app behaves exactly as before.
+
+- **`backend.routes` removed from `app.json`.** Its value was `/apps/agent-space-multica/api`, but Kiro Crew does not read it: the backend is started from `backend.entryPoint` (`backend/server.py`), and the gateway forwards `/apps/agent-space-multica/api/` to that process without looking at `backend.routes`. The path, port and request signing the page uses to reach the backend are unchanged. `/apps/agent-space-multica/api` stays in `permissions.api` (the page's SDK client needs it).
+- **Which chats have the app's tools, corrected.** The docs said a Bot's own chat has the `agent-space` tools. It does not: a Bot's own chat mounts only Kiro Crew's own MCP servers. Ordinary chats on Kiro Crew's default agent have them, and so does a worker a Bot dispatches once you add the app's `agent-space` server to that Bot in its advanced settings. A Bot therefore hands off through its worker, which passes the Bot's `bot_slug`. The `app.json` highlights and use cases, the README's "Work from a chat" and "Which chats have the tools", and the `agent-space-tasks` skill now say so. The skill no longer forbids hand-offs from a worker, and tells the worker to bring the preview back to its Bot and confirm only after you agree.
+- **The first highlight says "Sample code for demonstration and evaluation only, not for production use".** The store card shortens the description, so the note at its end was not visible there.
+- **The development-repository paths pointed out in the 0.6.0 review, and a few like them, removed from documentation and comments**: the top of this CHANGELOG, the deploy guides (including a pointer to a user guide that is not in this copy, which now points to `deploy/` in the source repository), `BOT_INTEGRATION_0.4.0.md` and a few code comments. Names of other historical design documents in older comments were not all cleaned up. `.gitleaksignore` now has the current line numbers. UI source comments that named the host's other chat-launch call were reworded (`ui/dist` was rebuilt for that: `index.mjs` is byte-identical; only the source map changed, in its embedded comments and in line mappings shifted by one removed comment line).
+- Version 0.6.1 in `app.json`, `ui/package.json`, the MCP server's reported `serverInfo` and the backend's HTTP `Server` header.
+- No new endpoints, write operations or permissions.
 
 ## 0.6.0
 

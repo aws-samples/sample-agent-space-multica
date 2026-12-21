@@ -57,7 +57,7 @@ For how it works (how a task goes from Multica to AgentCore and back, the model 
 
    Step 2 of the app's wizard gives the same command (the AgentCore version copies only `agentcore-bridge`). Copying again later updates the templates and scripts, but keeps `my-deploy.json` and the state files under `agentcore-bridge/deployment/live/`.
 
-   If you have not installed the app, or the app is older than 0.4.7 (older versions had no `deploy/`), see §3.6 "Get the deployment files" in the app doc `USER_GUIDE.en.md` for other ways to get the files and the files each folder needs.
+   If you have not installed the app, or the app is older than 0.4.7 (older versions had no `deploy/`), get the files from the `deploy/` folder at the root of the app's source repository (the "Source" link in `app.json`).
 
 ## Parameters
 
@@ -120,7 +120,7 @@ The bridge EC2's security group has **no inbound rules at all**, and the instanc
 - 53 to the VPC DNS (`<vpc-dns-ip>/32`, that is, the base address of the VPC CIDR + 2);
 - 80 to the ALB's security group (`MULTICA_API_SG_ID`, `MULTICA_API_PORT=80`). This is an outbound rule on the bridge's own SG, and it is the only one the template adds.
 
-**Why an internal ALB**: a common setup for the Multica backend is to listen only on the local loopback address (for example, a Docker Compose port bound to `127.0.0.1:8080`). A separate bridge EC2 cannot connect to it directly. The internal ALB is also the entry point for EC2 runners in the same VPC (`ARCHITECTURE.md` (Chinese), "the runner is in the same VPC"). The bridge uses the same entry point, so it is built the same way as the runner, and the Multica host needs no changes.
+**Why an internal ALB**: a common setup for the Multica backend is to listen only on the local loopback address (for example, a Docker Compose port bound to `127.0.0.1:8080`). A separate bridge EC2 cannot connect to it directly. The internal ALB is also the entry point for EC2 runners in the same VPC (see `deploy/ec2-runner/`). The bridge uses the same entry point, so it is built the same way as the runner, and the Multica host needs no changes.
 
 | Parameter | Value in the reference approach |
 |---|---|
@@ -308,7 +308,7 @@ The reference script's `cleanup` step deletes the stacks this script created, in
 - **PAT**: lives only in Secrets Manager. The template parameters contain only the secret's ARN; there is no PAT in UserData, parameter defaults or stack outputs. On the instance, `asx_acb_host.py write-profile` (the `ExecStartPre`, run as root) reads the PAT at every start and writes it to `.multica/profiles/agentcore/config.json` under the daemon user's home (`/srv/asx-acb/home`) (0600, owned by `mbridge`). The logs record only a sha256 prefix of it. share holds the PAT only in memory. The CloudWatch Agent's filter drops every line that looks like a token (`mul_`, `mat_`, `mdt_`, `Bearer …`).
 - **Instance role**: can read only this one secret; can call `InvokeAgentRuntime` and `StopRuntimeSession` only on this one Runtime ARN; can write only its own log group; can read only the one bundle object. It has no `AmazonSSMManagedInstanceCore`, so you cannot log in or run commands through SSM.
 - **Host**: IMDSv2 required, hop limit 1; EBS encrypted; no SSH key; the daemon runs as the `mbridge` user, and the units turn on sandboxing options such as `ProtectSystem=strict`.
-- **Known limits**: on path (a), traffic from the bridge to the ALB is HTTP inside the VPC (the same as the runner; ARCHITECTURE.md (Chinese) lists this as a known risk), so the PAT crosses the VPC's private network in plain text. **Recommended**: add an HTTPS listener to the internal ALB (with an ACM private certificate), use `https://` in `MULTICA_SERVER_URL`, and set `MULTICA_API_PORT` to `443`. Any process on the host can get the instance role's temporary credentials through IMDS. This host runs only the bridge, so protect it as a single unit.
+- **Known limits**: on path (a), traffic from the bridge to the ALB is HTTP inside the VPC (the same as the runner, a known risk), so the PAT crosses the VPC's private network in plain text. **Recommended**: add an HTTPS listener to the internal ALB (with an ACM private certificate), use `https://` in `MULTICA_SERVER_URL`, and set `MULTICA_API_PORT` to `443`. Any process on the host can get the instance role's temporary credentials through IMDS. This host runs only the bridge, so protect it as a single unit.
 - **Agents can reach the internet**: Claude Code in AgentCore runs in `bypassPermissions` mode (it no longer asks before each tool call), and the Runtime's network mode is `PUBLIC` (`stack-b-runtime.yaml`), so a task, or a prompt injected into what it reads, can reach any internet address. The execution role may call only the one model you chose, and no Multica token enters the microVM. Hand it only work and data you accept on those terms. Also keep Kiro Crew's per-call approval on for the app's MCP tools: confirming, cancelling, rerunning and the like need `user_confirmed: true`, which the Bot sets itself, so the app cannot check that you really agreed (see `SECURITY_NOTES.md` 1.2 in the app folder).
 
 ## Not supported in the pilot
