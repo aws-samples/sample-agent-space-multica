@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Agent Space: hand off a step, get the verified result back, exactly once">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Agent Farm: hand off a step, get the verified result back, exactly once">
   <!-- Store hero source (16:9). Rendered to assets/hero.png. -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -19,7 +19,7 @@
       <circle cx="276" cy="276" r="18" fill="#ffffff"/>
       <circle cx="358" cy="184" r="18" fill="#ffffff"/>
     </g>
-    <text x="270" y="222" fill="#ffffff" font-size="76" font-weight="700">Agent Space</text>
+    <text x="270" y="222" fill="#ffffff" font-size="76" font-weight="700">Agent Farm</text>
     <text x="124" y="330" fill="#d7e6f2" font-size="44" font-weight="500">Hand off a step. Get the verified result back,</text>
     <text x="124" y="390" fill="#d7e6f2" font-size="44" font-weight="500">exactly once.</text>
 

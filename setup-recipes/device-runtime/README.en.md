@@ -23,7 +23,7 @@
   - `daemon`: restarts the daemon with the device name.
 - **Done when**:
   1. the status script shows the daemon running;
-  2. Agent Space's Agents page shows `device-<name>` online;
+  2. Agent Farm's Agents page shows `device-<name>` online;
   3. after you create an agent on it in Multica, a small step handed to it comes back once.
 - **Clean-up**: stops the daemon, only after you type `yes`. The runtime stays in Multica and shows offline.
 - **Status**: pilot; not yet run end to end.

@@ -436,6 +436,10 @@ class UiBackendRouteContract(unittest.TestCase):
         self.assertIn("/connection/disconnect", ui_paths)
         # 0.6.0: GET /api/board takes ?locale=, so route() matches its path without the query
         exact = set(re.findall(r'(?:target|path) == "(/api/[^"]+)"', server_py))
+        # attachments phase 1: POST /api/files/stage is the server's STAGE_ROUTE, matched before route()
+        self.assertIn('STAGE_ROUTE = "/api/files/stage"', server_py)
+        self.assertIn("path == STAGE_ROUTE", server_py)
+        exact.add("/api/files/stage")
         # 0.5.1: GET /api/tasks/<id>/feedback (the words of your feedback, read from Multica) is the server's _FEEDBACK_TEXT_ROUTE
         self.assertIn('rf"^/api/tasks/({ID_PATTERN})/feedback$"', server_py)
         task_route = re.compile(r"^/api/tasks/[^/]+/(cancel|rerun|feedback)$")

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useAppApi, type AppApi } from '@kirocrew/app-sdk'
 import { actionBlocked, artifactHref, feedbackRoundTaskId, fileProblems, fileSize, firstCommit, isDismissed, launchedBy, localStepName, previewOf, retiredByFeedback, safeUrl, TONE, type BoardTask, type ResultFile, type RuntimeRef } from './board'
+import { attachedGroups, formatBytes } from './attachments'
 import { feedbackExcerpt } from './feedbackWords'
 import { FlowSteps } from './Flow'
 import { useText } from './i18n'
@@ -254,6 +255,25 @@ export function ResultSection({ task }: { task: BoardTask }) {
   </section>
 }
 
+/** Attachments phase 1: what you sent with the hand-off and with your feedback (name and size; the names are the files'
+ *  own and shown as text only), and that the app cannot delete them. Nothing when the task carried no files. */
+function SentFiles({ task }: { task: BoardTask }) {
+  const t = useText()
+  const groups = attachedGroups(task.attached_files)
+  if (!groups.length) return null
+  return <section className="ms-result ms-sent" aria-labelledby={`ms-sent-${task.ref}`}>
+    <h3 id={`ms-sent-${task.ref}`} className="ms-result__title">{t.attachments.sentTitle}</h3>
+    {groups.map(({ via, files }) => <div key={via}>
+      <p className="ms-result__label">{t.attachments.sentVia[via]}</p>
+      <ul className="ms-files">{files.map((file, index) => <li key={`${file.attachment_id ?? ''}:${file.name}:${index}`} className="ms-file" data-state="sent">
+        <div className="ms-file__head"><strong className="ms-file__name">{file.name}</strong></div>
+        {typeof file.size === 'number' && <div className="ms-file__meta"><span>{formatBytes(file.size)}</span></div>}
+      </li>)}</ul>
+    </div>)}
+    <p className="ms-muted">{t.attachments.noDelete}</p>
+  </section>
+}
+
 /** Everything about one task, in reading order: where it is, what it means, the flow, what came back, what you can do. */
 export function TaskDetail({ task, agentLine, chatUrl, runtime, runtimes, busy, launchBlocked, onAction, flowMark, onOpenStep, flowTasks, runtimeFor, webUrlHint, onFixWebUrl }: { task: BoardTask; agentLine: string; chatUrl?: string | null; runtime?: (RuntimeRef & { device_name?: string | null }) | null; runtimes?: readonly RuntimeRef[]; busy: boolean; launchBlocked: boolean; onAction: (action: string) => void; flowMark?: number; onOpenStep?: (ref: string, origin: HTMLElement) => void
   /** The desk's cards and where another step's agent runs: the lane chart of a step draws its whole flow. */
@@ -278,6 +298,7 @@ export function TaskDetail({ task, agentLine, chatUrl, runtime, runtimes, busy, 
         the flow (how it got here) follows. */}
     <StatusBlock task={task} />
     <ResultSection task={task} />
+    <SentFiles task={task} />
     <LaneFlow task={task} runtime={runtime ?? null} runtimes={runtimes} flowTasks={flowTasks} runtimeFor={runtimeFor} />
     <div className="ms-detail__actions" role="group" aria-label={t.nextLabel}>
       {/* 0.4.4 (U-6): "hand off a new task" needs a live connection; disabled with the reason instead of doing nothing */}

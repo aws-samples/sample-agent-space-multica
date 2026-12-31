@@ -3,7 +3,7 @@
 # Stack A (reference template): the artifact bucket for runtime.zip (stack B) and bridge-bundle.tgz (stack C).
 # Adapt it to your own needs; see ../HOW_IT_WORKS.md. Owner and environment tags come from the stack-level tags.
 AWSTemplateFormatVersion: "2010-09-09"
-Description: Agent Space for Multica AgentCore bridge - artifact bucket for the runtime ZIP and the bridge bundle (reference template).
+Description: Agent Farm for Multica AgentCore bridge - artifact bucket for the runtime ZIP and the bridge bundle (reference template).
 
 Parameters:
   DeploymentId:

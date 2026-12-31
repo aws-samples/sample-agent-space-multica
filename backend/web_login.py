@@ -29,7 +29,7 @@ from multica_client import InputError, MulticaClient, MulticaError, is_loopback_
 LOGIN_TIMEOUT_S = 600  # 10 minutes: first-time sign-ins (account creation, SSO) timed out at 5
 PAT_NAME = "Kiro Crew agent-space-multica"
 
-_PAGE = """<!doctype html><meta charset="utf-8"><title>Agent Space Multica</title>
+_PAGE = """<!doctype html><meta charset="utf-8"><title>Agent Farm</title>
 <body style="font:16px system-ui;margin:4rem auto;max-width:32rem;line-height:1.6">
 <h1 style="font-size:1.3rem">{title}</h1><p>{body}</p></body>"""
 

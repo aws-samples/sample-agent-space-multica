@@ -12,14 +12,17 @@ import json
 import os
 import re
 import sqlite3
+import threading
 import time
 import uuid
+from concurrent.futures import Future
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 import artifacts
+import attachments
 import conclusion
 from multica_client import (FEEDBACK_MAX_CHARS, MENTION_RE, InputError, MulticaClient, MulticaError, NotFound, feedback_mention,
                             feedback_reminder, feedback_text_problem, feedback_words, workspace_slug)
@@ -27,6 +30,9 @@ from multica_client import (FEEDBACK_MAX_CHARS, MENTION_RE, InputError, MulticaC
 TERMINAL = frozenset({"completed", "failed", "cancelled"})
 ACTIVE = frozenset({"queued", "dispatched", "running"})
 RECORDED_STALE_S = 120
+UPLOAD_BEAT_S = 30  # a running upload touches its hand-off this often, well inside RECORDED_STALE_S
+#: a hand-off another process gave up on (create_outcome_unknown) while this one was still uploading: no issue was asked for
+INTERRUPTED_BEFORE_ISSUE = "launch_interrupted_before_issue"
 AGENTS_REFRESH_S = 60  # agents change rarely; one extra GET a minute while syncing
 #: 0.4.4 (U-4): assigning the agent is retried on each sync, but no longer forever. After this many refusals (or this long
 #: since the first one) the hand-off is failed with reason assign_<code>, so the user can hand off a new task or let it go.
@@ -40,21 +46,23 @@ PAGE_REF_PREFIX = "manual:"
 #: its newest MESSAGES_KEPT message summaries (older ones are deleted when new ones arrive; a card shows the last 20).
 SNAPSHOT_LAUNCHES = 100
 MESSAGES_KEPT = 50
-#: 0.4.10 "continue with feedback": rounds of the user's feedback per task (settings: 0 turns it off, at most 10), and the
-#: number of runs on one issue past which the card only warns (never blocks). Multica has no generic cap on comment chains.
-DEFAULT_FEEDBACK_ROUNDS = 3
-MAX_FEEDBACK_ROUNDS = 10
+#: 0.4.10 "continue with feedback": on or off, with no limit on the rounds. The setting keeps its old name and shape
+#: (feedback_rounds, 0-10, from when it was a limit): 0 is off, anything else on. FEEDBACK_ON is what "on" is saved and
+#: reported as: the most an older page or backend takes.
+FEEDBACK_ON = 10
+#: The number of runs on one issue past which the card only warns (never blocks). Multica has no cap on comment chains.
 MANY_TASKS = 20
 #: trigger_outcomes statuses that still lead to a run of the assigned agent (Multica v0.11.0 handler/admission.go)
 FEEDBACK_RUN_OUTCOMES = frozenset({"queued", "coalesced", "deferred"})
 FEEDBACK_PENDING = "pending"  # a feedbacks row reserved while the comment is being posted (#43 recheck B-1)
 
 
-def feedback_rounds(store: "Store") -> int:
-    """The per-task feedback round limit from the local settings (0 = off)."""
+def feedback_on(store: "Store") -> bool:
+    """Whether "continue with feedback" is on: only a saved 0 turns it off (missing, 1-10 or unreadable: on)."""
     value = (store.kv_get("settings") or {}).get("feedback_rounds")
-    ok = isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= MAX_FEEDBACK_ROUNDS
-    return value if ok else DEFAULT_FEEDBACK_ROUNDS
+    return isinstance(value, bool) or value != 0
+
+
 #: launches.state is the HAND-OFF stage only: recorded -> issue_created -> assigned (handed to the agent) | failed. It stays
 #: 'assigned' for the life of the launch on purpose (sync() reflows exactly the 'assigned' rows, and a rerun reopens one);
 #: launches.run_outcome is what the assign call answered at that moment. Neither is task progress: since 0.4.2 every status
@@ -199,6 +207,25 @@ CREATE TABLE IF NOT EXISTS assign_failures (
   count INTEGER NOT NULL,
   first_at REAL NOT NULL
 );
+-- attachments phase 1: a file the page or a Bot staged here (attachments.py). Only its name, size and sha256 are shown;
+-- path is the local copy under staged/ ('' once Multica holds the file). used_by: the launch's correlation_id, or
+-- feedback:<correlation_id>:<task_id>; bound=1 once the issue or comment that names it was created.
+CREATE TABLE IF NOT EXISTS staged_files (
+  stage_id TEXT PRIMARY KEY,
+  owner TEXT NOT NULL,
+  name TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  sha256 TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  path TEXT NOT NULL,
+  created_at REAL NOT NULL,
+  multica_attachment_id TEXT,
+  markdown_url TEXT,
+  used_by TEXT,
+  used_at REAL,
+  bound INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS staged_files_used_by ON staged_files(used_by);
 """
 
 #: launches.local_step_id when the caller leaves it empty (0.4.2, P1-10). "page" because the App page is the only caller that
@@ -239,6 +266,24 @@ Delivery (Agent Space): no commit needed.
 2. End result.md with the line above (attempt_id = the value of $MULTICA_TASK_ID; bare file names; lowercase sha256; size in bytes; max 100 MiB each; no files: "files":[]).
 3. Hand it back in one comment, one --attachment per file: multica issue comment add <this issue> --content-file result.md --attachment ./<file>
 4. A round started by a comment: add --parent <that comment> to the delivery comment, so it replies under it."""
+
+
+def attachments_note(files: list[dict[str, Any]]) -> str:
+    """Attachments phase 1: the section a hand-off with files puts before DELIVERY_NOTE. The runtime does not download
+    issue attachments by itself, so it names each file's attachment id and the command that fetches it, then the
+    markdown references that make Multica show the files on the issue page. Built by the app, never from the user's text
+    (names come from attachments.safe_name: no @, no markdown brackets)."""
+    if not files:
+        return ""
+    rows = [(f["multica_attachment_id"], f["name"], f["size"], f["sha256"]) for f in files]
+    return "\n".join([
+        f"附件（Agent Space）：本任务附了 {len(rows)} 个文件。运行环境不会自动下载附件：先用 `multica attachment download <附件 ID>` 把每个文件下载到工作目录，再处理。",
+        *(f"- {aid} · {name} · {size} 字节 · sha256 {sha}" for aid, name, size, sha in rows),
+        f"Attachments (Agent Space): {len(rows)} file(s) come with this task. Your runtime does not download them by itself: first run `multica attachment download <attachment id>` for each, into the workdir.",
+        *(f"- {aid} · {name} · {size} bytes · sha256 {sha}" for aid, name, size, sha in rows),
+        "",
+        *(attachments.markdown_ref(f["name"], f["markdown_url"]) for f in files),
+    ])
 
 
 def now_iso() -> str:
@@ -484,9 +529,37 @@ def flow_views(rows: list[sqlite3.Row]) -> dict[str, dict[str, Any]]:
 
 # --- bridge operations ----------------------------------------------------------------------
 
+@contextmanager
+def _repeating(call: Callable[[], Any] | None, every_s: float) -> Iterator[None]:
+    """Run call every every_s seconds on a side thread while the block runs; None: just run the block."""
+    if call is None:
+        yield
+        return
+    done = threading.Event()
+
+    def loop() -> None:
+        while not done.wait(every_s):
+            try:
+                call()
+            except sqlite3.Error:
+                pass  # a busy database: the next beat tries again
+    thread = threading.Thread(target=loop, daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        done.set()
+        thread.join()
+
+
 class Bridge:
     def __init__(self, store: Store) -> None:
         self.store = store
+        # hand-offs this process is creating right now (uploading their files, creating the issue): the sync never calls
+        # them create_outcome_unknown, however long the uploads take (#65 review B-1). A backend that stopped has none.
+        self._launching: set[str] = set()
+        self._comment_reads: dict[tuple[str, str], Future[list[dict[str, Any]]]] = {}  # (connection, issue id) -> the read under way (_shared_comments)
+        self._comment_reads_lock = threading.Lock()
 
     # launch: local record first (REQ-CP-04/06/12)
     def parent_flow(self, parent_ref: str) -> dict[str, Any] | None:
@@ -496,7 +569,13 @@ class Bridge:
             return _parent_row(db, parent_ref)
 
     def launch(self, client: MulticaClient, *, idempotency_key: str, title: str, description: str, agent_id: str,
-               local_step_id: str = "", parent_ref: str = "", flow_title: str = "") -> dict[str, Any]:
+               local_step_id: str = "", parent_ref: str = "", flow_title: str = "", stage_ids: Any = None,
+               stage_owner: str = "page") -> dict[str, Any]:
+        """stage_ids (attachments phase 1): files staged by the same kind of caller (stage_owner "page" or "bot:"). They are
+        claimed with the local record, uploaded only now (the user said yes to this hand-off), then bound to the issue
+        when it is created, before the agent is assigned. A failed upload or create releases them for another try; a
+        file already uploaded keeps its Multica id and is not uploaded twice."""
+        stage_ids = attachments.check_stage_ids(stage_ids)
         for field, value, limit in (("idempotency_key", idempotency_key, 128), ("title", title, 200), ("agent_id", agent_id, 64)):
             if not isinstance(value, str) or not value.strip() or len(value) > limit:
                 raise InputError("missing_field", f"{field} is required (max {limit} chars)")
@@ -534,15 +613,95 @@ class Bridge:
                        (correlation_id, idempotency_key, local_step_id, title, agent_id, stamp, stamp, parent_ref or None, flow_id,
                         flow_title or None))
             db.execute("INSERT INTO launch_details(correlation_id,description) VALUES(?,?)", (correlation_id, description.strip()))
+            # a refusal here (unknown, used, expired, too large together) rolls the whole record back: nothing was sent
+            files = attachments.claim(db, stage_ids, owner_prefix=stage_owner, used_by=correlation_id) if stage_ids else []
+        self._launching.add(correlation_id)
+        try:
+            return self._create(client, correlation_id, title, description, agent_id, files)
+        finally:
+            self._launching.discard(correlation_id)
+
+    def _keep_launching(self, correlation_id: str) -> bool:
+        """Before each upload and before create_issue: touch the record, so another process's recovery (the catch-up sync
+        when the backend is not the one syncing) does not find it stale, and check that none has recovered it already.
+        _upload repeats it while a file is on its way, since one upload can outlast RECORDED_STALE_S on a slow link."""
+        with self.store.tx() as db:
+            return db.execute("UPDATE launches SET updated_at=? WHERE correlation_id=? AND state='recorded' AND closed=0",
+                              (time.time(), correlation_id)).rowcount == 1
+
+    def _interrupted(self, correlation_id: str) -> dict[str, Any]:
+        """Another process recovered this hand-off as create_outcome_unknown before the issue was asked for. This process
+        knows that no issue exists, so the record says that instead of sending the user to look for one (#65 review N-1)."""
+        with self.store.tx() as db:
+            db.execute("UPDATE launches SET error=? WHERE correlation_id=? AND state='failed' AND error='create_outcome_unknown'",
+                       (INTERRUPTED_BEFORE_ISSUE, correlation_id))
+        return {"correlation_id": correlation_id, "duplicate": False, "state": "failed", "error": INTERRUPTED_BEFORE_ISSUE}
+
+    def _create(self, client: MulticaClient, correlation_id: str, title: str, description: str, agent_id: str,
+                files: list[dict[str, Any]]) -> dict[str, Any]:
+        """launch(), once recorded: upload the claimed files, create the issue with them, assign the agent."""
         body = description.strip()
         tag = f"crew.correlation_id: {correlation_id}"
         try:
-            issue = client.create_issue(title, "\n\n".join(part for part in (body, DELIVERY_NOTE, tag) if part))
+            files = self._upload(client, files, correlation_id, correlation_id, keep_going=lambda: self._keep_launching(correlation_id))
+        except (MulticaError, InputError) as exc:
+            if exc.code == "launch_recovered" or not self._keep_launching(correlation_id):
+                # recovery (another process) already closed the record and freed the files: stop, send nothing more
+                return self._interrupted(correlation_id)
+            attachments.release(self.store, correlation_id)
+            code = exc.code if isinstance(exc, InputError) else "attachment_upload_failed"
+            with self.store.tx() as db:
+                self.store.audit(db, "attachment_upload_failed", correlation_id, None, f"{exc.code} {getattr(exc, 'status', '') or ''}".strip())
+            self._set(correlation_id, state="failed", error=f"create_issue_{code}", closed=1)
+            return {"correlation_id": correlation_id, "duplicate": False, "state": "failed", "error": code}
+        if not self._keep_launching(correlation_id):
+            return self._interrupted(correlation_id)
+        try:
+            issue = client.create_issue(title, "\n\n".join(part for part in (body, attachments_note(files), DELIVERY_NOTE, tag) if part),
+                                        [f["multica_attachment_id"] for f in files])
         except MulticaError as exc:
+            # a clear refusal keeps the uploads for the next try; an unknown outcome (the issue may exist and hold them)
+            # releases the local files but forgets the uploads, so a next try uploads fresh copies
+            self._release_files(correlation_id, correlation_id, attachments.outcome_unknown(exc), exc.code)
             self._set(correlation_id, state="failed", error=f"create_issue_{exc.code}", closed=1)
             return {"correlation_id": correlation_id, "duplicate": False, "state": "failed", "error": exc.code}
+        if files:
+            attachments.consumed(self.store, correlation_id, expected=len(files), correlation_id=correlation_id)
         self._set(correlation_id, state="issue_created", issue_id=issue["id"], issue_identifier=str(issue.get("identifier") or "")[:64])
         return {"correlation_id": correlation_id, "duplicate": False, **self._assign(client, correlation_id, issue["id"], agent_id)}
+
+    def _release_files(self, used_by: str, correlation_id: str, unknown: bool, why: str) -> None:
+        """Free the files a failed hand-off or feedback claimed (attachments.release); an unknown outcome is audited, since
+        Multica may now hold an upload the app no longer points to."""
+        released = attachments.release(self.store, used_by, outcome_unknown=unknown)
+        if released and unknown:
+            with self.store.tx() as db:
+                self.store.audit(db, "attachment_outcome_unknown", correlation_id, None, f"files={released} why={why[:80]}")
+
+    def _upload(self, client: MulticaClient, files: list[dict[str, Any]], correlation_id: str, used_by: str, *,
+                keep_going: Callable[[], bool] | None = None) -> list[dict[str, Any]]:
+        """Upload each claimed file not uploaded yet (its bytes checked again against the size and sha256 shown when it
+        was staged), recording the Multica id at once so a later try reuses it. Audit: name, size, sha256, id only.
+        keep_going (a hand-off): checked before each upload, where False raises launch_recovered, and called again every
+        UPLOAD_BEAT_S while it runs, so a slow upload never looks stale (#65 review N-2). The id is written back only
+        to a row this caller still holds (used_by, not bound): a row freed meanwhile raises attachment_released, so an
+        upload is never recorded on a file another send may take (#65 review M-4)."""
+        for row in files:
+            if row.get("multica_attachment_id"):
+                continue
+            if keep_going is not None and not keep_going():
+                raise InputError("launch_recovered", "the hand-off was recovered as create_outcome_unknown meanwhile")
+            with _repeating(keep_going, UPLOAD_BEAT_S):
+                got = client.upload_file(row["name"], attachments.read_verified(row), row["content_type"])
+            row.update(multica_attachment_id=got["id"], markdown_url=got["markdown_url"])
+            with self.store.tx() as db:
+                held = db.execute("UPDATE staged_files SET multica_attachment_id=?, markdown_url=? WHERE stage_id=? AND used_by=? AND bound=0",
+                                  (got["id"], got["markdown_url"], row["stage_id"], used_by)).rowcount == 1
+                self.store.audit(db, f"attachment_{'uploaded' if held else 'released'}:{row['stage_id']}", correlation_id, None,
+                                 f"name={row['name'][:120]} size={row['size']} sha256={row['sha256']} id={got['id']}")
+            if not held:
+                raise InputError("attachment_released", "a file was freed while it was uploaded; attach it again")
+        return files
 
     def _assign(self, client: MulticaClient, correlation_id: str, issue_id: str, agent_id: str) -> dict[str, Any]:
         try:
@@ -657,11 +816,32 @@ class Bridge:
         comment_id = feedback_trigger_of(json.loads(row["data"]), tasks)
         if not comment_id or comment_id not in ours or not issue_id:
             raise NotFound("not_feedback_round", "this run was not started by feedback sent from this app")
-        comment = next((c for c in client.comments(issue_id) if isinstance(c, dict) and c.get("id") == comment_id), None)
+        comment = next((c for c in self._shared_comments(client, issue_id) if isinstance(c, dict) and c.get("id") == comment_id), None)
         if not comment or not isinstance(comment.get("content"), str):
             return {"task_id": task_id, "text": None, "truncated": False, "reason": "comment_not_found"}
         words = feedback_words(comment["content"])
         return {"task_id": task_id, "text": words[:FEEDBACK_MAX_CHARS], "truncated": len(words) > FEEDBACK_MAX_CHARS, "reason": None}
+
+    def _shared_comments(self, client: MulticaClient, issue_id: str) -> list[dict[str, Any]]:
+        """An issue's comments, one GET for every request that asks while it is under way. The page asks for each round's
+        words at once and Multica only answers with the whole list, so a task with many rounds would otherwise read that
+        list once per round. Only requests over the same connection share: after a new token, address or workspace the old
+        one's answer (or its 401) is not theirs. Nothing is kept once the read ends: the next request reads Multica again."""
+        key = (client.connection_key, issue_id)
+        with self._comment_reads_lock:
+            under_way = self._comment_reads.get(key)
+            if under_way is None:
+                mine = self._comment_reads[key] = Future()
+        if under_way is not None:
+            return under_way.result()
+        try:
+            mine.set_result(client.comments(issue_id))
+        except BaseException as exc:
+            mine.set_exception(exc)
+        finally:
+            with self._comment_reads_lock:
+                del self._comment_reads[key]
+        return mine.result()
 
     # reflow
     def sync(self, client: MulticaClient, *, reason: str = "poll") -> dict[str, Any]:
@@ -682,9 +862,11 @@ class Bridge:
         counts = {"launches": len(launches), "resumed": 0}
         for launch in launches:
             if launch["state"] == "recorded":
-                if time.time() - launch["updated_at"] > RECORDED_STALE_S:
+                # a hand-off this process is still making (slow uploads) is not stale, however old its record
+                if launch["correlation_id"] not in self._launching and time.time() - launch["updated_at"] > RECORDED_STALE_S:
                     # create_issue outcome unknown (crash mid-call): never retry to avoid a duplicate issue
                     self._set(launch["correlation_id"], state="failed", error="create_outcome_unknown", closed=1)
+                    self._release_files(launch["correlation_id"], launch["correlation_id"], True, "create_outcome_unknown")
                 continue
             if launch["state"] == "issue_created":
                 self._assign(client, launch["correlation_id"], launch["issue_id"], launch["agent_id"])
@@ -952,11 +1134,12 @@ class Bridge:
 
     # 0.4.10 "continue with feedback": the user's own words, posted as the user, to the step's assigned agent only.
     def feedback(self, client: MulticaClient, correlation_id: str, final_task_id: str, text: str, *, agent_name: str,
-                 rounds_max: int) -> dict[str, Any]:
+                 enabled: bool, stage_ids: Any = None, stage_owner: str = "page") -> dict[str, Any]:
         """Post one top-level comment on the step's issue: the app's own mention of the assigned agent, then the user's
         words, and follow the next round. The caller (server.route) has already checked the card may take feedback
         (needs_confirm or failed, agent_tools.feedback_target) and that the user agreed. Order:
-        1. refuse before any I/O: bad text, feature off, rounds used up, unknown or let-go task, a round already continued;
+        1. refuse before any I/O: bad text, feature off, unknown or let-go task, a round already continued (never how many
+           rounds there were: there is no limit);
         2. read Multica: the assigned agent has no queued / dispatched / running task and the issue has no active task
            (otherwise Multica coalesces the comment into that task or the round collides with a collaborator);
         3. post; a run must follow (trigger_outcomes for the agent: queued, coalesced or deferred); else nothing is recorded
@@ -964,12 +1147,17 @@ class Bridge:
         4. record the round (comment id and length only, never the text), reopen the launch, audit.
         The round is reserved (a 'pending' feedbacks row, in the same transaction as the checks of step 1) before any I/O,
         so of two requests at once only one posts: the other gets feedback_already_pending. Any failure after the
-        reservation removes it."""
+        reservation removes it.
+        Attachments phase 1: stage_ids are claimed with the reservation, uploaded after the busy check, and go with the
+        comment (attachment_ids, and listed with the download command in the app's reminder). A failure before the comment
+        is posted releases them; once it is posted they belong to that comment."""
         problem = feedback_text_problem(text)
         if problem:
             raise InputError(problem, "feedback text refused")
-        if rounds_max <= 0:
-            raise InputError("feedback_off", "feedback rounds are set to 0 in the settings")
+        if not enabled:
+            raise InputError("feedback_off", "continue with feedback is turned off in the settings")
+        stage_ids = attachments.check_stage_ids(stage_ids)
+        used_by = f"feedback:{correlation_id}:{final_task_id}"
         with self.store.tx() as db:
             launch = db.execute("SELECT * FROM launches WHERE correlation_id=?", (correlation_id,)).fetchone()
             if not launch or not launch["issue_id"]:
@@ -981,15 +1169,14 @@ class Bridge:
             if db.execute("SELECT 1 FROM feedbacks WHERE correlation_id=? AND task_id=?", (correlation_id, final_task_id)).fetchone():
                 raise InputError("feedback_already_sent", "feedback on this round was already sent; wait for the next round")
             used = db.execute("SELECT COUNT(*) AS n FROM feedbacks WHERE correlation_id=?", (correlation_id,)).fetchone()["n"]
-            if used >= rounds_max:
-                raise InputError("feedback_rounds_used", f"{used} of {rounds_max} feedback rounds used; hand off a new task")
             try:  # the reservation; BEGIN IMMEDIATE serialises this with any other request, the key is the last guard
                 db.execute("INSERT INTO feedbacks(correlation_id,task_id,comment_id,chars,outcome,at) VALUES(?,?,?,?,?,?)",
                            (correlation_id, final_task_id, "", len(text), FEEDBACK_PENDING, time.time()))
             except sqlite3.IntegrityError as exc:
                 raise InputError("feedback_already_pending", "feedback on this task is being sent; wait for it") from exc
+            files = attachments.claim(db, stage_ids, owner_prefix=stage_owner, used_by=used_by) if stage_ids else []
         try:
-            return self._post_feedback(client, launch, final_task_id, text, agent_name, used, rounds_max)
+            return self._post_feedback(client, launch, final_task_id, text, agent_name, used, files, used_by)
         except BaseException:
             with self.store.tx() as db:
                 db.execute("DELETE FROM feedbacks WHERE correlation_id=? AND task_id=? AND outcome=?",
@@ -1002,17 +1189,38 @@ class Bridge:
         shortcut: if Multica had already taken that comment, a second one can follow; record the comment id before the
         post if that turns out to matter."""
         with self.store.tx() as db:
+            for row in db.execute("SELECT correlation_id, task_id FROM feedbacks WHERE outcome=?", (FEEDBACK_PENDING,)).fetchall():
+                # attachments phase 1: files claimed for that reservation and never bound can be attached again; the post's
+                # outcome is unknown, so their uploads are forgotten (the comment may hold them) and a next send re-uploads
+                db.execute("UPDATE staged_files SET used_by=NULL, used_at=NULL, multica_attachment_id=NULL, markdown_url=NULL"
+                           " WHERE used_by=? AND bound=0", (f"feedback:{row['correlation_id']}:{row['task_id']}",))
             return db.execute("DELETE FROM feedbacks WHERE outcome=?", (FEEDBACK_PENDING,)).rowcount
 
     def _post_feedback(self, client: MulticaClient, launch: sqlite3.Row, final_task_id: str, text: str, agent_name: str,
-                       used: int, rounds_max: int) -> dict[str, Any]:
+                       used: int, files: list[dict[str, Any]] | None = None, used_by: str = "") -> dict[str, Any]:
         """Steps 2-4 of feedback(), once the round is reserved."""
         correlation_id, issue_id, agent_id = launch["correlation_id"], launch["issue_id"], launch["agent_id"]
-        tasks = client.task_runs(issue_id)
-        if any(t.get("agent_id") == agent_id and t.get("status") in ACTIVE for t in tasks) or client.active_task(issue_id) != "empty":
-            raise InputError("feedback_agent_busy", "a run is queued or running on this issue; wait for it to end")
-        content = feedback_mention(agent_name, agent_id) + text + feedback_reminder(final_task_id)
-        comment = client.post_feedback(issue_id, content)
+        files = files or []
+        try:
+            tasks = client.task_runs(issue_id)
+            if any(t.get("agent_id") == agent_id and t.get("status") in ACTIVE for t in tasks) or client.active_task(issue_id) != "empty":
+                raise InputError("feedback_agent_busy", "a run is queued or running on this issue; wait for it to end")
+            files = self._upload(client, files, correlation_id, used_by)
+            listed = [(f["multica_attachment_id"], f["name"]) for f in files]
+            content = feedback_mention(agent_name, agent_id) + text + feedback_reminder(final_task_id, listed)
+        except BaseException:
+            if files:
+                attachments.release(self.store, used_by)  # nothing posted: the files can go with the next try
+            raise
+        try:
+            comment = client.post_feedback(issue_id, content, [aid for aid, _ in listed])
+        except BaseException as exc:
+            if files:  # a clear refusal keeps the uploads; an unknown outcome forgets them (the comment may hold them)
+                self._release_files(used_by, correlation_id, attachments.outcome_unknown(exc), getattr(exc, "code", type(exc).__name__))
+            raise
+        if files:
+            # bound to this comment, whatever its outcome below
+            attachments.consumed(self.store, used_by, expected=len(files), correlation_id=correlation_id)
         outcomes = [o for o in comment.get("trigger_outcomes") or [] if isinstance(o, dict) and o.get("target_id") == agent_id]
         outcome = str((outcomes[0] if outcomes else {}).get("status") or "")
         if outcome not in FEEDBACK_RUN_OUTCOMES:
@@ -1025,8 +1233,10 @@ class Bridge:
                        (comment["id"][:64], outcome, time.time(), correlation_id, final_task_id))
             waiting = json.dumps({"terminal": False, "reason": "feedback_waiting", "task_id": final_task_id})
             db.execute("UPDATE launches SET closed=0, decision=?, updated_at=? WHERE correlation_id=?", (waiting, time.time(), correlation_id))
-            self.store.audit(db, "feedback_posted", correlation_id, final_task_id, f"comment={comment['id'][:64]} chars={len(text)} outcome={outcome}")
-        return {"comment_id": comment["id"], "outcome": outcome, "rounds_used": used + 1, "rounds_max": rounds_max}
+            self.store.audit(db, "feedback_posted", correlation_id, final_task_id,
+                             f"comment={comment['id'][:64]} chars={len(text)} outcome={outcome} files={len(files)}")
+        return {"comment_id": comment["id"], "outcome": outcome, "rounds_used": used + 1,
+                "attachments": [{"name": f["name"], "size": f["size"], "sha256": f["sha256"], "attachment_id": f["multica_attachment_id"]} for f in files]}
 
     def _mark_resumed(self, db: sqlite3.Connection, correlation_id: str, task_id: str, resolved: dict[str, Any]) -> bool:
         """Write the 'resumed' marker first; the unique key makes a duplicate reflow a no-op."""
@@ -1119,7 +1329,7 @@ class Bridge:
         one JSON parameter), grouped once instead of filtered per launch. Which launches: the newest SNAPSHOT_LAUNCHES, plus
         every one that is still unfinished (not closed, or a result waiting for confirmation and not dropped), however old,
         so its result can still be confirmed from the page and through the MCP tools."""
-        rounds_max = feedback_rounds(self.store)  # read before the transaction below: kv_get opens its own
+        enabled = feedback_on(self.store)  # read before the transaction below: kv_get opens its own
         with self.store.tx() as db:
             launches = [dict(row) for row in db.execute(
                 "SELECT * FROM launches WHERE correlation_id IN (SELECT correlation_id FROM launches ORDER BY created_at DESC LIMIT ?)"  # nosemgrep: string-concat-in-list -- one SQL statement split over lines on purpose
@@ -1155,6 +1365,13 @@ class Bridge:
             flows = flow_views(db.execute("SELECT correlation_id, flow_id, parent_ref, flow_title, title FROM launches WHERE flow_id IN"  # nosec B608 -- {chosen} is a fixed json_each(?) clause; ids are bound  # nosemgrep: sqlalchemy-execute-raw-query
                                           " (SELECT flow_id FROM launches WHERE correlation_id {chosen}) ORDER BY created_at, rowid".format(chosen=chosen),
                                           (ids,)).fetchall())
+            # attachments phase 1: what the user attached and Multica holds (names, sizes, sha256 and ids only)
+            attached: dict[str, list[dict[str, Any]]] = {}
+            for row in db.execute("SELECT used_by, name, size, sha256, multica_attachment_id FROM staged_files WHERE bound=1 ORDER BY used_at, rowid"):
+                via, _, rest = str(row["used_by"]).partition(":") if str(row["used_by"]).startswith("feedback:") else ("launch", "", str(row["used_by"]))
+                cid, _, task_id = rest.partition(":")
+                attached.setdefault(cid, []).append({"via": via, "task_id": task_id or None, "name": row["name"], "size": row["size"],
+                                                     "sha256": row["sha256"], "attachment_id": row["multica_attachment_id"]})
             files: dict[str, list[dict[str, Any]]] = {}
             for row in by_launch("SELECT * FROM artifacts WHERE correlation_id {chosen} ORDER BY rowid"):
                 files.setdefault(row["correlation_id"], []).append(
@@ -1181,6 +1398,7 @@ class Bridge:
             entry["from_app"] = launch["correlation_id"] in from_app
             entry["pickups"] = pickups.get(launch["correlation_id"], {})  # final_task_id -> the Bot's local_ref (0.4.4, U-3)
             entry["artifacts"] = files.get(launch["correlation_id"], [])  # local files: shown whether or not Multica is live
+            entry["attached_files"] = attached.get(launch["correlation_id"], [])
             entry["parent_ref"] = launch["parent_ref"]
             entry["flow_id"] = launch["flow_id"] or launch["correlation_id"]
             flow = flows.get(entry["flow_id"])
@@ -1192,7 +1410,7 @@ class Bridge:
             # user's feedback continued from it: only the final round is picked up
             rounds = fed.get(launch["correlation_id"], [])
             continued = {row["task_id"] for row in rounds}
-            entry["feedback"] = {"rounds": rounds, "rounds_used": len(rounds), "rounds_max": rounds_max}
+            entry["feedback"] = {"rounds": rounds, "rounds_used": len(rounds), "on": enabled}
             entry["resumptions"] = [{**r, "conclusion": json.loads(r["conclusion"]),
                                      "superseded": "superseded" in marks_by_task.get(r["final_task_id"], []) or r["final_task_id"] in continued,
                                      "feedback_continued": r["final_task_id"] in continued}

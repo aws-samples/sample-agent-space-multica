@@ -4,12 +4,12 @@
   "status": "pilot",
   "title": { "en": "Multica on this computer (official install, v0.11.0)", "zh-CN": "在这台电脑上装 Multica（官方安装，v0.11.0）" },
   "summary": {
-    "en": "You install Multica v0.11.0 on this computer the official way (Docker), following the Agent Space user guide §3.2. The agent tells you what to read and which version to pin, then writes read-only checks.",
-    "zh-CN": "你按 Agent Space 用户指南 §3.2 的官方方式，用 Docker 在这台电脑上自己装 Multica v0.11.0。agent 告诉你看哪一节、固定哪个版本，装好之后再写只读的检查脚本。"
+    "en": "You install Multica v0.11.0 on this computer the official way (Docker), following the Agent Farm user guide §3.2. The agent tells you what to read and which version to pin, then writes read-only checks.",
+    "zh-CN": "你按 Agent Farm 用户指南 §3.2 的官方方式，用 Docker 在这台电脑上自己装 Multica v0.11.0。agent 告诉你看哪一节、固定哪个版本，装好之后再写只读的检查脚本。"
   },
   "when": {
-    "en": "You want to try Agent Space on your own, on this computer, without AWS.",
-    "zh-CN": "想自己在这台电脑上试一遍 Agent Space，不用 AWS。"
+    "en": "You want to try Agent Farm on your own, on this computer, without AWS.",
+    "zh-CN": "想自己在这台电脑上试一遍 Agent Farm，不用 AWS。"
   },
   "not_for": {
     "en": "Cloud runtimes and teammates cannot reach it: the official compose binds to this computer's loopback address only.",
@@ -34,7 +34,7 @@
   "acceptance": [
     { "id": "health", "how": "script", "template": "templates/40-status.sh.tmpl", "expect": { "en": "/health and /readyz both answer, and the compose services are up.", "zh-CN": "/health 和 /readyz 都有回应，compose 的服务都在运行。" } },
     { "id": "signin", "how": "user", "expect": { "en": "You signed in at http://localhost:3000 and created a workspace.", "zh-CN": "你在 http://localhost:3000 登录成功，并建好了一个 workspace。" } },
-    { "id": "connect", "how": "app", "expect": { "en": "Agent Space's Connect page accepts http://localhost:8080 (web address http://localhost:3000) and the Workspace ID: the self-check passes.", "zh-CN": "Agent Space 连接页填 http://localhost:8080（网页地址 http://localhost:3000）和 Workspace ID 后，自检通过。" } }
+    { "id": "connect", "how": "app", "expect": { "en": "Agent Farm's Connect page accepts http://localhost:8080 (web address http://localhost:3000) and the Workspace ID: the self-check passes.", "zh-CN": "Agent Farm 连接页填 http://localhost:8080（网页地址 http://localhost:3000）和 Workspace ID 后，自检通过。" } }
   ],
   "cleanup": {
     "template": "templates/90-stop.sh.tmpl",

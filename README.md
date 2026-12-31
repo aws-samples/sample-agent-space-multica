@@ -1,4 +1,10 @@
-# Agent Space
+# Agent Farm
+
+> **Agent Farm** is the new name of this app (formerly Agent Space). Only the displayed name changed: for
+> compatibility, the app id and route (`agent-space-multica`), the skills (`agent-space-tasks`, `agent-space-setup`),
+> the MCP server (`agent-space`) and the repository keep the old name.
+>
+> **Agent Farm** 是本 App 的新名字（原名 Agent Space）。只改了显示的名字：为保持兼容，App id 和路由（`agent-space-multica`）、skill（`agent-space-tasks`、`agent-space-setup`）、MCP 服务器（`agent-space`）和仓库沿用旧名。
 
 Hand one step of your Kiro Crew work to a cloud or teammate agent on your own
 [Multica](https://github.com/multica-ai/multica), and get the verified result back into your flow, exactly once.
@@ -11,9 +17,9 @@ Hand one step of your Kiro Crew work to a cloud or teammate agent on your own
 >
 > **仅用于演示和评估，不适用于生产环境。** 本 App、`deploy/` 下的 CloudFormation 模板和脚本都是示例代码，使用前请自行审阅、测试并按需修改。你在自己 AWS 账号里部署的资源由你负责（见 [AWS 责任共担模型](https://aws.amazon.com/compliance/shared-responsibility-model/)），费用也计入这个账号。
 
-![Agent Space: hand off a step, get the verified result back, exactly once](assets/hero.png)
+![Agent Farm: hand off a step, get the verified result back, exactly once](assets/hero.png)
 
-> 中文简介：Agent Space 是一个 Kiro Crew App。你在本机流程里挑出一步，交给你自己部署的 Multica 上的 agent
+> 中文简介：Agent Farm 是一个 Kiro Crew App。你在本机流程里挑出一步，交给你自己部署的 Multica 上的 agent
 > （云上的机器或同事的电脑）去跑。任务真正结束、结论核对过，并且你确认之后，结果才回到你的流程，而且只回来一次。
 > App 不托管任何服务，令牌只留在你本机。界面支持简体中文和英文，跟随 Kiro Crew 的语言设置。
 
@@ -31,6 +37,12 @@ Hand one step of your Kiro Crew work to a cloud or teammate agent on your own
   off through its worker once you add the app's `agent-space` server to that Bot. Confirming, cancelling and
   rerunning go through Kiro Crew's tool approval in that chat, plus a `user_confirmed` flag the agent sets itself
   (see Known limitations).
+- **Continue with feedback.** When a result is not right yet, tell the same agent what to change and it runs another
+  round on the same issue. This is on by default and has no limit on the rounds; the sync bar only turns it on or off.
+- **Attach files.** A hand-off and "Continue with feedback" can carry up to 5 files (20 MiB each, 50 MiB together;
+  documents, images, text and data files, never HTML, SVG, scripts, executables or archives). They stay on this
+  computer until you confirm, then go to Multica as your attachments, with the command the agent uses to download
+  them. Agents on a device or an EC2 runner can read them; AgentCore agents cannot yet.
 - **Follow a flow handed off in steps.** Steps that continue each other are shown as one flow, and a task's lane
   chart draws every step of it, each one joined to the step it continues.
 - **See other agents on the same issue.** When an agent in Multica @mentions, reassigns or is woken onto the issue,
@@ -64,14 +76,14 @@ the installed app.
 From the Kiro Crew App Store (once listed), or from git:
 
 ```sh
-kirocrew app install https://github.com/aws-samples/sample-agent-space-multica --ref v0.6.2
+kirocrew app install https://github.com/aws-samples/sample-agent-space-multica --ref v0.7.0
 ```
 
-Then open **/apps**, find **Agent Space** and enable it.
+Then open **/apps**, find **Agent Farm** and enable it.
 
 ### Trust the app when you enable it
 
-Agent Space is a third-party app, and Kiro Crew does not run third-party code until you trust it. When you enable
+Agent Farm is a third-party app, and Kiro Crew does not run third-party code until you trust it. When you enable
 it, Kiro Crew shows a consent dialog: choose to trust this app. Until you do, enabling fails with
 `app_execution_denied`, and none of its backend, cron, MCP server or skill is registered. (You can instead turn on
 *Settings → Security → Third-party apps → Trust every third-party app*, which trusts all of them.)
@@ -93,7 +105,7 @@ connecting, handing off, reading results and confirming do not depend on them.
 
 ### First use
 
-1. Open **Agent Space** from the sidebar. The first screen asks you to connect your Multica.
+1. Open **Agent Farm** from the sidebar. The first screen asks you to connect your Multica.
 2. Enter your Multica address and workspace ID, then sign in once in your browser; the app requests a 30-day token
    for you. Or paste a short-lived personal access token you made yourself.
 3. Either way the token is checked with `GET /api/me` before it is saved, and only the app backend reads it. It is
@@ -110,7 +122,7 @@ Everything below is declared in `app.json`; the consent dialog lists it too.
 | `backend` (Python, `backend/server.py`, port assigned by Kiro Crew) | The app's own API; it syncs with Multica every 30 s by default (10 s, 30 s, 1 min or 5 min) |
 | `crons`: `reconcile-backstop` every 180 s | A silent catch-up sync when the backend is not running; it runs a script, not a model |
 | `permissions.network` | Calls the Multica address you enter. Besides Multica, the backend calls only the local Kiro Crew gateway (Bot Dashboard records, notifications and Bot wake-ups) and, when Multica answers a file download with a redirect (for example to S3 or CloudFront), that one https address, without the token |
-| `permissions.storage` | Local records (SQLite), connection settings, the token file if you chose it, downloaded output files |
+| `permissions.storage` | Local records (SQLite), connection settings, the token file if you chose it, downloaded output files, files you attach until Multica has them (unused ones are removed after 24 hours) |
 | `credentialMasks`: `secrets/` | Hides the token directory from a Bot's sandbox (see limitations) |
 | `mcpServers`: `agent-space` (`backend/mcp_server.py`) | 10 tools a chat on the default agent, or a Bot through its worker, uses to hand off, follow, confirm, continue with feedback, cancel, rerun and dismiss |
 | `skills`: `agent-space-tasks` | Tells the agent (a default-agent chat or a Bot's worker) how to use those tools; see [SKILL.md](skills/agent-space-tasks/SKILL.md) |
@@ -168,6 +180,15 @@ See [setup-recipes/README.en.md](setup-recipes/README.en.md).
   unsigned app backend on a shared interpreter cannot get a keychain item other processes of the same user cannot
   read. `credentialMasks` does not apply on macOS with the kiro-cli built-in sandbox on, or on native Windows, and has
   not been checked on a real host.
+- **Attachments.** The app cannot delete a file once Multica has it; delete it on the Multica web page. AgentCore
+  agents cannot see attachments yet (the app warns before you send). A Bot attaches files by local path; symlinks and
+  hidden or sensitive paths are refused (`~/.ssh`, `~/.aws`, `~/.kiro`, keychains, the app's own data), whatever their
+  letter case. If such a file really must go, you put it in a folder that is not hidden yourself and give the Bot that
+  path; the Bot is told never to copy files out of hidden or sensitive folders itself. The preview shows each file's full
+  path, size and sha256. If the app gives up on a hand-off whose outcome it cannot know, files Multica may already hold
+  stay in Multica (the app cannot delete them). Upload, binding and the agent's download ran once against a live
+  Multica v0.11.0 with an EC2 runner agent (December 2026, before 0.7.0's last fixes); other runtimes have not been
+  tried.
 - **A queued task with no Multica task yet cannot be cancelled.** Cancelling a task leaves its Multica issue in
   `todo` (Multica's own behaviour).
 - **An agent going offline is reported, not migrated.** You choose to rerun, cancel or wait.

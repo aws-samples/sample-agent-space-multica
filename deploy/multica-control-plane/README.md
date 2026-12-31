@@ -7,7 +7,7 @@
 > **仅用于演示和评估，不适用于生产环境。** 模板和脚本是示例代码，使用前请自行审阅、测试并按需修改。在你账号里运行的资源由你负责，见 [AWS 责任共担模型](https://aws.amazon.com/compliance/shared-responsibility-model/)。
 
 Deploy a Multica v0.11.0 control plane in your own AWS account with one CloudFormation stack, then connect Agent
-Space to it. The Agent Space app walks you through this on its Connect page (**No Multica yet?**): it fills in the
+Farm to it. The Agent Farm app walks you through this on its Connect page (**No Multica yet?**): it fills in the
 parameter file and the commands below. The app never calls AWS and holds no AWS credentials; you run every command
 in your own terminal with your own `--profile`.
 
@@ -23,7 +23,7 @@ Multica itself is the official one:
   [Advanced Configuration](https://github.com/multica-ai/multica/blob/v0.11.0/SELF_HOSTING_ADVANCED.md).
 - Not on AWS? Use Multica's official install instead; this template is only for AWS.
 
-These files ship inside the Agent Space app (`deploy/multica-control-plane/`) from app version 0.4.7 on; 0.4.6 and
+These files ship inside the Agent Farm app (`deploy/multica-control-plane/`) from app version 0.4.7 on; 0.4.6 and
 earlier installs do not have this folder. Copy them out of the app folder before you use them, so an app update never
 touches your parameter file:
 
@@ -38,7 +38,7 @@ repository, at the tag of the app version you use (`v0.4.7` or later). You need 
 ## Which mode
 
 - **Private (default)** is for trying Multica from **this computer**. Only a computer with the two SSM port forwards
-  open can reach it: the Agent Space app syncs only while they are open, and **cloud runtimes cannot connect at all**
+  open can reach it: the Agent Farm app syncs only while they are open, and **cloud runtimes cannot connect at all**
   (an EC2 runner or the AgentCore bridge sits in another subnet and cannot reach `127.0.0.1` on the instance). A
   `multica daemon` on the same computer works through the tunnel.
 - **Public** is for cloud runtimes and teammates. With the WAF allowlist on, add each runtime's NAT public IP to
@@ -122,12 +122,12 @@ The profile needs: CloudFormation; EC2 and VPC; IAM (the stack creates a role an
   - The login code and the session token never leave the instance: SSM keeps a Run Command's output in its history
     (visible to anyone with `ssm:GetCommandInvocation`), so verify sends back only that one line. A code is valid
     for 10 minutes and only once (Multica v0.11.0, `server/internal/handler/auth.go`). When you read a code yourself
-    in a Session Manager shell (see "Connect Agent Space"), it is in that session's log only if your account turned on Session
+    in a Session Manager shell (see "Connect Agent Farm"), it is in that session's log only if your account turned on Session
     Manager session logging; the code is used by the time anyone reads it.
 - **cleanup** deletes only a stack tagged `asx:created-by=multica-cp.sh`. It lists every resource, waits for `yes`,
   deletes and waits, then lists the data volume's snapshots, which stay until you delete them.
 
-## Connect Agent Space
+## Connect Agent Farm
 
 - Private: start two port forwards and keep them open (`<instance-id>` is the `InstanceId` output):
 
@@ -138,7 +138,7 @@ The profile needs: CloudFormation; EC2 and VPC; IAM (the stack creates a role an
 
   Open `http://127.0.0.1:3000`, sign in with `AdminEmail` (code: `aws ssm start-session --target <instance-id> ...`,
   then `sudo bash -c 'cd /srv/multica/config && docker compose logs backend | grep "Verification code for"'`), create
-  a workspace and copy its Workspace ID (a UUID, in the workspace settings). In Agent Space, connect with Multica
+  a workspace and copy its Workspace ID (a UUID, in the workspace settings). In Agent Farm, connect with Multica
   address `http://127.0.0.1:8080`, web address `http://127.0.0.1:3000` and that Workspace ID. Use `127.0.0.1`, not
   `localhost`: Multica is configured with `http://127.0.0.1:3000` as its web origin, and the browser treats the two
   names as different origins.
@@ -182,7 +182,7 @@ Multica:
      `docker buildx imagetools inspect ghcr.io/multica-ai/multica-backend:<tag>` (and the same for `multica-web`), or
      from the package pages on GHCR.
    - Check that the tag is the release you read the notes for, and that both images come from the same release.
-4. Check that `bash multica-cp.sh multica-params.json verify …` still passes, and that the Agent Space app still
+4. Check that `bash multica-cp.sh multica-params.json verify …` still passes, and that the Agent Farm app still
    connects. The app is tested against Multica v0.11.0; a newer server may differ.
 
 New stacks still get v0.11.0 until the digests in `template.yaml` change. Changing them is a change to this template:

@@ -5,12 +5,12 @@
 > **Sample code for demonstration and evaluation only, not for production use.** What it sets up is a sample
 > environment: use a non-production account, and review and test the scripts it writes before you run them.
 
-This skill ships with Agent Space. A Kiro Crew agent that reads it helps you, by conversation, to build what Agent
-Space needs in **your own AWS account**:
+This skill ships with Agent Farm. A Kiro Crew agent that reads it helps you, by conversation, to build what Agent
+Farm needs in **your own AWS account**:
 - a Multica control plane, in private or public mode;
 - a runtime: an EC2 runner, or AgentCore (pilot).
 
-**How to start**: click "Let AI set it up" in Agent Space (the "No Multica yet?" card on the Connect page, or "Prepare a
+**How to start**: click "Let AI set it up" in Agent Farm (the "No Multica yet?" card on the Connect page, or "Prepare a
 runtime" on the Agents page). It opens a new Kiro Crew chat with the message filled in, and you press Send yourself. You
 can also just say "use the agent-space-setup skill to set up Multica (private)" in any chat.
 

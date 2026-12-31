@@ -68,6 +68,15 @@ test('backend codes translate per language, with a generic fallback for unknown 
   assert.equal(en.actionLabel('brand_new_action'), 'brand_new_action')
 })
 
+test('an interrupted hand-off says that no issue was created, in the form and on the card', () => {  // PR #65 review N-1
+  for (const [lang, word] of [['en', /no issue|before the issue was created/i], ['zh-CN', /没有建 issue/]] as const) {
+    const text = createText(lang)
+    assert.match(text.friendly('launch_interrupted_before_issue'), word)
+    assert.match(text.failureText('launch_interrupted_before_issue').why, word)
+    assert.notEqual(text.failureText('launch_interrupted_before_issue').why, text.failureText('create_outcome_unknown').why)
+  }
+})
+
 test('relative times use the language and the injected date formatter', () => {
   const now = Date.parse('2026-11-24T03:00:00Z')
   const en = createText('en', () => 'FULL'); const zh = createText('zh-CN', () => 'FULL')

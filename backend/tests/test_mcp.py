@@ -543,6 +543,8 @@ class BoardStatusCodes(McpHarness):
         self.assertEqual(set(card["agent"]), {"id", "name", "owner", "shared", "mine", "runtime_kind"})
         self.assertTrue({"summary", "artifacts", "failure"} <= set(card["result"]))
         self.assertEqual(set(board["needs_you"][0]) >= {"task_ref", "kind", "reason_code", "primary_action", "secondary_actions"}, True)
+        for task in board["tasks"]:
+            del task["feedback"]["rounds_max"]  # the one difference: a number for older pages only, never for a Bot
         self.assertEqual(self.call("list_tasks")["tasks"], board["tasks"])  # MCP and the page render the same derivation
 
     def test_agents_runtimes_and_native_new_agent_links(self):
@@ -719,8 +721,9 @@ class LiveFixes042(McpHarness):
         self.assertEqual(self.writes()[len(before):], [("POST", f"/api/tasks/{card['result']['raw_ref']['task_id']}/rerun")])
         self.assertFalse([w for w in self.writes() if "/comments" in w[1]])
         from multica_client import WRITE_ALLOWLIST
-        # 0.4.10: the one comment entry is the top-level feedback comment, content only; a rerun never writes a comment
-        self.assertEqual([(m, keys) for m, p, keys in WRITE_ALLOWLIST if "comment" in p.pattern], [("POST", frozenset({"content"}))])
+        # 0.4.10: the one comment entry is the top-level feedback comment (attachments phase 1: plus the files it carries);
+        # a rerun never writes a comment
+        self.assertEqual([(m, keys) for m, p, keys in WRITE_ALLOWLIST if "comment" in p.pattern], [("POST", frozenset({"content", "attachment_ids"}))])
 
     def test_no_rerun_warning_before_a_delivery(self):
         ref = self.launch()["ref"]
@@ -1088,7 +1091,7 @@ class Fixes044(McpHarness):
         records.follow_up(self.server.BRIDGE)
         self.assertEqual(self.wakes(calls), [{"ref": ref}, {"ref": ref}])
         got = self.call("get_task", ref=ref)
-        self.assertIn("continue_step=true", got["next"]); self.assertIn("confirmed this result on the Agent Space page", got["next"])
+        self.assertIn("continue_step=true", got["next"]); self.assertIn("confirmed this result on the Agent Farm page", got["next"])
         claim = self.call("confirm_result", ref=ref, local_ref="bot:msg-7", user_confirmed=True)
         self.assertEqual((claim["ok"], claim["already_acked"], claim["continue_step"]), (True, True, True))
         self.assertEqual(self.call("confirm_result", ref=ref, local_ref="bot:msg-8", user_confirmed=True)["error"], "nothing_to_confirm")

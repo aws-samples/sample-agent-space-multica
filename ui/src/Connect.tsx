@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT-0
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAppApi } from '@kirocrew/app-sdk'
-import { connectRequest, formWebUrl, guideDismissKey, guideItems, guideList, guideMode, isLoopbackUrl, loginNeedsWebUrl, loginOrigin, sameOriginPath, syncChoices, syncInterval, workspaceLabel, GUIDE_TODO, type Board, type Connection, type IntegrationItem } from './board'
+import { connectRequest, feedbackOn, formWebUrl, guideDismissKey, guideItems, guideList, guideMode, isLoopbackUrl, loginNeedsWebUrl, loginOrigin, sameOriginPath, syncChoices, syncInterval, workspaceLabel, GUIDE_TODO, type Board, type Connection, type IntegrationItem } from './board'
 import { AiSetup } from './AiSetup'
 import { RecipeSetup } from './RecipeSetup'
 import { useText } from './i18n'
@@ -286,13 +286,14 @@ function IntegrationStatus({ board }: { board: Board }) {
 }
 
 /** Always in the top area (design section 6): "Last sync 12 s ago · Every 30 seconds ▾ · Sync now", and what the interval means. */
-export function SyncBar({ connection, syncing, onSyncNow, onInterval, onFeedbackRounds }: { connection: Connection; syncing: boolean; onSyncNow: () => void; onInterval: (seconds: number) => void; onFeedbackRounds?: (rounds: number) => void }) {
+export function SyncBar({ connection, syncing, onSyncNow, onInterval, onFeedback }: { connection: Connection; syncing: boolean; onSyncNow: () => void; onInterval: (seconds: number) => void; onFeedback?: (on: boolean) => void }) {
   const t = useText()
   const [, tick] = useState(0)
   useEffect(() => { const timer = window.setInterval(() => tick((n) => n + 1), 1000); return () => window.clearInterval(timer) }, [])
   const ago = connection.last_sync_at ? syncAgo(t, connection.last_sync_at) : null
   const current = syncInterval(connection)
   const choices = syncChoices(connection)
+  const feedback = feedbackOn(connection)
   return <div className="ms-syncbar" role="group" aria-label={t.sync.label}>
     <span className="ms-syncbar__last" aria-live="off">{ago ? t.sync.last(ago) : t.sync.never}</span>
     <span aria-hidden="true">·</span>
@@ -303,12 +304,13 @@ export function SyncBar({ connection, syncing, onSyncNow, onInterval, onFeedback
     <span aria-hidden="true">·</span>
     <button type="button" className="ms-button ms-button--small" disabled={syncing} aria-busy={syncing} onClick={onSyncNow}>
       {syncing && <span className="ms-dot ms-syncbar__spin" data-tone="run" aria-hidden="true" />}{syncing ? t.sync.syncing : t.sync.now}</button>
-    {onFeedbackRounds && typeof connection.feedback_rounds === 'number' && <>
+    {onFeedback && feedback !== null && <>
       <span aria-hidden="true">·</span>
-      {/* 0.4.10: how many times a result can go back with feedback (local only, never written to Multica) */}
-      <label className="ms-syncbar__every" title={t.feedback.roundsHelp}>{t.feedback.roundsSetting}
-        <select value={connection.feedback_rounds} aria-label={t.feedback.roundsSetting} onChange={(event) => onFeedbackRounds(Number(event.target.value))}>
-          {Array.from({ length: (connection.max_feedback_rounds ?? 10) + 1 }, (_, n) => <option key={n} value={n}>{n}</option>)}
+      {/* 0.4.10: whether a result can go back with feedback (local only, never written to Multica) */}
+      <label className="ms-syncbar__every" title={t.feedback.settingHelp}>{t.feedback.title}
+        <select value={feedback ? 'on' : 'off'} aria-label={t.feedback.title} onChange={(event) => onFeedback(event.target.value === 'on')}>
+          <option value="on">{t.feedback.on}</option>
+          <option value="off">{t.feedback.off}</option>
         </select></label>
     </>}
     <small id="ms-sync-hint" className="ms-syncbar__hint">{t.sync.hint}</small>

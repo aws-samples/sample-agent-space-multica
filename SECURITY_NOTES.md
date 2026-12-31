@@ -45,6 +45,15 @@ below are 0.5.6's.)
   (`backend/mcp_server.py`, for example `_consent`). That flag is set by the Bot, so the app cannot tell whether you really said
   yes. Kiro Crew's own approval prompt for each tool call is what puts a person in front of these actions; do not
   auto-approve the `agent-space` MCP server.
+- **One yes to feedback starts one round.** A confirmed `add_feedback` must also carry the `final_task_id` its preview
+  returned, the id of the round the user was shown. Without it (`final_task_id_required`), or once the task has moved
+  on to another round (`feedback_stale`), nothing is sent and the Bot is told to preview again and ask again. So a Bot
+  cannot reuse one yes to start round after round. Like `user_confirmed`, the id does not prove that a person agreed;
+  the per-call approval above still does that.
+- **A Bot can send local files out as attachments.** `launch_task` and `add_feedback` take absolute paths in `files`.
+  The preview shows each file's full path, name, size and sha256, and nothing is uploaded before the confirmed call.
+  Symlinks, hidden files and folders, system locations and the app's own data are refused (`backend/attachments.py`).
+  Read the paths before you approve the call: an ordinary document is not refused, whatever it contains.
 
 ## 2. CloudFormation choices (suppressed with a reason in each template)
 
@@ -113,7 +122,7 @@ inside UserData, and changing UserData restarts the instance on a stack update, 
 | `ipaddress` attributes (semgrep is-function-without-parentheses) | `backend/multica_client.py` | `is_loopback`, `is_private` and the others are properties. |
 | `os.chmod(…, 0o700)` (semgrep insecure-file-permissions) | `backend/credentials.py` | It restricts the token directory to its owner. |
 | Polling sleeps (semgrep arbitrary-sleep) | `backend/server.py` | The request loop polls once a second. |
-| React (react-props-in-state, react-props-spreading, jsx-not-internationalized) | `ui/src/*.tsx` | Props seed a form's initial state, which the user then edits. The spread is the component's own handlers. "Agent Space" is the product name. |
+| React (react-props-in-state, react-props-spreading, jsx-not-internationalized) | `ui/src/*.tsx` | Props seed a form's initial state, which the user then edits. The spread is the component's own handlers. "Agent Farm" is the product name. |
 | Template strings (html-in-template-string, missing-template-string-indicator) | `ui/src/fromZeroPlan.ts`, `ui/dev/server.mjs` | Shell commands for the user to copy (profile and Region are validated by pattern; `<instance-id>` is a placeholder; `{…}` is JSON), and a path placeholder in the local mock server. None of it is rendered as HTML. |
 | Regular expressions (detect-redos) | `ui/src/fromZeroPlan.ts`, `ui/src/wizardPlan.ts` | `^[a-z]{2}(-[a-z]+)+-\d$`: each group starts with `-` and contains no `-`, so matching is linear. The input is a short Region name. |
 | `JSON.stringify` key order (no-stringify-keys) | `ui/src/wizardPlan.ts` | It serialises progress for storage and is never compared or hashed. |

@@ -23,7 +23,10 @@ from test_mcp import McpHarness  # noqa: E402
 GOOD = "signed-by-the-gateway"
 
 
-class HttpHandler(McpHarness):
+class HttpHarness(McpHarness):
+    """The real Handler on a loopback port, with the signature check replaced; no tests of its own (test_attachments
+    reuses it)."""
+
     def setUp(self) -> None:
         super().setUp()
         self.seen: list[dict] = []
@@ -55,6 +58,8 @@ class HttpHandler(McpHarness):
         conn.close()
         return response, data
 
+
+class HttpHandler(HttpHarness):
     def test_binds_loopback_only(self):
         self.assertEqual(self.httpd.server_address[0], "127.0.0.1")
 
@@ -73,7 +78,7 @@ class HttpHandler(McpHarness):
         self.assertEqual(response.status, 200)
         self.assertEqual((response.getheader("Cache-Control"), response.getheader("X-Content-Type-Options")), ("no-store", "nosniff"))
         self.assertIn("tasks", json.loads(data))
-        self.assertTrue(response.getheader("Server").startswith("AgentSpaceMultica/0.6.2"))
+        self.assertTrue(response.getheader("Server").startswith("AgentSpaceMultica/0.7.0"))
 
     def test_body_limits_and_shape(self):
         response, data = self.request("POST", "/api/launch", b"x" * (self.server.MAX_REQUEST_BYTES + 1))

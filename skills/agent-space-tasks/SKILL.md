@@ -1,11 +1,14 @@
 ---
 name: agent-space-tasks
-description: "Hand one step of your work to a Multica cloud or teammate agent through the Agent Space app, follow it, show the user what came back and what needs them, and continue your own step exactly once after they confirm. Load before calling any agent-space MCP tool (list_agents, launch_task, list_tasks, get_task, list_needs_user, confirm_result, cancel_task, rerun_task, dismiss_task, add_feedback), and when Agent Space wakes you with a task ref."
+description: "Hand one step of your work to a Multica cloud or teammate agent through the Agent Farm app (formerly Agent Space), follow it, show the user what came back and what needs them, and continue your own step exactly once after they confirm. Load before calling any agent-space MCP tool (list_agents, launch_task, list_tasks, get_task, list_needs_user, confirm_result, cancel_task, rerun_task, dismiss_task, add_feedback), when the user names Agent Farm or its old name Agent Space, and when Agent Farm wakes you with a task ref."
 ---
 
-# Agent Space tasks (from a chat on the default agent, or a Bot's worker)
+# Agent Farm tasks (from a chat on the default agent, or a Bot's worker)
 
-The Agent Space app ships an MCP server named `agent-space`. Its tools let you hand a step
+The app was called Agent Space before; the user may still say the old name. Call it Agent Farm when you talk to the
+user. Its ids (`agent-space`, `agent-space-tasks`, `/apps/agent-space-multica`) keep the old name.
+
+The Agent Farm app ships an MCP server named `agent-space`. Its tools let you hand a step
 to a Multica agent and get the result back. The app backend holds the Multica token; you
 never see it and never need it.
 
@@ -118,12 +121,43 @@ keeps it.
    (`/apps/agent-space-multica?task=<ref>`, which opens the task in the App). Keep `ref`;
    every other tool takes it.
 6. If the result says `backend_not_running`, nothing was queued: tell the user to open the
-   Agent Space page, then retry. If it says `pending`, call `launch_task` again with the
+   Agent Farm page, then retry. If it says `pending`, call `launch_task` again with the
    same arguments.
 7. If it says `ok: false, error: "launch_failed"`, **nothing was handed off**: Multica refused
    to create the issue (`reason_code`, for example `create_issue_duplicate_title`). Tell the
    user exactly that; never say it was handed off. For a duplicate title, ask for a new title
    and preview again. The same arguments return the same failed hand-off.
+
+## Attach files (`files`)
+
+`launch_task` and `add_feedback` take an optional `files`: a list of up to 5 **absolute local
+paths** (never file contents). Each file can be at most 20 MiB, and all of them 50 MiB together.
+Accepted types: pdf, png, jpg/jpeg, gif, webp, docx, xlsx, pptx, txt, md, csv, tsv, json,
+yaml/yml, log. Never html, svg, scripts, executables or archives; the content must match the
+extension.
+
+- Attach only files the user asked you to attach. Symlinks, hidden files and folders (`~/.ssh`,
+  `~/.aws`, `~/.kiro` and every other dot folder), system locations and the app's own data are
+  refused. On a refusal you get `ok: false`, the `error` code, the `file` and a `hint`; nothing
+  was sent. Tell the user. `attachment_path_denied` (for example a file in your own workspace
+  under `~/.kiro`) means this path is not allowed. If the file really must go, ask the user to put
+  it in a folder that is not hidden themselves, then give you that path. **Never copy a file out
+  of a hidden or sensitive folder yourself** (`cp`, a script, another tool) to attach it.
+- The first call (without `user_confirmed`) reads the files and returns `preview.files` with each
+  file's resolved `path`, `name`, `size` (bytes) and `sha256`, `upload_to_workspace` and
+  `files_note`. Show the user every file with its full `path` exactly as given, its size and
+  sha256, and say what `files_note` says: the files go to Multica as the
+  user's own attachments only after they confirm, and **the app cannot delete them afterwards**
+  (they delete them on the Multica web page).
+- The confirming call passes the same `files`. If a file changed since the preview, it answers
+  `attachment_not_previewed`: preview again and show the user the new one.
+- `preview.files_warning`, or `warnings: ["attachments_not_visible_on_agentcore"]`, means the
+  agent runs on AgentCore and cannot see attachments yet. Tell the user before they confirm:
+  pick an agent on a device or an EC2 runner, or send without files.
+- Do not write download instructions yourself: the app adds the attachment ids and the
+  `multica attachment download <id>` command to the issue or the comment.
+- A task card lists the files that went with it under `attached_files` (`via`: `launch` or
+  `feedback`, `name`, `size`, `sha256`, `attachment_id`).
 
 ## A flow of several steps
 
@@ -133,7 +167,7 @@ the app they belong together. Then the App page, the board and your Dashboard sh
 one flow (「流程 · 第 n 步」 / "Flow · step n") instead of unrelated tasks.
 
 - First step: call `launch_task` as usual. Optionally add `flow_title`, a short name for
-  the whole flow (for example `"Agent Space intro pack"`).
+  the whole flow (for example `"Agent Farm intro pack"`).
 - Every later step: add `parent_ref` = the `ref` of the step it continues, as `launch_task`
   or `list_tasks` returned it (the correlation id, **not** the issue identifier such as
   `LIVE-49`). Pass it in both calls. The new task joins that step's flow. A flow keeps the
@@ -155,7 +189,7 @@ one flow (「流程 · 第 n 步」 / "Flow · step n") instead of unrelated tas
 
 Do not poll in a loop. Check again only:
 
-- when Agent Space wakes you with a ref (if the owner allowed it). It does so each time a
+- when Agent Farm wakes you with a ref (if the owner allowed it). It does so each time a
   task needs the user, again after a rerun that needs them again, and when the user
   confirmed your task's result on the App page (see "Resume exactly once"); or
 - when the user asks; or
@@ -173,7 +207,30 @@ only: no token or address is ever in them. A task in `unowned_refs` never wakes 
 above).
 
 `get_task(ref)` returns one task card. `list_tasks` returns all of them and
-`list_needs_user` returns what waits on the user. How to read a card:
+`list_needs_user` returns what waits on the user. When there is too much for one answer, the app
+says what it left out. Never tell the user a list is complete, or a field empty, when it says so:
+
+- `list_tasks`: `total` and `counts` are always the real numbers. `not_listed` (`count`,
+  `needs_user`, `next_offset`) means there are more tasks: call it again with `offset` =
+  `next_offset`. A card with `shortened` lacks the fields named there (`all_other_fields`: all but
+  the essentials); `get_task(ref)` has them. Its status, `actions`, issue and `needs_user` are
+  always there, and so are `bot_pickup` and `rerun_blocked` when they are set. Without `buttons`,
+  offer `primary_action`, then `secondary_actions` in order.
+- **Read every page before you act on a task.** Pages go by position. Once a task changed (confirmed,
+  let go, sent back with feedback, or a run ended), the next page skips tasks that still wait. Every
+  page after the first carries `page_note` to remind you, the last one too. If anything changed since
+  the first page, list again from `offset=0` before you tell the user this is everything. A different
+  `total` proves a change; the same `total` proves nothing.
+- `get_task`: `shortened.shown` says how much of each field is there (`"6 of 30"`, the newest ones).
+  For the older rounds pass `history_offset` = `shortened.next_history_offset`, until it is `null`.
+  Each round shown has all its files, except a round too long for one answer by itself:
+  `files_shown` (`"40 of 220"`) on its `resumptions[]` entry says so. Then tell the user the total;
+  the rest are on the issue in Multica. `shown["result.files"]` is about the current round; on an
+  older page those files may be left out, and the first page has them.
+- `list_needs_user`: `not_listed.count` more items wait; page through `list_tasks(open_only=true)`,
+  by the same rule.
+
+How to read a card:
 
 | Field | Tell the user |
 |---|---|
@@ -181,6 +238,7 @@ above).
 | `result.summary` | what the agent returned, in its own words |
 | `result.artifacts` | the commit, branch or PR; `checked: false` means nobody has verified it yet |
 | `result.files` | the output files the agent handed back, which the app downloaded and checked (see below) |
+| `resumptions` | every round that delivered, oldest first: its `outcome` and, in `get_task`, its own `files`. `result` and `status_detail` are about the current round only, so an earlier round (`superseded: true`) can say `succeeded_with_files` while `result.files` is empty |
 | `result.failure` | why it failed: `reason_code` and the raw Multica text |
 | `needs_user` | what they must decide: `buttons` in order (the first `primary: true` one leads), the same buttons the App page shows |
 | `actions` / `buttons` | every action the task offers right now, in the App's order; offer only these |
@@ -211,7 +269,9 @@ Status codes:
   until it ends, or hand off a new task with `launch_task`.
 - Waits on the user: `stalled` (the runtime went offline), `needs_confirm`, `failed`,
   `unreachable` (Multica cannot be read right now: say so, do not guess).
-- Done: `resumed`, `cancelled`, `abandoned` (the user chose not to pick the result up).
+- Done: `resumed`, `cancelled`, `abandoned` (the user chose not to pick the result up). One exception:
+  `resumed` with `bot_pickup.state: "pending"` is **not** done. The user confirmed it on the App page
+  and your own step has not continued yet: claim it (see "Resume exactly once").
 
 ## The user decides; you never act on their behalf
 
@@ -230,13 +290,19 @@ What each action is, and the tool behind it (every one needs the user's yes firs
 | Action | Offered on | Tool | Effect |
 |---|---|---|---|
 | `confirm_result` | `needs_confirm` | `confirm_result` | picks the result up, once |
-| `add_feedback` 「提意见继续」 | `needs_confirm`, `failed` (not let go), while `task.feedback.available` | `add_feedback` | posts ONE comment in Multica as the user, mentioning the assigned agent, with the USER'S OWN words (ask them; never write it yourself; it must not @ anyone: no @name, no mention link); the agent runs one more round on the same issue; this round can no longer be confirmed, only the next one; preview first. No `continue_step`: your step continues when you confirm that next round |
+| `add_feedback` 「提意见继续」 | `needs_confirm`, `failed` (not let go), while `task.feedback.available` | `add_feedback` | posts ONE comment in Multica as the user, mentioning the assigned agent, with the USER'S OWN words (ask them; never write it yourself; it must not @ anyone: no @name, no mention link); the agent runs one more round on the same issue; this round can no longer be confirmed, only the next one; it can carry the user's files (see "Attach files"); preview first, then confirm with that preview's `final_task_id` (below). No `continue_step`: your step continues when you confirm that next round |
 | `launch_again` 「交新任务」 | a delivered or ended task | `launch_task` | a NEW task: same agent and description if the user wants, a new title (Multica refuses a duplicate), preview first |
 | `abandon` 「放弃（不接回）」 | `needs_confirm` | `dismiss_task` | local mark only: never picked up, moves to ended, nothing written to Multica |
 | `dismiss` 「不再处理」 | `failed`; `running` with reason `feedback_waiting` (the feedback was sent, the next round never started) | `dismiss_task` | local mark only: leaves needs-you, stays in ended; for `feedback_waiting` the app also stops following the task (the comment stays in Multica) |
 | `cancel` 「取消」 | `queued`, `running`, `retrying`, `stalled` | `cancel_task` | Multica really stops the run |
 | `rerun` | `stalled` (always, it cancels the lost run first); `failed`, `cancelled` before a delivery; otherwise only on request | `rerun_task` | the same issue runs again |
 | `wait` | `stalled` | none | nothing changes |
+
+`add_feedback`: one preview and one yes start one round. The confirming call passes `user_confirmed: true` and
+`final_task_id` = `preview.final_task_id` of the preview the user agreed to. Without it the call answers
+`final_task_id_required`; when the task has moved on since that preview, `feedback_stale`. Nothing is sent in either
+case: call again without `user_confirmed`, show the user the new preview and ask again. Never take the id from
+`get_task` instead. The same words (such as 「继续」) can be sent again in a later round, after a new preview and a new yes.
 
 ## Resume exactly once
 
@@ -252,7 +318,8 @@ What each action is, and the tool behind it (every one needs the user's yes firs
   `result.summary`, tell the user to look at the files in Multica, and let them decide.
 - `task.feedback.current_round` (2, 3, …) is the round a card is about when feedback started
   it; say "round N". `running` with reason `feedback_round_running` is that round running.
-  A feedback round that really failed offers `add_feedback` first (when rounds are left).
+  A feedback round that really failed offers `add_feedback` first. There is
+  no limit on the rounds.
 - If it is `text_only`, the agent handed back a written result with no files and no
   commit. Show `result.summary` and let the user read it and decide.
 - Also list every `result.files` entry: `name`, `status`, `local_path`, `size` (bytes) and
@@ -321,12 +388,12 @@ cannot write that folder yourself.
 
 **Offer the panel; never mount it unasked.** The Dashboard is the Bot's: a worker leaves
 this to its Bot, which offers it the first time it hands a step to its worker. The first
-time in a conversation that you use any Agent Space tool, check your `[DASHBOARD]` block (or `dashboard_fields`). If your
+time in a conversation that you use any Agent Farm tool, check your `[DASHBOARD]` block (or `dashboard_fields`). If your
 Dashboard is not already the `agent-space-tasks` page, end that reply with one choice the
 user can click, in the user's language, for example:
 
-`[OPTIONS: 把 Agent Space 任务面板挂到我的仪表盘 | 先不用]` /
-`[OPTIONS: Show Agent Space tasks on my Dashboard | Not now]`
+`[OPTIONS: 把 Agent Farm 任务面板挂到我的仪表盘 | 先不用]` /
+`[OPTIONS: Show Agent Farm tasks on my Dashboard | Not now]`
 
 Only when the user picks it, call `dashboard_templates` and `dashboard_apply` as above,
 and tell them in one line that one rollback undoes it. If `dashboard_templates` finds no

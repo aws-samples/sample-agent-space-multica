@@ -1,7 +1,7 @@
 {
   "name": "agent-space-multica",
-  "version": "0.6.2",
-  "displayName": "Agent Space",
+  "version": "0.7.0",
+  "displayName": "Agent Farm",
   "description": "Hand a step to a cloud or teammate agent, and get the verified result back into your Kiro Crew flow, exactly once. Sample code for demonstration and evaluation only, not for production use.",
   "author": "www",
   "license": "MIT-0",
@@ -57,7 +57,7 @@
     "pages": [
       {
         "route": "/apps/agent-space-multica",
-        "label": "Agent Space",
+        "label": "Agent Farm",
         "icon": "Activity"
       }
     ],
@@ -128,9 +128,9 @@
   },
   "l10n": {
     "zh-CN": {
-      "displayName": "Agent Space",
+      "displayName": "Agent Farm",
       "description": "把活交出去，结果自己回来：本地一步交给云上或同事的 agent，任务真正结束、结论核对过，才回到你的流程，而且只回来一次。仅用于演示和评估，不适用于生产环境。",
-      "pageLabel": "Agent Space",
+      "pageLabel": "Agent Farm",
       "highlights": [
         "示例代码，仅用于演示和评估，不适用于生产环境",
         "交出前先在本地记一笔，同一步不会交出两次；再在 Multica 建 issue，明确指派给一个 agent",

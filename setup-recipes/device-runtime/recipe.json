@@ -38,7 +38,7 @@
   ],
   "acceptance": [
     { "id": "daemon", "how": "script", "template": "templates/30-status.sh.tmpl", "expect": { "en": "The daemon is running.", "zh-CN": "daemon 在运行。" } },
-    { "id": "online", "how": "app", "expect": { "en": "Agent Space's Agents page shows the runtime device-<name> online.", "zh-CN": "Agent Space 的 Agents 页上，运行时 device-<短名> 显示在线。" } },
+    { "id": "online", "how": "app", "expect": { "en": "Agent Farm's Agents page shows the runtime device-<name> online.", "zh-CN": "Agent Farm 的 Agents 页上，运行时 device-<短名> 显示在线。" } },
     { "id": "trial", "how": "user", "expect": { "en": "After you create an agent on it in Multica, a small step handed to that agent comes back once.", "zh-CN": "在 Multica 里给它建一个 agent 后，交给这个 agent 的一个小任务，结果回来了一次。" } }
   ],
   "cleanup": {

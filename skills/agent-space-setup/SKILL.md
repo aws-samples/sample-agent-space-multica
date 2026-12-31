@@ -1,12 +1,12 @@
 ---
 name: agent-space-setup
-description: "Help the user set up, by conversation, what Agent Space needs in their own AWS account: a Multica control plane (private or public mode) or a runtime (EC2 runner or AgentCore bridge). Ask about their situation, write the parameter file and one script per step into a bot-setup/ folder, and read what they paste back. The user runs every script; you never call AWS or Multica. Load when a message says agent-space-setup, or asks to set up Multica, an EC2 runner or AgentCore for Agent Space."
+description: "Help the user set up, by conversation, what Agent Farm (formerly Agent Space) needs in their own AWS account: a Multica control plane (private or public mode) or a runtime (EC2 runner or AgentCore bridge). Ask about their situation, write the parameter file and one script per step into a bot-setup/ folder, and read what they paste back. The user runs every script; you never call AWS or Multica. Load when a message says agent-space-setup, or asks to set up Multica, an EC2 runner or AgentCore for Agent Farm or Agent Space (the old name)."
 ---
 
-# Agent Space setup (by conversation)
+# Agent Farm setup (by conversation)
 
 You help the user build one of four things in **their own AWS account**, with the CloudFormation templates and scripts
-that ship with the Agent Space app (`deploy/` in the app folder). You ask questions, write files, and read what the user
+that ship with the Agent Farm app (`deploy/` in the app folder). You ask questions, write files, and read what the user
 pastes back. **The user runs everything.**
 
 | Flow id | What it builds | Rough time |
@@ -192,7 +192,7 @@ The steps, in order. Each line is one script; the command is the only thing it r
 | `public` | dns | `aws cloudformation describe-stacks --stack-name multica-<name> --query "Stacks[0].Outputs[?OutputKey=='LoadBalancerDnsName'].OutputValue" --output text --profile <profile> --region <region>`; the user then adds a CNAME for the domain at their DNS provider | no |
 | `private`, `public` | verify | `bash multica-cp.sh multica-params.json verify --profile <profile> --region <region>` | creates nothing, but runs checks and one sign-in on the instance through SSM Run Command, so it asks for `yes` too |
 | `private` | instance | `aws cloudformation describe-stacks --stack-name multica-<name> --query "Stacks[0].Outputs[?OutputKey=='InstanceId'].OutputValue" --output text --profile <profile> --region <region>` | no |
-| `private` | forward | the two `aws ssm start-session … AWS-StartPortForwardingSession` commands from `deploy/multica-control-plane/README.md` ("Connect Agent Space"), each in its own terminal, left open | no |
+| `private` | forward | the two `aws ssm start-session … AWS-StartPortForwardingSession` commands from `deploy/multica-control-plane/README.md` ("Connect Agent Farm"), each in its own terminal, left open | no |
 | `ec2`, `agentcore` | check | `bash agentcore-bridge/deployment/provision.sh my-deploy.json check` | no |
 | `ec2`, `agentcore` | a | `bash agentcore-bridge/deployment/provision.sh my-deploy.json a` | yes |
 | `ec2`, `agentcore` | b3 | `bash agentcore-bridge/deployment/provision.sh my-deploy.json b3` (the user types the PAT; it is not shown) | yes |
@@ -220,7 +220,7 @@ Say what the command changes, then give the user the one line to run it. Adding 
 `multica-params.json` and running the control plane's deploy script again.
 
 Sign-in to a new Multica without SMTP: the code is read on the instance. Give the user the command from
-`deploy/multica-control-plane/README.md` ("Connect Agent Space") to run in a Session Manager shell; they read the code
+`deploy/multica-control-plane/README.md` ("Connect Agent Farm") to run in a Session Manager shell; they read the code
 themselves and type it into the sign-in page. Never ask them to paste the code to you.
 
 ## Checking progress (the user runs it, you read it)
@@ -238,12 +238,12 @@ failures: an ARM or Dedicated Host instance type; a certificate from another Reg
 
 ## When it is done
 
-- Multica: the user connects Agent Space (Connect page) with
+- Multica: the user connects Agent Farm (Connect page) with
   - `private`: Multica address `http://127.0.0.1:8080`, web address `http://127.0.0.1:3000` (with both port forwards
     open; `127.0.0.1`, not `localhost`), and the Workspace ID;
   - `public`: `https://<DomainName>` for both addresses, and the Workspace ID.
   The user signs in on that page; the token never goes through you.
-- Runtime: in Agent Space's Agents page the runtime `<platform>-<DEPLOYMENT_NAME>-rt-<PURPOSE>` shows up online. Then
+- Runtime: in Agent Farm's Agents page the runtime `<platform>-<DEPLOYMENT_NAME>-rt-<PURPOSE>` shows up online. Then
   the user creates an agent on it in Multica.
 - Tell them where the clean-up script is (write it now, do not run it) and what it would delete.
 

@@ -139,7 +139,7 @@ function NodeDetails({ node, task, runtime }: { node: LaneNode; task: BoardTask;
   const when = node.at ? <Fact name={f.at}>{t.dateTime(node.at)}</Fact> : null
   if (node.step === 'resume' && node.state === 'waiting' && task.status_code === 'needs_confirm') return <p className="ms-muted">{t.flow.yourTurnDetail}</p>
   if (['waiting', 'skipped'].includes(node.state) && node.step !== 'run') return <><p className="ms-muted">{node.state === 'skipped' && node.note ? t.reasonText(node.note) : t.flow.notReached}</p></>
-  if (node.step === 'feedback') return <><p className="ms-muted">{t.feedback.nodeNote(Number(node.id.split(':')[1]) || 1)}</p><FeedbackWords task={task} taskId={node.taskId} /><dl className="ms-facts">{when}</dl></>
+  if (node.step === 'feedback') return <><p className="ms-muted">{t.feedback.nodeNote(task.attempts?.find((attempt) => attempt.task_id === node.taskId)?.feedback_round ?? (Number(node.id.split(':')[1]) || 1))}</p><FeedbackWords task={task} taskId={node.taskId} /><dl className="ms-facts">{when}</dl></>
   if (node.step === 'local') return <dl className="ms-facts">
     {localStepName(task) && <Fact name={f.localStep}>{localStepName(task)}</Fact>}
     {origin && <Fact name={f.launchedBy}>{origin.via === 'bot' ? t.launchedBot(origin.name) : t.launchedApp}</Fact>}

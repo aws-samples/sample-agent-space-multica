@@ -1,6 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: MIT-0
-// Mock Agent Space backend for local UI review. Binds 127.0.0.1 only.
+// Mock Agent Farm backend for local UI review. Binds 127.0.0.1 only.
 // GET /api/board is the backend's own example (backend/tests/fixtures/board.example.json), with live-looking
 // times and a longer result text so folding and timing can be reviewed. 0.4.4 (K-10): tasks with two attempts (a rerun,
 // an automatic retry) and a Bot task confirmed on the page come from the backend's own example too, never hand-built here. Scenario comes from the x-scenario
@@ -128,9 +128,12 @@ function live(base) {
 }
 
 // demo: busy for store screenshots. The fixture's names are already neutral (backend/tests/fixtures/SANITIZED.md);
-// only its loopback Multica address is swapped for an example host, so a screenshot shows no local address.
+// only its loopback Multica address is swapped for an example host, so a screenshot shows no local address. The backend
+// hints at the web address for a loopback one only (agent_tools web_url_hint), so that goes too.
 function demo(base) {
-  return JSON.parse(JSON.stringify(base).split('http://127.0.0.1:18080').join('https://multica.example.com'))
+  const board = JSON.parse(JSON.stringify(base).split('http://127.0.0.1:18080').join('https://multica.example.com'))
+  board.connection.web_url_hint = false
+  return board
 }
 
 function scenario(name) {

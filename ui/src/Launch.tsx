@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT-0
 import { useState, type FormEvent } from 'react'
 import { useAppApi } from '@kirocrew/app-sdk'
-import { agentGroups, initialOf, workspaceLabel, type Board, type BoardTask, type RuntimeRef } from './board'
+import { agentGroups, initialOf, launchGaps, workspaceLabel, type Board, type BoardTask, type RuntimeRef } from './board'
 import type { Text } from './copy'
 import { useText } from './i18n'
 import { splitRuntime } from './lanes'
-import { agentOfflineWhy, API, friendlyError, isOnline, RuntimeChip } from './Shared'
+import { agentOfflineWhy, API, AttachmentPicker, filesBusy, friendlyError, isOnline, readyStageIds, RuntimeChip, type PickedFile } from './Shared'
 
 // 0.4.5 (K-7): the hand-off form, split out of App.tsx.
 
@@ -28,6 +28,7 @@ export function LaunchForm({ board, initialAgentId, from, onSetup, onDone }: { b
   const [agentId, setAgentId] = useState(initialAgentId ?? '')
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
+  const [files, setFiles] = useState<PickedFile[]>([])  // attachments phase 1: staged here, sent with "Hand it off"
   // One key per hand-off: a double press or a retry after a dropped connection is the same hand-off. 0.4.2: no longer
   // `${step}#${title}`, since the step may be empty now and two hand-offs with the same title must stay two.
   const [key, setKey] = useState(newLaunchKey)
@@ -38,13 +39,17 @@ export function LaunchForm({ board, initialAgentId, from, onSetup, onDone }: { b
     event.preventDefault(); setBusy(true); setProblem('')
     try {
       // The user has just read the preview above and pressed "Hand off": that press is the confirmation.
-      const result = await api.post<{ duplicate?: boolean; state?: string; error?: string; ref?: string }>(`${API}/launch`, { idempotency_key: key, local_step_id: step.trim(), title, description, agent_id: agentId, user_confirmed: true })
+      const stageIds = readyStageIds(files)
+      const result = await api.post<{ duplicate?: boolean; state?: string; error?: string; ref?: string }>(`${API}/launch`, { idempotency_key: key, local_step_id: step.trim(), title, description, agent_id: agentId, user_confirmed: true, ...(stageIds.length ? { stage_ids: stageIds } : {}) })
       if (result.state === 'failed') { setProblem(t.friendly(result.error)); setKey(newLaunchKey()) } // that one is closed; trying again is a new hand-off
       else onDone(result.duplicate ? t.launch.duplicate(title) : t.launch.launched(title), result.ref ?? null)
     } catch (error) { setProblem(friendlyError(t, error)) } finally { setBusy(false) }
   }
   // What still keeps "Hand it off" grey, said under the button instead of left to guess.
-  const missing = [!title.trim() && t.launch.titleLabel, !agentId && t.launch.agentLabel].filter(Boolean) as string[]
+  const gaps = launchGaps({ title, description, agentId })
+  const missing = gaps.missing.map((field) => (field === 'title' ? t.launch.titleLabel : t.launch.agentLabel))
+  const staging = filesBusy(files)
+  const waiting = missing.length > 0 || staging
   return <form onSubmit={submit} className="ms-form">
     <label>{t.launch.titleLabel}<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t.launch.titlePlaceholder} required maxLength={200} /><small>{t.launch.titleHint}</small></label>
     <label>{t.launch.descriptionLabel}<textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={8000} rows={4} placeholder={t.launch.descriptionPlaceholder} /><small data-warn={/@\S/.test(description) || /@\S/.test(title)}>{t.launch.descriptionHint}</small></label>
@@ -64,14 +69,16 @@ export function LaunchForm({ board, initialAgentId, from, onSetup, onDone }: { b
       </div>)}
       {agent && !isOnline(agent) && <p className="ms-callout ms-callout--warn">{t.launch.offlineHint}</p>}
     </fieldset>
+    <AttachmentPicker files={files} onChange={setFiles} agentcore={agent?.runtime?.kind === 'agentcore'} />
     {/* Optional (0.4.2): a name for the user's own next step; the result comes back by its ref either way. */}
     <label>{t.launch.stepLabel}<input value={step} onChange={(event) => setStep(event.target.value)} placeholder={t.launch.stepPlaceholder} maxLength={200} /><small>{t.launch.stepHint}</small></label>
     <section className="ms-preview-box" aria-live="polite">
       <p className="ms-result__label">{t.launch.previewTitle}</p>
       <p>{agent ? t.launch.preview(workspaceLabel(board) || board.connection.workspace_id || '—', agent.name || agent.id.slice(0, 8), runtimePlace(t, agent.runtime)) : t.launch.previewNoAgent}</p>
     </section>
-    <div className="ms-actions"><button type="submit" className="ms-button ms-button--primary ms-button--large" disabled={busy || missing.length > 0} aria-describedby={missing.length ? 'ms-launch-missing' : undefined}>{busy ? t.launch.sending : t.launch.submit}</button></div>
-    {missing.length > 0 && <p id="ms-launch-missing" className="ms-muted ms-launch__missing">{t.launch.missing(missing)}</p>}
+    <div className="ms-actions"><button type="submit" className="ms-button ms-button--primary ms-button--large" disabled={busy || waiting} aria-describedby={waiting || gaps.emptyDescription ? 'ms-launch-missing' : undefined}>{busy ? t.launch.sending : t.launch.submit}</button></div>
+    {/* An empty description is only pointed out, never refused (live test T8: a hand-off sent by mistake had none). */}
+    {(waiting || gaps.emptyDescription) && <p id="ms-launch-missing" className="ms-muted ms-launch__missing">{missing.length > 0 ? t.launch.missing(missing) : staging ? t.attachments.busy : t.launch.descriptionEmpty}</p>}
     {problem && <p className="ms-callout ms-callout--fail" role="alert">{problem}</p>}
   </form>
 }

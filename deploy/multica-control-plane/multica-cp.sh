@@ -7,7 +7,7 @@
 #   bash multica-cp.sh <params.json> verify  --profile <name> --region <region>
 #   bash multica-cp.sh <params.json> cleanup --profile <name> --region <region>
 #
-# <params.json> is a CloudFormation parameter file (what the Agent Space guide generates, or params.*.example.json).
+# <params.json> is a CloudFormation parameter file (what the Agent Farm guide generates, or params.*.example.json).
 # Every command first shows the account the profile points at and waits for you to type yes. cleanup deletes only a
 # stack this script created (stack tag asx:created-by=multica-cp.sh) and lists what goes before asking.
 set -euo pipefail

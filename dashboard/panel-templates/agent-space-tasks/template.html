@@ -42,13 +42,13 @@
   <span data-dashboard-field="page" hidden></span>
 
   <section id="guide" class="guide">
-    <h2 data-i18n="title">Agent Space tasks</h2>
+    <h2 data-i18n="title">Agent Farm tasks</h2>
     <p data-i18n="guide_body">This Bot hasn't handed off a task yet. Say “hand this step to a cloud agent” in the chat to start.</p>
     <small data-i18n="guide_hint">When tasks come back, this shows what's in flight, what needs you, and the results.</small>
   </section>
 
   <section id="data" hidden>
-    <h2 data-i18n="title">Agent Space tasks</h2>
+    <h2 data-i18n="title">Agent Farm tasks</h2>
     <div id="meta" class="meta"></div>
     <div class="kpis">
       <div class="kpi"><b id="k_open"></b><span data-i18n="open">in flight</span></div>
@@ -62,14 +62,14 @@
     (function () {
       var I18N = {
         en: {
-          title: 'Agent Space tasks',
+          title: 'Agent Farm tasks',
           guide_body: 'This Bot hasn’t handed off a task yet. Say “hand this step to a cloud agent” in the chat to start.',
           guide_hint: 'When tasks come back, this shows what’s in flight, what needs you, and the results.',
           open: 'in flight', needs_you: 'needs you', total: 'handed off',
           c_connected: 'Multica connected', c_not_available: 'Can’t reach Multica', c_not_connected: 'Multica not connected',
           updated: 'updated {ago}', now: 'just now', min: '{n} min ago', hour: '{n} h ago', day: '{n} d ago',
           attempt: 'attempt {n}', to: 'to {name}', rt_online: 'runtime online', rt_offline: 'runtime offline',
-          open_task: 'Open in Agent Space', more: '{n} recent of {total}; the rest are on the Agent Space page',
+          open_task: 'Open in Agent Farm', more: '{n} recent of {total}; the rest are on the Agent Farm page',
           s_handing_off: 'handing off', s_queued: 'queued', s_running: 'running', s_retrying: 'retrying',
           s_stalled: 'lost runtime: decide', s_needs_confirm: 'needs your OK', s_resumed: 'picked up',
           s_failed: 'failed', s_cancelled: 'cancelled', s_abandoned: 'not picked up', s_unreachable: 'not visible right now',
@@ -77,14 +77,14 @@
           collab: '{a} delivered one round; {b} is working on it now. The result is decided when it ends.'
         },
         'zh-CN': {
-          title: 'Agent Space 任务',
+          title: 'Agent Farm 任务',
           guide_body: '这个 Bot 还没交出任务。在对话里说『把这一步交给云上 agent』就能开始。',
           guide_hint: '任务回来时，这里会显示进行中、等你处理和结论。',
           open: '进行中', needs_you: '等你处理', total: '已交出',
           c_connected: 'Multica 已连接', c_not_available: '连不上 Multica', c_not_connected: 'Multica 未连接',
           updated: '{ago}更新', now: '刚刚', min: '{n} 分钟前', hour: '{n} 小时前', day: '{n} 天前',
           attempt: '第 {n} 次', to: '交给 {name}', rt_online: '运行时在线', rt_offline: '运行时离线',
-          open_task: '在 Agent Space 中查看', more: '显示最近 {n} 个，共 {total} 个；其余在 Agent Space 页面',
+          open_task: '在 Agent Farm 中查看', more: '显示最近 {n} 个，共 {total} 个；其余在 Agent Farm 页面',
           s_handing_off: '交出中', s_queued: '排队中', s_running: '运行中', s_retrying: '自动重试中',
           s_stalled: '失联，待你决定', s_needs_confirm: '待你确认', s_resumed: '已接回',
           s_failed: '失败', s_cancelled: '已取消', s_abandoned: '已放弃', s_unreachable: '暂时看不到',

@@ -147,7 +147,7 @@ backend/server.py（由网关启动，持有 PAT）── request_loop 每秒取
 | `actions[]` | 当前允许的操作：`confirm_result`、`cancel`、`rerun`、`dismiss`、`sync_now`。`dismiss` 只出现在还没选过「不再处理」的失败卡片上 |
 | `needs_user[]` | 这张卡需要用户做的事。顶层 `needs_you` 就是所有卡的 `needs_user`，再加连接问题 |
 | `multica` | `{issue_id, identifier, available, issue_url}`。`issue_url` 是 Multica 网页上这个 issue 的直链 `<网页地址>/<workspace slug>/issues/<identifier>`，没有 identifier 时用 issue UUID。依据 Multica v0.11.0 的 `apps/web/app/[workspaceSlug]/(dashboard)/issues/[id]/page.tsx` 和 `packages/views/issues/components/issue-detail-route.tsx`：这个路由两种都接受，identifier 是规范写法。网页地址或 slug 还不知道时为 null |
-| `resumptions[]` | `{final_task_id, outcome, confirmed, local_ref}` |
+| `resumptions[]` | `{final_task_id, outcome, confirmed, local_ref, superseded}`；`get_task` 里还有 `files`（那一轮的文件，字段同 `result.files[]`），文件太多只列一部分时另有 `files_shown`，如 `40 of 220` |
 | `chain[]` | 只在 MCP `get_task` 里有：每次尝试的详情和最近 3 条消息摘要 |
 
 ### 3.4 `status_code`（设计稿 §5）
@@ -356,7 +356,7 @@ Multica 的 `agent_error.*` 都带前缀 `agent_error.`，没有单独的 `agent
 | 状态推导（`status_of`） | `runtime_offline_task_running`（stalled）、`commit_unverified`（needs_confirm）、`no_task_yet`、`queued`、`dispatched`、`may_auto_retry`、`task_active`、`unknown_status`、`active_task_<状态>`、`cancelled`、`completed_after_cancel`、`superseded`、`failed_record_only`、`not_terminal`、`launch_failed` |
 | 结论解析（`conclusion.py`），在 `result.failure.reason_code` 里不带前缀，在 `reason_code` 里带 `conclusion_` 前缀 | `no_attempt_result`、`line_too_long`、`invalid_json`、`unknown_schema_version`（0.4.1 起 1 和 2 都认；v2 只必填 `attempt_id`，`fencing_token` 和 `epoch` 可以省略，写了就必须是整数）、`missing_fields`、`invalid_field`、`no_sha`、`attempt_id_mismatch`；0.4.1 新增 `invalid_files`（`files` 不是最多 16 项的数组，或某项的 name、sha256、size 格式不对，或有重名） |
 | 产出文件（0.4.1），在 `result.files[].reason_code` 里；只要有一个文件被拒收，任务就是 `needs_confirm` / `artifact_rejected` | 比对阶段（不下载）：`name_has_path`（名字里有 `/`、`\`，或者就是 `.`、`..`）、`too_large`（超过 100 MiB）、`attachment_missing`、`attachment_wrong_task`（附件所在评论的 `source_task_id` 不是这个任务）、`uploader_not_agent`、`uploader_mismatch`（`uploader_id` 不是这个任务的 agent）、`size_mismatch`（Multica 记的 `size_bytes` 与声明不符）、`attachment_not_declared`（这个任务的评论上有附件，但不在 `files[]` 里）。下载阶段：`size_mismatch`、`sha256_mismatch`、`too_large`、`redirect_not_https`、`redirect_not_allowed`（跳到别的主机上的私网、回环或链路本地地址）、`redirect_without_location`、`too_many_redirects`、`download_http_<状态码>`、`download_failed`（临时失败连续 5 次）、`invalid_id`、`invalid_task_id` |
-| 交出失败（`launch.error`），`create_issue_` 或 `assign_` 加上 Multica 客户端码 | 客户端码：`multica_rest_unreachable`、`unauthorized`、`forbidden`、`duplicate_title`、`http_error`、`invalid_json`、`invalid_issue_response`、`invalid_id`、`response_too_large`；另有 `create_outcome_unknown`（建 issue 的请求发出后结果不明，后台记为失败、不重发） |
+| 交出失败（`launch.error`），`create_issue_` 或 `assign_` 加上 Multica 客户端码 | 客户端码：`multica_rest_unreachable`、`unauthorized`、`forbidden`、`duplicate_title`、`http_error`、`invalid_json`、`invalid_issue_response`、`invalid_id`、`response_too_large`；另有 `create_outcome_unknown`（后台在上传附件或建 issue 途中退出，或建 issue 的请求发出后结果不明：记为失败、不重发，先到 Multica 看 issue 有没有建出来）和 `launch_interrupted_before_issue`（0.7.0：交出的进程还活着，但上传附件时它的记录超过 2 分钟没有更新，被另一个进程判为中断；建 issue 的请求没有发出，可以直接重新交出） |
 
 ## 4. MCP 工具（设计稿 §11 清单）与 skill（设计稿 §10）
 
@@ -366,9 +366,9 @@ server `agent-space`，在 `app.json` 的 `mcpServers` 里声明：`python3 back
 |---|---|---|
 | `list_agents` | 实时读取，返回 `{agents[], runtimes[], capacity, links}`，结构与 board 相同（单测断言两边完全一致），包含新建 agent 的原生链接 | 排队 → `GET /api/agents` |
 | `launch_task(title, agent_id, description?, idempotency_key?, local_step_id?, bot_slug?, user_confirmed?)` | 交出一步，分两步走（conductor 裁定：交出会在 Multica 建 issue 并占用云上算力，不能只靠 Kiro Crew 的逐次审批卡，因为用户开了自动批准后那张卡就没有了）。**第一次不带 `user_confirmed`**：只返回 `user_confirmation_required` 和 `preview`，什么都不排队、不发送。`preview` 是 `{workspace_id, multica_url, signed_in_as, agent{id, name, known, model, runtime}, title, description, will_happen[], connection}`，`will_happen` 依次是 `record_locally`、`create_multica_issue`、`assign_to_agent`、`agent_runs_on_its_runtime`。Bot 把预览给用户看，用 `[OPTIONS:]` 让用户确认。**第二次带上同样的参数和 `user_confirmed: true`** 才真正交出，返回 `ref`、`link` 和任务卡片。两次调用的 `idempotency_key` 相同，所以重试也不会建第二个 issue。App 页面直接调用 `POST /api/launch` 时，成功的返回里也带 `ref`（等于 `correlation_id`）和 `link`，UI 交出后可以直接打开新任务 | 排队 → `POST /api/launch` |
-| `list_tasks(open_only?, limit?)` | 卡片列表加 `counts`，内容和 `GET /api/board` 的 `tasks` 相同（有单测断言） | 读缓存 |
-| `get_task(ref \| task_id \| issue_identifier)` | 一张卡片（带 `chain`）、`next` 建议；还没终态时附 `watch` 建议（不要循环轮询） | 读缓存 |
-| `list_needs_user()` | 等用户处理的事，让 Bot 主动提醒 | 读缓存 |
+| `list_tasks(open_only?, limit?, offset?)` | 卡片列表加 `counts`，内容和 `GET /api/board` 的 `tasks` 相同（有单测断言）；放不下时每张卡缩短，`shortened` 和 `not_listed` 写明少了什么。翻页按位置算，中途有任务变了就会漏，所以 `offset` 大于 0 的每一页都带 `page_note`：有变化就从 `offset=0` 重新列 | 读缓存 |
+| `get_task(ref \| task_id \| issue_identifier, history_offset?)` | 一张卡片（带 `chain`）、`next` 建议；还没终态时附 `watch` 建议（不要循环轮询）；轮次太多时先给最近几轮，更早的用 `history_offset` 看，一直能到第 1 轮；`shortened.shown` 写明每个字段给了多少 | 读缓存 |
+| `list_needs_user()` | 等用户处理的事，让 Bot 主动提醒；放不下时 `not_listed` 写明还有几件，用 `list_tasks(open_only=true)` 看 | 读缓存 |
 | `confirm_result(ref, local_ref, user_confirmed, final_task_id?)` | 用户接受结果后确认一次；第二次返回 `already_acked` | 排队 → `POST /api/resumptions/ack` |
 | `dismiss_task(ref, user_confirmed)` | 「不再处理」：只对 `failed` 任务生效，在本地记一笔（`dismissals` 表），不写 Multica。之后任务从 `needs_you` 移除，卡片留在「已结束」列，`dismissed: true`；重复调用返回 `already_dismissed`；对其他状态返回 `not_dismissable`。conductor 增补，不在设计稿 §11 的 8 个工具里 | 排队 → `POST /api/dismiss` |
 | `cancel_task(ref \| task_id, user_confirmed)` | 取消；只给 ref 时，从卡片的 `result.raw_ref.task_id` 找到对应任务 | 排队 → `POST /api/tasks/{id}/cancel` |

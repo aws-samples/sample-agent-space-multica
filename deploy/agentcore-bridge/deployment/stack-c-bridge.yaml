@@ -4,7 +4,7 @@
 # executor. Adapt it to your own needs; see ../HOW_IT_WORKS.md. Owner and environment tags come from the stack-level tags.
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
-  Agent Space for Multica AgentCore bridge host (stack C, reference template for V7; adapt it to your own needs): one EC2 instance whose UserData installs the
+  Agent Farm for Multica AgentCore bridge host (stack C, reference template for V7; adapt it to your own needs): one EC2 instance whose UserData installs the
   bridge bundle and starts `multica daemon` under systemd as device agentcore-<deployment>-rt-<purpose>.
   The dedicated runtime-owner PAT is read at run time from Secrets Manager. No inbound port; no SSM.
 

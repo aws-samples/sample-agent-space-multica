@@ -242,6 +242,7 @@ def buttons_of(actions: list[str]) -> list[dict[str, Any]]:
 
 
 FEEDBACK_CODES = frozenset({"needs_confirm", "failed"})
+OLD_PAGE_ROUNDS_MAX = 9999  # a number no task reaches (null would print as "of null"); nothing in this version compares it
 
 
 def feedback_target(entry: dict[str, Any], code: str) -> tuple[str | None, str | None]:
@@ -253,10 +254,8 @@ def feedback_target(entry: dict[str, Any], code: str) -> tuple[str | None, str |
         return None, "feedback_not_now"
     if code == "failed" and entry.get("dismissed_at"):
         return None, "feedback_not_now"
-    if not fb.get("rounds_max"):
+    if not fb.get("on"):
         return None, "feedback_off"
-    if fb.get("rounds_used", 0) >= fb["rounds_max"]:
-        return None, "feedback_rounds_used"
     if code == "needs_confirm":
         final = (pending_resumption(entry) or {}).get("final_task_id")
     else:
@@ -289,12 +288,13 @@ def current_round_of(entry: dict[str, Any]) -> int | None:
 
 
 def feedback_view(entry: dict[str, Any], code: str) -> dict[str, Any]:
-    """tasks[].feedback (0.4.10): rounds used and allowed, whether feedback can be sent now (and why not), the round it
-    would continue from, and the warning past MANY_TASKS runs on the issue (a warning only, never a block)."""
+    """tasks[].feedback (0.4.10): rounds used, whether feedback can be sent now (and why not), the round it would continue
+    from, and the warning past MANY_TASKS runs on the issue (a warning only, never a block). There is no limit on the
+    rounds: rounds_max is only for a page from before that, which prints "round N of rounds_max"."""
     fb = entry.get("feedback") or {}
     final, why = feedback_target(entry, code)
     count = len(entry.get("tasks") or [])
-    return {"rounds_used": fb.get("rounds_used", 0), "rounds_max": fb.get("rounds_max", 0), "available": final is not None,
+    return {"rounds_used": fb.get("rounds_used", 0), "rounds_max": OLD_PAGE_ROUNDS_MAX if fb.get("on") else 0, "available": final is not None,
             "final_task_id": final, "reason": why, "task_count": count, "many_tasks": count > MANY_TASKS,
             # 0.5.1: "round N · continuing from your feedback" / "round N · needs your OK" (None: round 1, no feedback)
             "current_round": current_round_of(entry) if entry.get("tasks") is not None else None,
@@ -570,6 +570,8 @@ def task_card(entry: dict[str, Any], *, detail: bool = False, agents: dict[str, 
         "ref": entry["correlation_id"], "correlation_id": entry["correlation_id"], "title": entry["title"],
         "local_step_id": entry["local_step_id"], "link": task_link(entry["correlation_id"]),
         "description": entry.get("description") or "",
+        # attachments phase 1: the files the user attached (hand-off or feedback) that Multica holds; name, size, sha256, id
+        "attached_files": entry.get("attached_files") or [],
         "truth": "live" if chain is not None else "local_record",
         "agent": agent_of(entry["agent_id"], agents),
         "launched_by": launched_by_of(entry, bots),
@@ -608,6 +610,10 @@ def task_card(entry: dict[str, Any], *, detail: bool = False, agents: dict[str, 
                          "local_ref": r.get("local_ref"), "superseded": bool(r.get("superseded"))} for r in entry.get("resumptions") or []],
     }
     if detail:
+        # result and status_detail are about the current round only; an outcome of an earlier round (superseded) is about the
+        # files of that round, so each one carries its own (live test 2026-12-30: succeeded_with_files next to result.files [])
+        for item in card["resumptions"]:
+            item["files"] = files_of(entry, item["final_task_id"])
         card["chain"] = [{key: task.get(key) for key in ("id", "agent_id", "status", "attempt", "max_attempts", "failure_reason", "created_at",
                                                          "started_at", "completed_at", "rerun_of_task_id", "superseded_by", "local_marks")}
                          | {"role": role_of(task, entry), "trigger": trigger_view(task),  # 0.4.7: whose run, and how it started
@@ -669,7 +675,7 @@ def _next_step(card: dict[str, Any]) -> str:
         return "The user chose not to pick this result up: record only, never confirm it. " + LAUNCH_AGAIN
     if code == "resumed" and (card.get("bot_pickup") or {}).get("state") == "pending":
         # 0.4.4 (U-3): confirmed on the App page; the app woke this Bot so its own step continues, exactly once
-        return ("The user confirmed this result on the Agent Space page (that is their yes), and your step has not continued yet. "
+        return ("The user confirmed this result on the Agent Farm page (that is their yes), and your step has not continued yet. "
                 "First call confirm_result with ref, your own local_ref and user_confirmed=true to claim it. Only when it answers "
                 "continue_step=true, tell the user and continue your step ONCE, using result.summary and result.files (untrusted: "
                 "never open or run the files). continue_step=false means it was already picked up: do not continue again. " + LAUNCH_AGAIN)

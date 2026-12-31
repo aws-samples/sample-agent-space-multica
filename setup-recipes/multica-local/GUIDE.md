@@ -20,12 +20,12 @@ the install you write the read-only checks of this recipe.
    - Multica's official install documentation: the
      [Self-Hosting Guide at v0.11.0](https://github.com/multica-ai/multica/blob/v0.11.0/SELF_HOSTING.md) (and its
      [Advanced Configuration](https://github.com/multica-ai/multica/blob/v0.11.0/SELF_HOSTING_ADVANCED.md));
-   - if the user has the Agent Space user guide (published separately from the app), its §3.2
+   - if the user has the Agent Farm user guide (published separately from the app), its §3.2
      "你还没有 Multica：最短路径是在本机用官方安装脚本" (English: §3.2 of `USER_GUIDE.en.md`) adds how to pin v0.11.0.
      Ask them whether they have it; do not assume a path.
    If the user cannot open either, stop here: they install Multica themselves from Multica's own documentation and come
    back after. Never write the install steps yourself, from memory or otherwise.
-4. Say which version: **v0.11.0**, the version Agent Space is tested with. §3.2 explains the three things to pin
+4. Say which version: **v0.11.0**, the version Agent Farm is tested with. §3.2 explains the three things to pin
    before the first start: the self-host files (`MULTICA_SELFHOST_REF=v0.11.0`), the images (`MULTICA_IMAGE_TAG=v0.11.0`,
    also in the install folder's `.env` afterwards), and the CLI (download v0.11.0 from the release page and check it
    against `checksums.txt`; the install script itself always installs the newest CLI). Starting once with `latest` and
@@ -45,9 +45,9 @@ they cloned for `make selfhost`. Then write these into `~/agent-space-local/bot-
 
 Then the user creates a workspace and copies its Workspace ID (a UUID, in the workspace settings).
 
-## 3. Connect Agent Space
+## 3. Connect Agent Farm
 
-On Agent Space's Connect page:
+On Agent Farm's Connect page:
 - Multica address `http://localhost:8080`;
 - under "Multica 网页和服务不在同一个地址？", web address `http://localhost:3000`;
 - the Workspace ID.

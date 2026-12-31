@@ -4,7 +4,9 @@
 
 Write surface is an explicit allowlist (red line S8: the app never writes issue status; 0.4.10, "continue with
 feedback": the one comment it may post is a top-level comment that starts with the single mention of the step's
-assigned agent the app builds itself, and carries no other @mention; see check_write).
+assigned agent the app builds itself, and carries no other @mention; see check_write). Attachments phase 1: one
+multipart upload of a file bound to nothing, then its id on the new issue or on that comment (and nothing else: no
+attachment read, no delete).
 Redirects are refused so the PAT is never forwarded to another origin. The one exception is the
 read-only attachment download (0.4.1): it follows a single https redirect and sends the PAT only
 back to Multica's own origin.
@@ -16,26 +18,35 @@ import ipaddress
 import json
 import os
 import re
+import secrets
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any, Callable, Iterator, NamedTuple
 
-MAX_RESPONSE_BYTES = 2 * 1024 * 1024
+# shortcut: an issue's comments and task runs come whole (Multica has no pages for them) and grow with every feedback round;
+# past this the sync fails with response_too_large, for every task. Read one issue apart if that is ever reached.
+MAX_RESPONSE_BYTES = 16 * 1024 * 1024
 TIMEOUT_S = 10.0
 ID_PATTERN = r"[0-9A-Za-z-]{1,64}"  # one Multica id shape for every module (0.4.4, K-4)
+ATTACHMENT_IDS_MAX = 5  # attachments phase 1: at most this many files per hand-off or feedback (the user's ruling)
 
 # (method, path regex, allowed body keys). Anything else raises before any network I/O.
 WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str], frozenset[str]], ...] = (
-    ("POST", re.compile(r"^/api/issues$"), frozenset({"title", "description"})),
+    # attachments phase 1: attachment_ids = files this app uploaded just before, for the new issue
+    ("POST", re.compile(r"^/api/issues$"), frozenset({"title", "description", "attachment_ids"})),
     ("PUT", re.compile(rf"^/api/issues/{ID_PATTERN}$"), frozenset({"assignee_type", "assignee_id"})),
     ("POST", re.compile(rf"^/api/tasks/{ID_PATTERN}/cancel$"), frozenset()),
     ("POST", re.compile(rf"^/api/tasks/{ID_PATTERN}/rerun$"), frozenset()),
     # web sign-in only: exchange the browser JWT for a short-lived PAT (same call `multica login` makes)
     ("POST", re.compile(r"^/api/tokens$"), frozenset({"name", "expires_in_days"})),
-    # 0.4.10 "continue with feedback": one top-level comment, content only (no parent_id, attachments or steer)
-    ("POST", re.compile(rf"^/api/issues/{ID_PATTERN}/comments$"), frozenset({"content"})),
+    # 0.4.10 "continue with feedback": one top-level comment (no parent_id or steer); attachments phase 1: plus the files
+    # this app uploaded just before, named again in the app's own reminder at the end of the content (check_write)
+    ("POST", re.compile(rf"^/api/issues/{ID_PATTERN}/comments$"), frozenset({"content", "attachment_ids"})),
+    # attachments phase 1: one multipart field, file. Never issue_id, comment_id, task_id or chat_session_id: the file is
+    # bound only by the issue or comment call that names it
+    ("POST", re.compile(r"^/api/upload-file$"), frozenset({"file"})),
 )
 PAT_DAYS = 30
 MENTION_RE = re.compile(r"mention://|(?:^|[\s(\[])@[A-Za-z0-9_][\w.-]*", re.MULTILINE)
@@ -55,16 +66,42 @@ FEEDBACK_REMINDER = (
     '`ATTEMPT-RESULT {{"schema_version":2,"attempt_id":"<this run\'s $MULTICA_TASK_ID>","files":[{{"name":"<file>",'
     '"sha256":"<sha256>","size":<bytes>}}]}}` (no files: "files":[]).'
 )
+#: attachments phase 1: after the reminder, when the comment carries files, the app lists them and how to fetch them (the
+#: agent's runtime does not download attachments by itself). One line per file: "- <attachment id> <file name>".
+FEEDBACK_FILES_HEAD = (
+    "\n(Agent Space) 这条评论附了文件。先用 `multica attachment download <附件 ID>` 把每个文件下载到工作目录，再处理：\n"
+    "(Agent Space) Files are attached to this comment. Download each into the workdir first with "
+    "`multica attachment download <attachment id>`:"
+)
+#: the characters a file name may carry here: what attachments.safe_name leaves (no newline, @, :, `, [, ], (, ), \, ", <, >)
+FILE_NAME_PATTERN = r"[^\n@:`\[\]()\\\"<>]{1,200}"
+_FILES_RE = rf"(?P<files>{re.escape(FEEDBACK_FILES_HEAD)}(?:\n- {ID_PATTERN} {FILE_NAME_PATTERN}){{1,{ATTACHMENT_IDS_MAX}}})?"
+_FILE_LINE_RE = re.compile(rf"^- ({ID_PATTERN}) ", re.MULTILINE)
 _REMINDER_PARTS = FEEDBACK_REMINDER.replace("{{", "{").replace("}}", "}").split("{previous}")
 FEEDBACK_REMINDER_RE = re.compile(rf"{re.escape(_REMINDER_PARTS[0])}({ID_PATTERN}){re.escape(_REMINDER_PARTS[1])}\1"
-                                  rf"{re.escape(_REMINDER_PARTS[2])}\Z")
+                                  rf"{re.escape(_REMINDER_PARTS[2])}{_FILES_RE}\Z")
 
 
-def feedback_reminder(previous_task_id: str) -> str:
-    """The app's delivery reminder that ends a feedback comment (0.5.1), naming the round it continues from."""
+def feedback_reminder(previous_task_id: str, files: list[tuple[str, str]] | tuple[()] = ()) -> str:
+    """The app's delivery reminder that ends a feedback comment (0.5.1), naming the round it continues from; with files
+    (attachment id, name), followed by the list of them and the download command (attachments phase 1)."""
     if not re.fullmatch(ID_PATTERN, previous_task_id or ""):
         raise InputError("invalid_task", "the round the feedback continues from is not a Multica id")
-    return FEEDBACK_REMINDER.format(previous=previous_task_id)
+    if len(files) > ATTACHMENT_IDS_MAX:
+        raise InputError("attachment_too_many", f"at most {ATTACHMENT_IDS_MAX} files at once")
+    for attachment_id, name in files:
+        if not re.fullmatch(ID_PATTERN, attachment_id or "") or not re.fullmatch(FILE_NAME_PATTERN, name or ""):
+            raise InputError("attachment_name_invalid", "an attachment id or file name has an unexpected shape")
+    listing = FEEDBACK_FILES_HEAD + "".join(f"\n- {attachment_id} {name}" for attachment_id, name in files) if files else ""
+    return FEEDBACK_REMINDER.format(previous=previous_task_id) + listing
+
+
+def _check_attachment_ids(value: Any) -> list[str]:
+    if not isinstance(value, list) or not 1 <= len(value) <= ATTACHMENT_IDS_MAX or len(set(value)) != len(value):
+        raise ForbiddenWrite(f"attachment_ids must be 1-{ATTACHMENT_IDS_MAX} distinct Multica ids")
+    if not all(isinstance(item, str) and re.fullmatch(ID_PATTERN, item) for item in value):
+        raise ForbiddenWrite("attachment_ids must be Multica ids")
+    return value
 
 
 def feedback_words(content: str) -> str:
@@ -130,6 +167,7 @@ def check_write(method: str, path: str, body: dict[str, Any] | None) -> None:
             extra = keys - allowed_keys
             if extra:
                 raise ForbiddenWrite(f"body keys not allowed for {method} {path}: {sorted(extra)}")
+            attached = _check_attachment_ids((body or {})["attachment_ids"]) if "attachment_ids" in keys else []
             if COMMENT_PATH_RE.fullmatch(path):
                 # the one comment the app writes: the app's own mention of the assigned agent, then the user's words
                 content = (body or {}).get("content")
@@ -141,6 +179,9 @@ def check_write(method: str, path: str, body: dict[str, Any] | None) -> None:
                 problem = feedback_text_problem(words[:tail.start()] if tail else words)
                 if problem:
                     raise ForbiddenWrite(f"comment text refused: {problem}")
+                listed = _FILE_LINE_RE.findall(tail.group("files") or "") if tail else []
+                if listed != attached:  # the files the comment carries are exactly the ones its reminder names, in order
+                    raise ForbiddenWrite("attachment_ids must match the files the app's reminder lists")
                 return
             for value in (body or {}).values():
                 if isinstance(value, str) and MENTION_RE.search(value):
@@ -261,8 +302,12 @@ def unreachable_kind(exc: BaseException) -> str:
 def _urllib_transport(method: str, url: str, headers: dict[str, str], body: bytes | None) -> tuple[int, bytes]:
     opener = urllib.request.build_opener(_NoRedirect())
     request = urllib.request.Request(url, data=body, method=method, headers=headers)
+    # The timeout covers each step on its own, not the request: connecting, sending the whole body (sendall, Python >= 3.5),
+    # and each read of the answer. So one upload can take longer than this number.
+    # shortcut: a file upload gets 1 s more per 256 KiB (20 MiB: about 90 s); make it a setting if slower links need more
+    timeout = TIMEOUT_S + len(body or b"") / (256 * 1024)
     try:
-        with opener.open(request, timeout=TIMEOUT_S) as response:
+        with opener.open(request, timeout=timeout) as response:
             return response.status, response.read(MAX_RESPONSE_BYTES + 1)
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read(64 * 1024) if exc.fp else b""
@@ -282,14 +327,26 @@ class MulticaClient:
     def __repr__(self) -> str:  # never leak the PAT through logs
         return f"MulticaClient({self.base_url!r}, workspace={self.workspace_id!r})"
 
-    def _call(self, method: str, path: str, body: dict[str, Any] | None = None, *, allow: tuple[int, ...] = ()) -> tuple[int, Any]:
+    @property
+    def connection_key(self) -> str:
+        """Tells this connection (address, workspace, token) from another without holding the PAT: a digest, for keys in memory."""
+        return hashlib.sha256(json.dumps([self.base_url, self.workspace_id, self._pat]).encode("utf-8")).hexdigest()
+
+    def _call(self, method: str, path: str, body: dict[str, Any] | None = None, *, allow: tuple[int, ...] = (),
+              payload: tuple[str, bytes] | None = None) -> tuple[int, Any]:
+        """payload: (content type, bytes) sent instead of body as JSON (the multipart upload); body is still what
+        check_write judges, so a payload goes with the upload route only."""
         if method != "GET":
             check_write(method, path, body)
+        if payload is not None and (method, path) != ("POST", "/api/upload-file"):
+            raise ForbiddenWrite("a raw payload is only sent to POST /api/upload-file")
         headers = {"Authorization": f"Bearer {self._pat}", "Accept": "application/json"}
         if self.workspace_id:
             headers["X-Workspace-ID"] = self.workspace_id
         data = None
-        if body is not None:
+        if payload is not None:
+            headers["Content-Type"], data = payload
+        elif body is not None:
             data = json.dumps(body).encode("utf-8")
             headers["Content-Type"] = "application/json"
         status, raw = self._transport(method, self.base_url + path, headers, data)
@@ -419,8 +476,31 @@ class MulticaClient:
         return {"size": size, "sha256": digest.hexdigest()}
 
     # --- allowlisted writes ----------------------------------------------------------
-    def create_issue(self, title: str, description: str) -> dict[str, Any]:
-        status, body = self._call("POST", "/api/issues", {"title": title, "description": description}, allow=(409,))
+    def upload_file(self, name: str, data: bytes, content_type: str) -> dict[str, Any]:
+        """POST /api/upload-file (attachments phase 1): one multipart field, file, bound to nothing yet. Returns
+        {id, markdown_url}; the caller binds it by naming the id when it creates the issue or posts the comment."""
+        boundary = "AgentSpace" + secrets.token_hex(16)
+        while boundary.encode() in data:
+            boundary = "AgentSpace" + secrets.token_hex(16)
+        if not re.fullmatch(r"[\w.+-]{1,100}/[\w.+-]{1,100}", content_type or ""):
+            raise InputError("attachment_type_not_allowed", "unexpected content type")
+        head = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\n'
+                f"Content-Type: {content_type}\r\n\r\n").encode("utf-8")
+        payload = head + data + f"\r\n--{boundary}--\r\n".encode()
+        _, body = self._call("POST", "/api/upload-file", {"file": name}, payload=(f"multipart/form-data; boundary={boundary}", payload))
+        attachment_id = body.get("id") if isinstance(body, dict) else None
+        url = body.get("markdown_url") if isinstance(body, dict) else None
+        if not isinstance(attachment_id, str) or not re.fullmatch(ID_PATTERN, attachment_id):
+            raise MulticaError("invalid_upload_response")
+        if not isinstance(url, str) or not re.fullmatch(r"[^\s()<>\[\]]{1,2048}", url):
+            raise MulticaError("invalid_upload_response")
+        return {"id": attachment_id, "markdown_url": url}
+
+    def create_issue(self, title: str, description: str, attachment_ids: list[str] | tuple[()] = ()) -> dict[str, Any]:
+        sent: dict[str, Any] = {"title": title, "description": description}
+        if attachment_ids:  # left out when there are none, so a hand-off without files sends exactly what it always did
+            sent["attachment_ids"] = list(attachment_ids)
+        status, body = self._call("POST", "/api/issues", sent, allow=(409,))
         if status == 409:
             # live v0.11.0: an issue with the same title already exists (w2 APP-0.2.1.md). No issue was
             # created; the app does not send allow_duplicate, so the user picks a new title.
@@ -441,10 +521,14 @@ class MulticaClient:
         _, body = self._call("POST", f"/api/tasks/{_q(task_id)}/rerun", {})
         return body if isinstance(body, dict) else {}
 
-    def post_feedback(self, issue_id: str, content: str) -> dict[str, Any]:
-        """POST /api/issues/{id}/comments with content only (check_write holds the shape). Returns the comment with
-        trigger_outcomes (Multica v0.11.0 comment.go: one per explicit @agent: queued | coalesced | deferred | blocked)."""
-        _, body = self._call("POST", f"/api/issues/{_q(issue_id)}/comments", {"content": content})
+    def post_feedback(self, issue_id: str, content: str, attachment_ids: list[str] | tuple[()] = ()) -> dict[str, Any]:
+        """POST /api/issues/{id}/comments with content, plus attachment_ids when files go with it (check_write holds the
+        shape). Returns the comment with trigger_outcomes (Multica v0.11.0 comment.go: one per explicit @agent: queued |
+        coalesced | deferred | blocked)."""
+        sent: dict[str, Any] = {"content": content}
+        if attachment_ids:
+            sent["attachment_ids"] = list(attachment_ids)
+        _, body = self._call("POST", f"/api/issues/{_q(issue_id)}/comments", sent)
         if not isinstance(body, dict) or not isinstance(body.get("id"), str):
             raise MulticaError("invalid_comment_response")
         return body

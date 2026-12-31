@@ -27,6 +27,7 @@ from kiro_crew.apps.proxy_auth import (  # noqa: E402
 )
 
 import agent_tools  # noqa: E402
+import attachments  # noqa: E402
 import credentials  # noqa: E402
 import runtime  # noqa: E402
 import bot_records  # noqa: E402
@@ -44,6 +45,7 @@ _TASK_ROUTE = re.compile(rf"^/api/tasks/({ID_PATTERN})/(cancel|rerun)$")
 #: 0.5.1: the words of the feedback that started a run, read from Multica on request (never stored); GET only
 _FEEDBACK_TEXT_ROUTE = re.compile(rf"^/api/tasks/({ID_PATTERN})/feedback$")
 _ARTIFACT_ROUTE = re.compile(rf"^/api/artifacts/({ID_PATTERN})/([^/?#]{{1,800}})$")
+STAGE_ROUTE = "/api/files/stage"  # attachments phase 1: POST ?name=<file name>, body = the file's bytes
 WEB_LOGIN = WebLogin(DATA_DIR, on_success=_WAKE.set)
 BOT_RECORDS = bot_records.BotRecords()
 
@@ -127,6 +129,10 @@ def sync_pass(reason: str) -> None:
         runtime.sync_once(BRIDGE, DATA_DIR, HOLDER, reason)
     except Exception as exc:  # keep the loop alive; the error is visible in last_sync
         BRIDGE.store.kv_set("last_sync", {"ok": False, "error": f"internal_{type(exc).__name__}", "at": None})
+    try:
+        attachments.cleanup(BRIDGE.store)  # attachments phase 1: staged files past their 24 hours
+    except Exception as exc:  # noqa: BLE001 - never stops the loop
+        bot_records.record_error(BRIDGE.store, "staged_cleanup", exc)
     side_path()
 
 
@@ -235,7 +241,8 @@ def route(method: str, target: str, body: dict[str, Any], *, queued: bool = Fals
         result = BRIDGE.launch(require_client(), idempotency_key=str(body.get("idempotency_key") or ""),
                                local_step_id=str(body.get("local_step_id") or ""), title=str(body.get("title") or ""),
                                description=str(body.get("description") or ""), agent_id=str(body.get("agent_id") or ""),
-                               parent_ref=str(body.get("parent_ref") or ""), flow_title=str(body.get("flow_title") or ""))
+                               parent_ref=str(body.get("parent_ref") or ""), flow_title=str(body.get("flow_title") or ""),
+                               stage_ids=body.get("stage_ids"), stage_owner=_stage_owner(queued))
         _WAKE.set()
         if result.get("correlation_id"):
             _audit_consent("launch", caller, result["correlation_id"])
@@ -252,7 +259,7 @@ def route(method: str, target: str, body: dict[str, Any], *, queued: bool = Fals
         _WAKE.set()  # the loop re-reads the interval right away
         return agent_tools.settings_view(BRIDGE.store)
     if target == "/api/feedback":
-        result = feedback(body)
+        result = feedback(body, queued)
         _audit_consent("feedback", caller, result["ref"], result["final_task_id"])
         _WAKE.set()  # follow the next round right away
         return result
@@ -292,7 +299,7 @@ def dismiss(body: dict[str, Any]) -> dict[str, Any]:
     return BRIDGE.dismiss(ref)
 
 
-def feedback(body: dict[str, Any]) -> dict[str, Any]:
+def feedback(body: dict[str, Any], queued: bool = False) -> dict[str, Any]:
     """「提意见继续」 (0.4.10): the user's own words to the step's assigned agent, as a top-level comment posted with the user's
     PAT (the same client and token as every other write). user_confirmed is checked by route(). Only a result waiting for
     confirmation, or a failure not let go, takes feedback (agent_tools.feedback_target); the round must be the one the card
@@ -311,8 +318,22 @@ def feedback(body: dict[str, Any]) -> dict[str, Any]:
     name = next((a.get("name") or "" for a in board()["agents"] if a.get("id") == entry["agent_id"]), "")
     text = body.get("text")
     result = BRIDGE.feedback(require_client(), ref, final, text if isinstance(text, str) else "", agent_name=name,
-                             rounds_max=agent_tools.feedback_rounds(BRIDGE.store))
+                             enabled=agent_tools.feedback_rounds(BRIDGE.store) > 0, stage_ids=body.get("stage_ids"),
+                             stage_owner=_stage_owner(queued))
     return {**result, "ref": ref, "final_task_id": final}
+
+
+def _stage_owner(queued: bool) -> str:
+    """Attachments phase 1: the page uses only files the page staged, a Bot's request only files a Bot staged."""
+    return "bot:" if queued else "page"
+
+
+def stage_file(query: str, raw: bytes) -> dict[str, Any]:
+    """POST /api/files/stage?name=<file name> (attachments phase 1): the raw bytes of one file, kept in the app data
+    directory until a hand-off or feedback the user confirms takes it. Nothing goes to Multica here, so it needs no
+    user_confirmed. Answers {stage_id, name, size, sha256}: never a path, a token or a Multica address."""
+    names = urllib.parse.parse_qs(query).get("name") or [""]
+    return attachments.stage(BRIDGE.store, names[0], [raw], owner="page")
 
 
 def perform_queued(method: str, target: str, body: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
@@ -348,7 +369,7 @@ def request_loop() -> None:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "AgentSpaceMultica/0.6.2"
+    server_version = "AgentSpaceMultica/0.7.0"
     sys_version = ""
 
     def log_message(self, _format: str, *_args: object) -> None:
@@ -366,7 +387,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(encoded)
 
-    def _read_body(self) -> bytes | None:
+    def _read_body(self, limit: int = MAX_REQUEST_BYTES, too_large: str = "request_too_large") -> bytes | None:
         if self.headers.get("Transfer-Encoding"):
             self._send(400, {"error": "transfer_encoding_unsupported"})
             return None
@@ -375,8 +396,8 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             self._send(400, {"error": "invalid_request_length"})
             return None
-        if length < 0 or length > MAX_REQUEST_BYTES:
-            self._send(413, {"error": "request_too_large"})
+        if length < 0 or length > limit:
+            self._send(413, {"error": too_large})
             return None
         return self.rfile.read(length) if length else b""
 
@@ -385,7 +406,12 @@ class Handler(BaseHTTPRequestHandler):
         if self.command == "GET" and target == "/health":
             self._send(200, {"ok": True})
             return
-        raw = self._read_body()
+        path, _, query = target.partition("?")
+        staging = self.command == "POST" and path == STAGE_ROUTE
+        # attachments phase 1: the one route with a larger body, the raw bytes of one file. shortcut: read whole (at most
+        # 20 MiB) because the gateway's signature covers the body's sha256 and must be checked before anything is kept;
+        # the gateway itself holds the same body in memory. Stream to disk with a running hash if the cap ever grows.
+        raw = self._read_body(attachments.MAX_FILE_BYTES, "attachment_too_large") if staging else self._read_body()
         if raw is None:
             return
         if not verify_proxy_request_v2(self.headers.get(PROXY_V2_HEADER, ""), self.headers.get(PROXY_NONCE_HEADER, ""),
@@ -394,6 +420,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         artifact = _ARTIFACT_ROUTE.fullmatch(target) if self.command == "GET" else None
         try:
+            if staging:
+                self._send(200, stage_file(query, raw))
+                return
             if artifact:
                 self._send_file(BRIDGE.artifact_file(artifact.group(1), urllib.parse.unquote(artifact.group(2))))
                 return

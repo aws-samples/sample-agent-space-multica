@@ -1,6 +1,6 @@
 # Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 # SPDX-License-Identifier: MIT-0
-"""Push each Bot's Agent Space task digest onto that Bot's Dashboard (App Kit "Member records").
+"""Push each Bot's Agent Farm task digest onto that Bot's Dashboard (App Kit "Member records").
 
 POST {KIROCREW_GATEWAY_ORIGIN}/api/member-records/{slug} with the app token; the gateway
 stores it under ``agent_space_multica__tasks`` in the Bot's ``custom`` fold, which a page
@@ -51,7 +51,7 @@ NOTE_BODY = {
     "decide_failed": {"zh-CN": "失败：看原因后决定重跑、交新任务或不再处理",
                       "en": "Failed: check the reason, then rerun, hand off a new task, or let it go"},
     "reconnect": {"zh-CN": "连不上 Multica：检查连接或重新登录", "en": "Multica is unreachable: check the connection or sign in again"},
-    "setup": {"zh-CN": "尚未配置：打开 Agent Space，填写 Multica 地址并登录", "en": "Not set up yet: open Agent Space, enter your Multica address and sign in"},
+    "setup": {"zh-CN": "尚未配置：打开 Agent Farm，填写 Multica 地址并登录", "en": "Not set up yet: open Agent Farm, enter your Multica address and sign in"},
 }
 
 
@@ -216,7 +216,7 @@ class BotRecords:
             if key in notified:
                 continue
             link = agent_tools.task_link(item["task_ref"]) if item["task_ref"] else agent_tools.APP_ROUTE
-            status = self._post("/api/notifications/push", {"channel": NOTIFY_CHANNEL, "title": item["title"] or "Agent Space",
+            status = self._post("/api/notifications/push", {"channel": NOTIFY_CHANNEL, "title": item["title"] or "Agent Farm",
                                                             "body": NOTE_BODY[note_kind(item)][language], "url": link, "group_key": key[:120]})
             outcome["notified"][key] = status
             if status == 200:

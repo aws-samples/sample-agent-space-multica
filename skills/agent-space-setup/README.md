@@ -4,7 +4,7 @@
 
 > **仅用于演示和评估，不适用于生产环境。** 它搭出来的是示例环境，请在非生产账号里使用，使用前自行审阅、测试生成的脚本。
 
-这个 skill 随 Agent Space 一起安装。它让 Kiro Crew 里的 agent 用对话帮你在**你自己的 AWS 账号**里搭好 Agent Space 需要的东西：
+这个 skill 随 Agent Farm 一起安装。它让 Kiro Crew 里的 agent 用对话帮你在**你自己的 AWS 账号**里搭好 Agent Farm 需要的东西：
 
 | 流程 | 建出什么 |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 怎么用
 
-- 在 Agent Space 里点「让 AI 帮我搭」：
+- 在 Agent Farm 里点「让 AI 帮我搭」：
   - 连接页「还没有 Multica？」卡片上有这个按钮；
   - Agents 页「准备运行时」里，选了云上 runner 或 AgentCore 之后也有。
 - 点了之后会新开一个 Kiro Crew 对话，消息已经填好，你自己按发送。

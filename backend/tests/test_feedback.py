@@ -11,13 +11,16 @@ import io
 import json
 import sys
 import threading
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import agent_tools  # noqa: E402
-from multica_client import ForbiddenWrite, MulticaError, check_write, feedback_mention, feedback_reminder, feedback_words  # noqa: E402
+from multica_client import ForbiddenWrite, MulticaClient, MulticaError, check_write, feedback_mention, feedback_reminder, feedback_words  # noqa: E402
+from test_artifacts import DECK, DECK_FILE, attachment, deliver, url  # noqa: E402
 from test_bridge import AGENT  # noqa: E402
 from test_live_findings import Harness, v2_line  # noqa: E402
 
@@ -96,7 +99,7 @@ class Feedback(FeedbackBase):
         card = self.code(ref)
         first = card["feedback"]["final_task_id"]
         self.assertEqual(card["actions"][:3], ["confirm_result", "add_feedback", "launch_again"])
-        self.assertEqual((card["feedback"]["rounds_used"], card["feedback"]["rounds_max"], card["feedback"]["available"]), (0, 3, True))
+        self.assertEqual((card["feedback"]["rounds_used"], card["feedback"]["available"]), (0, True))
         out = self.send(ref, final_task_id=first)
         self.assertEqual((out["outcome"], out["rounds_used"]), ("queued", 1))
         [sent] = comment_writes(self.fake)
@@ -134,7 +137,7 @@ class Feedback(FeedbackBase):
         self.next_round(ref, status="failed")
         card = self.code(ref)
         self.assertEqual(card["status_code"], "failed")
-        self.assertIn("add_feedback", card["actions"])  # a failure takes feedback too (rounds left)
+        self.assertIn("add_feedback", card["actions"])  # a failure takes feedback too
 
     # --- refused before any write ---------------------------------------------------------------------------------
     def test_refusals_send_nothing(self):
@@ -157,22 +160,39 @@ class Feedback(FeedbackBase):
         self.assertEqual(busy.exception.code, "feedback_agent_busy")
         self.assertEqual(comment_writes(self.fake), [])
 
-    def test_rounds_limit_and_off(self):
+    def test_off_and_on_again(self):
         ref = self.delivered()
-        self.server.route("POST", "/api/settings", {"feedback_rounds": 0})
-        self.assertEqual(self.code(ref)["feedback"]["reason"], "feedback_off")
+        off_view = self.server.route("POST", "/api/settings", {"feedback_rounds": 0})
+        self.assertEqual((off_view["feedback_rounds"], self.board()["connection"]["feedback_rounds"]), (0, 0))
+        self.assertEqual((self.code(ref)["feedback"]["reason"], self.code(ref)["feedback"]["rounds_max"]), ("feedback_off", 0))
         self.assertNotIn("add_feedback", self.code(ref)["actions"])
         with self.assertRaises(ValueError) as off:
             self.send(ref)
         self.assertEqual(off.exception.code, "feedback_off")
-        self.server.route("POST", "/api/settings", {"feedback_rounds": 1})
+        self.server.route("POST", "/api/settings", {"feedback_rounds": 1})  # an older page's "1 round": on, and no limit
         self.assertEqual(self.server.route("GET", "/api/settings", {})["sync_interval_s"], 30)  # the interval is untouched
         self.send(ref)
         self.next_round(ref)
         card = self.code(ref)
-        self.assertEqual((card["feedback"]["available"], card["feedback"]["reason"]), (False, "feedback_rounds_used"))
-        with self.assertRaises(ValueError):
-            self.server.route("POST", "/api/settings", {"feedback_rounds": 11})
+        self.assertEqual((card["feedback"]["available"], card["feedback"]["reason"]), (True, None))
+        for refused in (11, -1, True, "3", None):
+            with self.assertRaises(ValueError, msg=repr(refused)) as invalid:
+                self.server.route("POST", "/api/settings", {"feedback_rounds": refused})
+            self.assertEqual(invalid.exception.code, "invalid_feedback_rounds")
+
+    def test_settings_saved_before_no_limit_keep_working(self):
+        """Only a saved 0 is off. A saved number of rounds, nothing at all or something unreadable is on, without a limit."""
+        for saved, on in ((None, True), ({}, True), ({"sync_interval_s": 60}, True), ({"feedback_rounds": 0}, False), ({"feedback_rounds": 1}, True),
+                          ({"feedback_rounds": 3}, True), ({"feedback_rounds": 10}, True), ({"feedback_rounds": 99}, True),
+                          ({"feedback_rounds": "x"}, True), ({"feedback_rounds": None}, True), ({"feedback_rounds": False}, True)):
+            self.store.kv_set("settings", saved)
+            view = self.server.route("GET", "/api/settings", {})
+            self.assertEqual(view["feedback_rounds"] > 0, on, saved)
+            # an older page lists 0 to max_feedback_rounds and selects feedback_rounds: always one of its choices
+            self.assertIn(view["feedback_rounds"], range(view["max_feedback_rounds"] + 1), saved)
+            # an older MCP process or backend reading the same file takes 0-10
+            self.assertEqual(self.server.route("POST", "/api/settings", {"feedback_rounds": view["feedback_rounds"]})["feedback_rounds"], view["feedback_rounds"])
+            self.assertIn(self.store.kv_get("settings")["feedback_rounds"], range(11), saved)
 
     def test_running_and_abandoned_take_no_feedback(self):
         ref = self.launch()["ref"]
@@ -217,11 +237,13 @@ class Feedback(FeedbackBase):
         self.assertEqual(preview["error"], "user_confirmation_required")
         self.assertEqual(preview["preview"]["will_happen"], ["post_comment_as_you", "mention_assignee", "new_run_costs_model_calls",
                                                              "current_result_retired", "comment_cannot_be_unsent"])
-        self.assertEqual((preview["preview"]["to_agent"], preview["preview"]["rounds_max"]), ("coder", 3))
+        self.assertEqual((preview["preview"]["to_agent"], preview["preview"]["next_round"]), ("coder", 2))
+        self.assertNotIn("rounds_max", preview["preview"])  # no total to tell the user
         self.assertEqual(comment_writes(self.fake), [])
-        blocked = self.call("add_feedback", ref=ref, text="ask @someone", user_confirmed=True)
-        self.assertEqual(blocked["error"], "mention_not_allowed")
-        sent = self.call("add_feedback", ref=ref, text="Make it shorter.", user_confirmed=True)
+        final = preview["preview"]["final_task_id"]
+        blocked = self.call("add_feedback", ref=ref, text="ask @someone", final_task_id=final, user_confirmed=True)
+        self.assertEqual((blocked["error"], blocked["preview"]["final_task_id"]), ("mention_not_allowed", None))  # nothing to agree to
+        sent = self.call("add_feedback", ref=ref, text="Make it shorter.", final_task_id=final, user_confirmed=True)
         self.assertTrue(sent["ok"], sent)
         self.assertNotIn("continue_step", sent)
         self.assertEqual(len(comment_writes(self.fake)), 1)
@@ -292,6 +314,217 @@ class Feedback(FeedbackBase):
         self.assertNotIn(words, json.dumps(self.rows("agent_requests")))
         self.assertEqual(self.rows("feedbacks"), [])
         self.assertEqual(self.send(ref)["rounds_used"], 1)  # the round takes feedback again
+
+
+class ManyRounds(FeedbackBase):
+    """No limit on the rounds: the same task goes back with feedback again and again; only the newest round is picked up."""
+
+    @staticmethod
+    def round_id(n: int) -> str:
+        return f"000000{n:02x}-0000-4000-8000-0000000000aa"
+
+    def deliver_round(self, n: int, *, status: str = "completed") -> str:
+        """Multica runs round n from the newest feedback comment, which then shows among the issue's comments."""
+        comment = max(self.rows("feedbacks"), key=lambda row: row["at"])["comment_id"]
+        sent = comment_writes(self.fake)[-1]
+        self.fake.comments.append({"id": comment, "content": sent["content"], "created_at": f"2026-11-19T{8 + n:02d}:00:00Z"})
+        task_id = self.round_id(n)
+        self.fake.task_runs.append({**copy.deepcopy(self.fake.task_runs[0]), "id": task_id, "status": status, "trigger_comment_id": comment,
+                                    "created_at": f"2026-11-19T{8 + n:02d}:00:01Z", "started_at": f"2026-11-19T{8 + n:02d}:00:01Z",
+                                    "completed_at": f"2026-11-19T{8 + n:02d}:01:00Z", "attempt": n,
+                                    "failure_reason": "agent_error" if status == "failed" else None,
+                                    "result": {"output": f"Version {n}.\n{v2_line(task_id)}"} if status == "completed" else None})
+        self.sync()
+        return task_id
+
+    def run_rounds(self, last: int, *, failed: tuple[int, ...] = ()) -> tuple[str, list[str]]:
+        """Rounds 2 to last, each started by feedback on the round before it; returns the ref and every round's task id."""
+        ref = self.delivered()
+        ids = [self.code(ref)["feedback"]["final_task_id"]]
+        for n in range(2, last + 1):
+            card = self.code(ref)
+            self.assertEqual((card["feedback"]["available"], card["feedback"]["reason"]), (True, None), f"before round {n}")
+            self.assertIn("add_feedback", card["actions"], n)
+            self.assertLess(card["feedback"]["rounds_used"], card["feedback"]["rounds_max"])  # an older page or reader: never used up
+            self.assertEqual(self.send(ref, f"Change number {n}.", final_task_id=ids[-1])["rounds_used"], n - 1)
+            with self.assertRaises(ValueError) as twice:  # still one piece of feedback at a time
+                self.send(ref, "And one more thing.")
+            self.assertIn(twice.exception.code, ("feedback_not_now", "feedback_already_sent"))
+            ids.append(self.deliver_round(n, status="failed" if n in failed else "completed"))
+        self.assertEqual(len(comment_writes(self.fake)), last - 1)
+        return ref, ids
+
+    def assert_only_the_last_is_picked_up(self, ref: str, ids: list[str]) -> None:
+        card = self.code(ref)
+        self.assertEqual((card["status_code"], card["feedback"]["current_round"]), ("needs_confirm", len(ids)))
+        self.assertEqual(card["needs_user"][0]["final_task_id"], ids[-1])
+        self.assertEqual(card["result"]["summary"], f"Version {len(ids)}.")
+        self.assertEqual([a["feedback_round"] for a in card["attempts"]], [None, *range(2, len(ids) + 1)])
+        self.assertEqual(card["feedback"]["retired_task_ids"], ids[:-1])
+        for old in ids[:-1]:
+            with self.assertRaises((ValueError, LookupError), msg=old):
+                self.server.BRIDGE.ack_resumption(ref, old, "manual:x")
+        acked = self.server.route("POST", "/api/resumptions/ack", {"correlation_id": ref, "final_task_id": ids[-1], "local_ref": "manual:ok", "user_confirmed": True})
+        self.assertFalse(acked["already_acked"])
+        self.assertEqual(self.code(ref)["status_code"], "resumed")
+
+    def test_round_4_is_sent_and_picked_up(self):
+        self.store.kv_set("settings", {"feedback_rounds": 3})  # saved when 3 was the limit
+        self.assert_only_the_last_is_picked_up(*self.run_rounds(4))
+
+    def test_round_12_is_sent_and_picked_up_after_failed_rounds_too(self):
+        self.assert_only_the_last_is_picked_up(*self.run_rounds(12, failed=(3, 7)))
+
+    def test_past_20_runs_it_warns_and_still_sends(self):
+        ref, ids = self.run_rounds(13)
+        extra = [{**copy.deepcopy(self.fake.task_runs[0]), "id": f"000000{n:02x}-0000-4000-8000-0000000000bb", "agent_id": "0000002a-0000-4000-8000-00000000002a"}
+                 for n in range(9)]  # another agent's runs count for the warning too
+        self.send(ref)
+        self.fake.task_runs.extend(extra)
+        ids.append(self.deliver_round(14))
+        card = self.code(ref)
+        self.assertEqual((card["feedback"]["task_count"], card["feedback"]["many_tasks"], card["feedback"]["available"]), (23, True, True))
+        self.assertEqual(self.send(ref)["rounds_used"], 14)
+
+    def test_a_bot_sends_round_12_after_a_preview(self):
+        ref, _ = self.run_rounds(11)
+        preview = self.call("add_feedback", ref=ref, text="Once more.")
+        self.assertEqual((preview["error"], preview["preview"]["next_round"], preview["preview"]["blocked_reason"]), ("user_confirmation_required", 12, None))
+        self.assertTrue(self.call("add_feedback", ref=ref, text="Once more.", final_task_id=preview["preview"]["final_task_id"], user_confirmed=True)["ok"])
+
+    def test_a_bots_yes_covers_only_the_round_its_preview_showed(self):
+        """PR #66 review S-6: with no limit on the rounds, a repeated confirmed call must not start another round."""
+        ref = self.delivered()
+        words = {"ref": ref, "text": "继续"}
+        first = self.call("add_feedback", **words)["preview"]["final_task_id"]
+
+        def refused(code: str, **args) -> None:
+            before = len(comment_writes(self.fake))
+            out = self.call("add_feedback", **words, user_confirmed=True, **args)
+            self.assertEqual((out["ok"], out["error"]), (False, code), args)
+            self.assertIn("Nothing was sent", out["hint"])
+            self.assertIn("without user_confirmed", out["hint"])  # how to go on: a new preview
+            self.assertNotIn(first, json.dumps(out))  # no id to retry with in the refusal itself
+            self.assertEqual(len(comment_writes(self.fake)), before)
+
+        refused("final_task_id_required")
+        refused("final_task_id_required", final_task_id="")
+        refused("feedback_stale", final_task_id="0000000e-0000-4000-8000-00000000000e")
+        self.assertTrue(self.call("add_feedback", **words, final_task_id=first, user_confirmed=True)["ok"])
+        self.assertEqual(self.call("add_feedback", **words, final_task_id=first, user_confirmed=True)["error"], "feedback_not_now")
+        self.deliver_round(2)
+        refused("feedback_stale", final_task_id=first)  # the same call again, one round later
+        refused("final_task_id_required")
+        second = self.call("add_feedback", **words)["preview"]  # the same words after a new preview
+        self.assertEqual((second["final_task_id"], second["next_round"]), (self.round_id(2), 3))
+        self.assertTrue(self.call("add_feedback", **words, final_task_id=second["final_task_id"], user_confirmed=True)["ok"])
+        self.assertEqual(len(comment_writes(self.fake)), 2)
+
+    def test_the_backends_own_stale_answer_also_says_to_preview_again(self):
+        """PR #66 second review R2-1: the task moved on after the MCP check, before the backend ran the queued request."""
+        ref = self.delivered()
+        words = {"ref": ref, "text": "继续"}
+        final = self.call("add_feedback", **words)["preview"]["final_task_id"]
+        with mock.patch.object(self.tools, "_queued", return_value={"ok": False, "error": "feedback_stale", "detail": "the task moved on"}):
+            out = self.call("add_feedback", **words, final_task_id=final, user_confirmed=True)
+        self.assertEqual((out["ok"], out["error"]), (False, "feedback_stale"))
+        self.assertIn("Nothing was sent", out["hint"])
+        self.assertIn("without user_confirmed, show the user the new preview", out["hint"])
+
+    def test_the_security_and_review_notes_explain_the_round_id(self):
+        """PR #66 second review: a confirmed add_feedback needs more than user_confirmed, and both notes must say so."""
+        for name in ("SECURITY_NOTES.md", "REVIEW_GUIDE_zh.md"):
+            text = (Path(__file__).resolve().parents[2] / name).read_text(encoding="utf-8")
+            for code in ("final_task_id", "final_task_id_required", "feedback_stale"):
+                self.assertIn(f"`{code}`", text, name)
+
+    def test_a_bot_reads_no_number_that_looks_like_a_limit(self):
+        """PR #66 review S-1: those numbers are for older pages only."""
+        ref, _ = self.run_rounds(4)
+        for answer in (self.call("get_task", ref=ref), self.call("list_tasks"), self.call("list_needs_user"),
+                       self.call("add_feedback", ref=ref, text="Once more."), self.call("launch_task", title="Another", agent_id=AGENT, user_confirmed=True)):
+            for key in ("rounds_max", "feedback_rounds", "9999"):
+                self.assertNotIn(key, json.dumps(answer))
+        self.assertEqual(self.call("get_task", ref=ref)["task"]["feedback"]["rounds_used"], 3)
+        page = self.board()
+        self.assertEqual(next(t for t in page["tasks"] if t["ref"] == ref)["feedback"]["rounds_max"], 9999)
+        self.assertEqual((page["connection"]["feedback_rounds"], page["connection"]["max_feedback_rounds"]), (10, 10))
+
+    def test_another_connection_never_shares_a_comments_read(self):
+        """PR #66 review S-2: a new token (or address, or workspace) must not get the old one's answer, nor its 401."""
+        _, ids = self.run_rounds(2)
+        bridge, release, reading = self.server.BRIDGE, threading.Event(), threading.Event()
+        tokens = ("mul_old_token", "mul_new_token")
+
+        def old_transport(*_args):
+            reading.set()
+            release.wait(10)
+            return 401, b"{}"
+
+        old = MulticaClient("https://multica.example.com", tokens[0], "ws-1", transport=old_transport)
+        errors: list[str] = []
+
+        def read_old() -> None:
+            try:
+                bridge.feedback_text(old, ids[1])
+            except MulticaError as exc:
+                errors.append(exc.code)
+
+        threads = [threading.Thread(target=read_old) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        try:
+            self.assertTrue(reading.wait(10))
+            self.assertFalse([token for token in tokens if token in repr(bridge._comment_reads)])  # the key holds no token
+            answer = (200, json.dumps(self.fake.comments).encode())
+            for address, token, workspace in (("https://multica.example.com", tokens[1], "ws-1"), ("https://other.example.com", tokens[0], "ws-1"),
+                                              ("https://multica.example.com", tokens[0], "ws-2")):
+                client = MulticaClient(address, token, workspace, transport=lambda *_args: answer)
+                self.assertEqual(bridge.feedback_text(client, ids[1])["text"], "Change number 2.")  # while the old read is still under way
+        finally:
+            release.set()
+            for thread in threads:
+                thread.join(10)
+        self.assertEqual(errors, ["unauthorized", "unauthorized"])
+        self.assertEqual(bridge._comment_reads, {})
+
+    def test_the_words_of_every_round_in_one_read_when_asked_together(self):
+        """The page asks for each round's words at once; Multica only answers with the issue's whole comment list."""
+        _, ids = self.run_rounds(12)
+        real, release, reads = self.server.BRIDGE.feedback_text, threading.Event(), []
+
+        class Slow:
+            connection_key = "same"
+
+            def comments(inner, issue_id):  # noqa: N805
+                reads.append(issue_id)
+                release.wait(10)
+                return copy.deepcopy(self.fake.comments)
+
+        out: dict[str, object] = {}
+        threads = [threading.Thread(target=lambda task_id=task_id: out.update({task_id: real(Slow(), task_id)["text"]})) for task_id in ids[1:]]
+        for thread in threads:
+            thread.start()
+        time.sleep(0.5)  # every request is in before the one read answers
+        release.set()
+        for thread in threads:
+            thread.join(10)
+        self.assertEqual([out[task_id] for task_id in ids[1:]], [f"Change number {n}." for n in range(2, 13)])
+        self.assertEqual(len(reads), 1)
+        real(Slow(), ids[1])  # nothing kept: the next request reads again
+        self.assertEqual(len(reads), 2)
+
+    def test_a_long_issue_is_still_read(self):
+        """Every round adds a run, with its whole output, to the issue's task runs; past 2 MiB they used to fail the sync
+        (response_too_large), and with it every other task's."""
+        ref, ids = self.run_rounds(4)
+        self.send(ref)
+        for run in self.fake.task_runs:
+            run["result"]["output"] = "x" * 768 * 1024 + "\n" + run["result"]["output"]
+        ids.append(self.deliver_round(5))
+        self.fake.task_runs[-1]["result"]["output"] = f"Version 5.\n{v2_line(ids[-1])}"
+        self.sync()
+        self.assert_only_the_last_is_picked_up(ref, ids)
 
 
 class FeedbackRoundResult(FeedbackBase):
@@ -615,6 +848,40 @@ class FeedbackText(FeedbackBase):
     def test_an_edited_comment_shows_what_is_left(self):
         self.assertEqual(feedback_words(feedback_mention("coder", AGENT) + "hi\n" + feedback_reminder("0000000a-0000-4000-8000-00000000000a")), "hi")
         self.assertEqual(feedback_words("edited in Multica"), "edited in Multica")
+
+
+class OutcomeAndFiles(FeedbackBase):
+    """Live test 2026-12-30: succeeded_with_files next to result.files [] and reason_code text_only. That combination is
+    round 1's outcome, kept in resumptions[], next to round 2's result and reason_code when round 2 is text only."""
+
+    def got(self, ref: str) -> dict:
+        return self.call("get_task", ref=ref)["task"]
+
+    def test_a_declared_file_always_shows_in_its_own_round(self):
+        for attachments, reason in (([attachment()], None), ([], "attachment_missing"), ([attachment(uploader_type="member")], "uploader_not_agent")):
+            with self.subTest(reason=reason):
+                self.setUp()
+                self.fake.downloads[url("att-0001")] = (200, None, DECK)
+                ref = self.launch()["ref"]
+                deliver(self.fake, [DECK_FILE], attachments)
+                self.sync()
+                card = self.got(ref)
+                self.assertEqual([(f["name"], f["reason_code"]) for f in card["result"]["files"]], [("deck.pptx", reason)])
+                self.assertEqual(card["status_detail"]["reason_code"], "artifact_rejected" if reason else "files_verified")  # never text_only
+                self.assertEqual([r["outcome"] for r in card["resumptions"]], ["succeeded_with_files"])
+
+    def test_an_earlier_rounds_outcome_carries_that_rounds_files(self):
+        ref = self.launch()["ref"]
+        first = deliver(self.fake, [DECK_FILE], [])  # e.g. the agent lists the input file it read, and attaches nothing
+        self.sync()
+        self.send(ref)
+        second = self.next_round(ref)
+        card = self.got(ref)
+        self.assertEqual((card["status_detail"]["reason_code"], card["result"]["files"]), ("text_only", []))  # the current round
+        self.assertEqual([(r["final_task_id"], r["outcome"], r["superseded"], [(f["name"], f["status"], f["reason_code"]) for f in r["files"]])
+                          for r in card["resumptions"]],
+                         [(first, "succeeded_with_files", True, [("deck.pptx", "rejected", "attachment_missing")]),
+                          (second, "succeeded_text_only", False, [])])
 
 
 if __name__ == "__main__":

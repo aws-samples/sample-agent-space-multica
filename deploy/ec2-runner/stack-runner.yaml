@@ -6,7 +6,7 @@
 # runner bundle upload) and b3 (owner PAT in Secrets Manager). Owner and environment tags come from the stack tags.
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
-  Agent Space for Multica EC2 runner (reference template; adapt it to your own needs): one EC2 instance whose UserData installs
+  Agent Farm for Multica EC2 runner (reference template; adapt it to your own needs): one EC2 instance whose UserData installs
   the runner bundle and starts `multica daemon` under systemd as device ec2-<deployment>-rt-<purpose>. Claude Code
   calls one Bedrock inference profile with the instance role. The owner PAT is read at run time from Secrets
   Manager. No inbound port; no SSM.

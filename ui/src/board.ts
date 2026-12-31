@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT-0
 // Read model returned by GET /api/board (example: backend/tests/fixtures/board.example.json). The backend derives every status; this file
 // only types it and turns it into view decisions. Every visible word comes from copy.ts.
+import type { AttachedFile } from './attachments'
 import type { Text } from './copy'
 
 export type StatusCode = 'handing_off' | 'queued' | 'running' | 'retrying' | 'stalled' | 'needs_confirm' | 'resumed' | 'failed' | 'cancelled' | 'abandoned' | 'unreachable'
@@ -12,9 +13,9 @@ export type Tone = 'run' | 'ok' | 'fail' | 'warn' | 'idle' | 'off'
 export const STAGES: readonly Stage[] = ['handing_off', 'running', 'needs_confirm', 'resumed', 'ended', 'unknown']
 
 export interface Connection {
-  /** 0.4.10: feedback rounds per task (local setting; 0 = off) and the highest value the backend takes. */
+  /** "Continue with feedback", a local setting: 0 = off, any other number = on (feedbackOn). It once was a number of
+   *  rounds; a backend from then still limits by it, so on is saved as FEEDBACK_ON, the most it takes. */
   feedback_rounds?: number
-  max_feedback_rounds?: number
   status: 'connected' | 'not_connected' | 'not_available'
   reason: string | null
   truth: 'live' | 'local_record' | 'unavailable'
@@ -36,6 +37,11 @@ export interface Connection {
   allowed_sync_intervals_s?: number[] | null
   next_sync_at?: string | null
 }
+/** What the page saves as feedback_rounds for "on". */
+export const FEEDBACK_ON = 10
+/** Whether "continue with feedback" is on; null when the backend doesn't say (before 0.5.0): the setting is not shown. */
+export const feedbackOn = (connection: Pick<Connection, 'feedback_rounds'>): boolean | null =>
+  typeof connection.feedback_rounds === 'number' ? connection.feedback_rounds !== 0 : null
 export interface AgentRef { id: string; name: string | null; owner?: string | null; shared?: boolean; mine?: boolean }
 export interface Artifact { kind: string; value: string; checked?: boolean; label?: string }
 /** A file the agent handed back (0.4.1, CHANGES_0.4.1.md §7). `name` is the agent's own and is shown as text only. */
@@ -67,14 +73,17 @@ export interface StatusDetail { reason_code: string | null; task_status: string 
   collaborator?: { agent_id: string | null; name: string | null; task_id: string | null } }
 /** 0.4.4 (U-3): a Bot's task you confirmed on this page. `pending` until that Bot, woken by the app, claims it and continues its step once. */
 export interface BotPickup { state: 'pending' | 'done'; final_task_id: string; bot_slug: string; bot_ref: string | null }
+/** There is no limit on the rounds: the backend's rounds_max is for older pages and is not read here; `available` decides. */
 export interface FeedbackView {
-  rounds_used: number; rounds_max: number; available: boolean; final_task_id: string | null; reason: string | null
+  rounds_used: number; available: boolean; final_task_id: string | null; reason: string | null
   task_count: number; many_tasks: boolean
   /** The rounds your feedback continued from: their results are retired. Missing from older backends. */
   retired_task_ids?: string[]
   /** 0.5.1: the round the card is about when feedback started it (2, 3, …); null for round 1. Missing from older backends. */
   current_round?: number | null
 }
+/** The number of the round the next feedback starts, as its card will show it: round 1 is the hand-off itself. */
+export const nextRound = (feedback: Pick<FeedbackView, 'rounds_used'>): number => feedback.rounds_used + 2
 /** Whether this round's result was replaced by the user's feedback (0.4.10). */
 export const retiredByFeedback = (task: BoardTask, taskId: string | null | undefined): boolean =>
   Boolean(taskId && task.feedback?.retired_task_ids?.includes(taskId))
@@ -128,6 +137,8 @@ export interface BoardTask {
   /** 0.4.6: the flow this task is one step of (a Bot handed it off with parent_ref, or named it with flow_title); null or
    *  missing for a standalone task and from older backends. */
   flow?: Flow | null
+  /** Attachments phase 1: the files you sent with the hand-off and with your feedback. Missing from older backends. */
+  attached_files?: AttachedFile[]
 }
 /** One step of a flow as the backend lists it, in hand-off order. status_code is null for a step the desk no longer keeps. */
 export interface FlowStep { ref: string; step: number; title: string; parent_ref: string | null; status_code: StatusCode | null; stage: Stage | null; needs_user: boolean }
@@ -599,3 +610,12 @@ export function secondsSince(at: string | null | undefined, now = Date.now()): n
 }
 
 export const initialOf =(name: string | null | undefined) => (name?.trim().charAt(0) || '?').toUpperCase()
+
+/** The hand-off form: what still keeps "Hand it off" grey, and whether to point out an empty description. That one never
+ *  blocks, and is said only once nothing else is missing. */
+export function launchGaps(form: { title: string; description: string; agentId: string }): { missing: Array<'title' | 'agent'>; emptyDescription: boolean } {
+  const missing: Array<'title' | 'agent'> = []
+  if (!form.title.trim()) missing.push('title')
+  if (!form.agentId) missing.push('agent')
+  return { missing, emptyDescription: missing.length === 0 && !form.description.trim() }
+}

@@ -18,7 +18,7 @@
   - `daemon`：按设备名重启 daemon。
 - **验收**：
   1. 状态脚本显示 daemon 在运行；
-  2. Agent Space 的 Agents 页上，`device-<短名>` 显示在线；
+  2. Agent Farm 的 Agents 页上，`device-<短名>` 显示在线；
   3. 在 Multica 里给它建一个 agent，交一个小任务，结果回来一次。
 - **清理**：停掉 daemon，要输入 `yes` 才执行。运行时在 Multica 里保留、显示离线。
 - **状态**：试点，还没有从头实测过。

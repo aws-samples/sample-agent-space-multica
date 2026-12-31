@@ -1,9 +1,10 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: MIT-0
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import type { AppApiError } from '@kirocrew/app-sdk'
+import { useAppApi, type AppApiError } from '@kirocrew/app-sdk'
+import { ACCEPT, formatBytes, pickProblem, type StagedFile } from './attachments'
 import { escapeStep, fullscreenButton, restoreScroll, scrollSnapshot } from './drawerView'
-import { feedbackTextProblem, FEEDBACK_MAX_CHARS, modelSummary, secondsSince, setupDetails, setupState, type Board, type BoardAgent, type BoardTask, type RuntimeRef, type SetupStep } from './board'
+import { feedbackTextProblem, FEEDBACK_MAX_CHARS, modelSummary, nextRound, secondsSince, setupDetails, setupState, type Board, type BoardAgent, type BoardTask, type RuntimeRef, type SetupStep } from './board'
 import type { Text } from './copy'
 import { useText } from './i18n'
 import { runtimeLabel, splitRuntime } from './lanes'
@@ -115,12 +116,71 @@ export function ConfirmDialog({ title, body, yes, danger, onYes, onNo }: { title
   </div>
 }
 
+/** Attachments phase 1: one file in the picker. uploading = being staged in the app backend (it stays on this computer);
+ *  ready = staged; failed = refused (why says it), never sent. */
+export interface PickedFile { key: string; name: string; size: number; state: 'uploading' | 'ready' | 'failed'; staged?: StagedFile; why?: string }
+export const readyStageIds = (files: PickedFile[]): string[] => files.flatMap((file) => (file.state === 'ready' && file.staged ? [file.staged.stage_id] : []))
+export const filesBusy = (files: PickedFile[]): boolean => files.some((file) => file.state === 'uploading')
+const FILE_STATE = { uploading: 'pending', ready: 'downloaded', failed: 'rejected' } as const
+let pickSeq = 0
+
+/** Attachments phase 1: pick or drop files for a hand-off or feedback. Each is staged in the app backend at once
+ *  (POST /api/files/stage, the bytes only: no token, no Multica address ever reaches the page); it goes to Multica only with
+ *  the button the user presses afterwards. The parent keeps the list, so its button sends the ready stage_ids. */
+export function AttachmentPicker({ files, onChange, agentcore = false }: { files: PickedFile[]; onChange: (update: (current: PickedFile[]) => PickedFile[]) => void; agentcore?: boolean }) {
+  const api = useAppApi()
+  const t = useText()
+  const a = t.attachments
+  const input = useRef<HTMLInputElement | null>(null)
+  const [over, setOver] = useState(false)
+  const request = api.request
+  const add = (list: FileList | null) => {
+    if (!list || !request) return
+    const taken: { size: number }[] = files.filter((file) => file.state !== 'failed')
+    const added: PickedFile[] = []
+    for (const file of Array.from(list)) {
+      const key = `pick-${++pickSeq}`
+      const problem = pickProblem(file, taken)
+      if (problem) { added.push({ key, name: file.name, size: file.size, state: 'failed', why: t.friendly(problem) }); continue }
+      taken.push(file)
+      added.push({ key, name: file.name, size: file.size, state: 'uploading' })
+      const settle = (change: Partial<PickedFile>) => onChange((current) => current.map((item) => (item.key === key ? { ...item, ...change } : item)))
+      request.call(api, `${API}/files/stage?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } })
+        .then((staged) => settle({ state: 'ready', staged: staged as StagedFile, name: (staged as StagedFile).name }))
+        .catch((error: unknown) => settle({ state: 'failed', why: friendlyError(t, error) }))
+    }
+    onChange((current) => [...current, ...added])
+  }
+  const remove = (key: string) => onChange((current) => current.filter((item) => item.key !== key))
+  return <fieldset className="ms-attach" data-over={over || undefined}>
+    <legend>{a.label}</legend>
+    {!request ? <p className="ms-muted">{a.unsupported}</p> : <>
+      <div className="ms-attach__zone" onDragOver={(event) => { event.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
+        onDrop={(event) => { event.preventDefault(); setOver(false); add(event.dataTransfer.files) }}>
+        <button type="button" className="ms-button ms-button--small" onClick={() => input.current?.click()}>{a.add}</button>
+        <span className="ms-muted">{a.drop}</span>
+        <input ref={input} type="file" multiple accept={ACCEPT} hidden onChange={(event) => { add(event.target.files); event.target.value = '' }} />
+      </div>
+      <small className="ms-muted">{a.limits} {a.noDelete}</small>
+      {files.length > 0 && <ul className="ms-files">{files.map((file) => <li key={file.key} className="ms-file" data-state={FILE_STATE[file.state]}>
+        <div className="ms-file__head"><span className="ms-file__name">{file.name}</span>
+          <button type="button" className="ms-icon-button" aria-label={a.remove(file.name)} title={a.remove(file.name)} onClick={() => remove(file.key)}><CloseIcon /></button></div>
+        <div className="ms-file__meta"><span>{formatBytes(file.size)}</span>{file.state !== 'failed' && <span>{file.state === 'ready' ? a.ready : a.uploading}</span>}</div>
+        {file.why && <p className="ms-file__why" role="alert">{file.why}</p>}
+      </li>)}</ul>}
+      {files.length > 0 && <p className="ms-muted ms-attach__when">{a.when}</p>}
+      {agentcore && files.length > 0 && <p className="ms-callout ms-callout--warn">{a.agentcore}</p>}
+    </>}
+  </fieldset>
+}
+
 /** 0.4.10 「提意见继续」: the user writes what to change; the dialog says who gets it and what sending does. "Send" is the
  *  user's agreement (the page then posts user_confirmed=true); Esc or "Not now" sends nothing. */
-export function FeedbackDialog({ task, agentcore = false, onSend, onNo }: { task: BoardTask; agentcore?: boolean; onSend: (text: string) => void; onNo: () => void }) {
+export function FeedbackDialog({ task, agentcore = false, onSend, onNo }: { task: BoardTask; agentcore?: boolean; onSend: (text: string, stageIds: string[]) => void; onNo: () => void }) {
   const t = useText()
   const f = t.feedback
   const [text, setText] = useState('')
+  const [files, setFiles] = useState<PickedFile[]>([])
   const area = useRef<HTMLTextAreaElement | null>(null)
   useEffect(() => { area.current?.focus() }, [])
   useEffect(() => {
@@ -135,18 +195,20 @@ export function FeedbackDialog({ task, agentcore = false, onSend, onNo }: { task
   return <div className="ms-dialog" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onNo() }}>
     <div className="ms-dialog__box ms-feedback" role="dialog" aria-modal="true" aria-labelledby="ms-feedback-title" aria-describedby="ms-feedback-to">
       <h2 id="ms-feedback-title">{f.title}</h2>
-      <p id="ms-feedback-to">{f.to(task.agent.name || task.agent.id, issue)}{fb ? ` ${f.rounds(fb.rounds_used, fb.rounds_max)}` : ''}</p>
+      <p id="ms-feedback-to">{f.to(task.agent.name || task.agent.id, issue)}{fb ? ` ${f.starts(nextRound(fb))}` : ''}</p>
       <label className="ms-form ms-feedback__field" htmlFor="ms-feedback-text"><span>{f.label}</span>
         <textarea id="ms-feedback-text" ref={area} rows={6} maxLength={FEEDBACK_MAX_CHARS} value={text} onChange={(event) => setText(event.target.value)}
           aria-invalid={Boolean(shown) || undefined} aria-describedby="ms-feedback-help" />
         <small id="ms-feedback-help" data-warn={Boolean(shown) || undefined}>{shown ?? f.help} <span className="ms-muted">{f.count(text.length, FEEDBACK_MAX_CHARS)}</span></small>
       </label>
+      <AttachmentPicker files={files} onChange={setFiles} agentcore={agentcore} />
       {fb?.many_tasks && <p className="ms-callout ms-callout--warn">{f.many(fb.task_count)}</p>}
       {agentcore && <p className="ms-callout ms-callout--warn">{f.agentcore}</p>}
       <p className="ms-result__label">{f.happens}</p>
       <ul className="ms-feedback__list">{f.consequences.map((line) => <li key={line}>{line}</li>)}</ul>
       <div className="ms-actions">
-        <button type="button" className="ms-button ms-button--primary" disabled={Boolean(problem)} onClick={() => onSend(text)}>{f.send}</button>
+        <button type="button" className="ms-button ms-button--primary" disabled={Boolean(problem) || filesBusy(files)} title={filesBusy(files) ? t.attachments.busy : undefined}
+          onClick={() => onSend(text, readyStageIds(files))}>{f.send}</button>
         <button type="button" className="ms-button" onClick={onNo}>{f.cancel}</button>
       </div>
     </div>

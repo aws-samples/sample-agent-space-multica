@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from bridge import DEFAULT_FEEDBACK_ROUNDS, MAX_FEEDBACK_ROUNDS, Store, feedback_rounds
+from bridge import FEEDBACK_ON, Store, feedback_on
 from multica_client import InputError, is_loopback_url
 
 from .common import _age_s, _now_iso
@@ -33,13 +33,19 @@ def set_sync_interval(store: Store, value: Any) -> int:
     return value
 
 
+def feedback_rounds(store: Store) -> int:
+    """The setting as every reader gets it: 0 (off) or FEEDBACK_ON (on, no limit on the rounds)."""
+    return FEEDBACK_ON if feedback_on(store) else 0
+
+
 def set_feedback_rounds(store: Store, value: Any) -> int:
-    """0.4.10: feedback rounds per task, 0 (off) to MAX_FEEDBACK_ROUNDS. Local only, never written to Multica."""
-    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_FEEDBACK_ROUNDS:
-        raise InputError("invalid_feedback_rounds", f"feedback_rounds must be an integer from 0 to {MAX_FEEDBACK_ROUNDS}")
+    """0.4.10: "continue with feedback", 0 = off, 1 to FEEDBACK_ON = on (an older page still sends a number of rounds; it
+    limits nothing). Local only, never written to Multica."""
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= FEEDBACK_ON:
+        raise InputError("invalid_feedback_rounds", f"feedback_rounds must be 0 (off) or 1 to {FEEDBACK_ON} (on)")
     settings = store.kv_get("settings") or {}
-    store.kv_set("settings", {**settings, "feedback_rounds": value})
-    return value
+    store.kv_set("settings", {**settings, "feedback_rounds": FEEDBACK_ON if value else 0})
+    return feedback_rounds(store)
 
 
 def stale_after_s(interval_s: int) -> int:
@@ -50,8 +56,8 @@ def stale_after_s(interval_s: int) -> int:
 def settings_view(store: Store) -> dict[str, Any]:
     return {"sync_interval_s": sync_interval(store), "allowed_sync_intervals_s": list(SYNC_INTERVALS),
             "default_sync_interval_s": DEFAULT_SYNC_INTERVAL_S,
-            "feedback_rounds": feedback_rounds(store), "default_feedback_rounds": DEFAULT_FEEDBACK_ROUNDS,
-            "max_feedback_rounds": MAX_FEEDBACK_ROUNDS}
+            "feedback_rounds": feedback_rounds(store), "default_feedback_rounds": FEEDBACK_ON,
+            "max_feedback_rounds": FEEDBACK_ON}  # the last two only for a page from before "no limit" (its 0-10 list)
 
 
 def heartbeat(store: Store) -> None:
@@ -104,7 +110,7 @@ def connection_view(store: Store, *, pat_present: bool | None = None) -> dict[st
         status, reason = "connected", ""
     return {"status": status, "reason": reason, "last_sync_at": last_sync.get("at"), "backend_running": backend_alive(store),
             "sync_interval_s": interval, "next_sync_at": (store.kv_get("next_sync") or {}).get("at"),
-            "feedback_rounds": feedback_rounds(store),  # 0.4.10, a local setting
+            "feedback_rounds": feedback_rounds(store),  # 0.4.10, a local setting: 0 off, else on
             "multica_url": meta.get("multica_url"), "workspace_id": meta.get("workspace_id"),
             "workspace_slug": (store.kv_get("workspace_meta") or {}).get("slug"), "me_name": meta.get("me_name"),
             "me_id": meta.get("me_id"), "web_url": web_url_of(meta), "web_url_saved": meta.get("web_url") or None,
@@ -124,7 +130,7 @@ def board_connection(raw: dict[str, Any]) -> dict[str, Any]:
             "last_sync_at": raw.get("last_sync_at"),
             "sync_interval_s": raw.get("sync_interval_s"), "allowed_sync_intervals_s": list(SYNC_INTERVALS),
             "next_sync_at": raw.get("next_sync_at"),
-            "feedback_rounds": raw.get("feedback_rounds", DEFAULT_FEEDBACK_ROUNDS), "max_feedback_rounds": MAX_FEEDBACK_ROUNDS,
+            "feedback_rounds": raw.get("feedback_rounds", FEEDBACK_ON), "max_feedback_rounds": FEEDBACK_ON,
             "storage": raw.get("storage") if raw.get("storage") in ("file", "memory") else None}
 
 

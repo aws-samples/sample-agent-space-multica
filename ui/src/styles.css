@@ -333,6 +333,14 @@
 .ms-file__why { margin: 0; color: var(--text); font-size: .75rem; }
 .ms-file[data-state="rejected"] .ms-file__why { color: var(--danger); }
 .ms-file .ms-actions { margin: 0; }
+/* attachments phase 1: the files you sent, in a task's details */
+.ms-sent > div + div { margin-top: .5rem; }
+/* attachments phase 1: the picker on the hand-off form and in the feedback dialog (the list reuses .ms-files) */
+.ms-attach { display: grid; gap: .45rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.ms-attach legend { padding: 0; margin-bottom: .3rem; }
+.ms-attach__zone { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem .75rem; border: 1px dashed var(--border-strong); border-radius: var(--ms-radius-sm); background: var(--bg); }
+.ms-attach[data-over] .ms-attach__zone { border-color: var(--accent); background: var(--bg-elevated); }
+.ms-attach__when { margin: 0; font-size: .75rem; }
 .ms-file__image { display: block; max-width: 100%; max-height: 16rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-elevated); }
 .ms-file__text { max-height: 16rem; margin: 0; overflow: auto; padding: .5rem .625rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-elevated); color: var(--text); font: .75rem/1.5 var(--font-mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
 .ms-fact__note { display: block; margin-top: .125rem; color: var(--warn); font-size: .72rem; }
@@ -442,7 +450,7 @@
 /* sync strip under the top bar (design section 6): last sync · every N ▾ · sync now, and what the interval means */
 .ms-syncbar { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .55rem; padding: .4rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--bg); color: var(--ms-text-2); font-size: .8rem; }
 .ms-syncbar__last { color: var(--text); font-variant-numeric: tabular-nums; }
-.ms-syncbar__every { display: inline-flex; align-items: center; gap: .3rem; }
+.ms-syncbar__every { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
 .ms-syncbar select { padding: .15rem .4rem; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--card); color: var(--text); font: inherit; }
 .ms-syncbar .ms-button { gap: .35rem; }
 .ms-syncbar__hint { flex: 1 1 18rem; color: var(--muted); font-size: .74rem; }

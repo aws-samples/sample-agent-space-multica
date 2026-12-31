@@ -6,6 +6,7 @@ import styles from './styles.css?inline'
 import {
   actionBlocked, agentName, badgeCount, columns, confirmTarget, deskCounts, splitNeeds, findTask, firstCommit, flowMarks, initialOf, isBoard, isDismissed, launchBlocked, launchedBy,
   needsButtons, NEEDS_CONSENT, pollMs, portForwardHint, setupState, taskIdOf, TONE, type Board, type BoardTask, type NeedsYou, type Stage,
+  FEEDBACK_ON,
 } from './board'
 import { AgentsView } from './Agents'
 import { ConnectionPill, ConnectPanel, OffState, PermissionGuide, SyncBar, type Prefill } from './Connect'
@@ -289,10 +290,11 @@ export default function AgentSpaceMultica() {
     finally { void refresh() }
   }
 
-  /** 0.4.10: feedback rounds per task (local only). Shown at once; put back by the refresh if the backend refuses. */
-  const changeFeedbackRounds = async (rounds: number) => {
-    setBoard((current) => current && { ...current, connection: { ...current.connection, feedback_rounds: rounds } })
-    try { await api.post(`${API}/settings`, { feedback_rounds: rounds }); toast(t.feedback.roundsSaved(rounds)) }
+  /** "Continue with feedback" on or off (local only). Shown at once; put back by the refresh if the backend refuses. */
+  const changeFeedback = async (on: boolean) => {
+    const value = on ? FEEDBACK_ON : 0
+    setBoard((current) => current && { ...current, connection: { ...current.connection, feedback_rounds: value } })
+    try { await api.post(`${API}/settings`, { feedback_rounds: value }); toast(on ? t.feedback.savedOn : t.feedback.savedOff) }
     catch (failure) { toast(friendlyError(t, failure), 'fail') }
     finally { void refresh() }
   }
@@ -313,12 +315,12 @@ export default function AgentSpaceMultica() {
 
   /** 0.4.10: posted only from the feedback dialog's "Send", so user_confirmed is true exactly when the user sent it. The
    *  round the page showed goes along, so a page that is out of date never continues from an older round. */
-  const sendFeedback = async (text: string) => {
+  const sendFeedback = async (text: string, stageIds: string[]) => {
     const task = feedbackFor
     setFeedbackFor(null)
     if (!task) return
     await run(t.feedback.sent(task.agent.name || task.agent.id), () => api.post(`${API}/feedback`,
-      { ref: task.ref, final_task_id: task.feedback?.final_task_id ?? undefined, text, user_confirmed: true }))
+      { ref: task.ref, final_task_id: task.feedback?.final_task_id ?? undefined, text, user_confirmed: true, ...(stageIds.length ? { stage_ids: stageIds } : {}) }))
   }
 
   const agree = async () => {
@@ -353,8 +355,8 @@ export default function AgentSpaceMultica() {
 
   return <div className="ms-app" lang={t.lang}><style>{styles}</style>
     <header className="ms-topbar">
-      {/* nosemgrep: jsx-not-internationalized -- "Agent Space" is the product name */}
-      <div className="ms-brand"><span className="ms-brand__mark" aria-hidden="true" /><div><strong>Agent Space</strong><small>{t.brandTagline}</small></div></div>
+      {/* nosemgrep: jsx-not-internationalized -- "Agent Farm" is the product name */}
+      <div className="ms-brand"><span className="ms-brand__mark" aria-hidden="true" /><div><strong>Agent Farm</strong><small>{t.brandTagline}</small></div></div>
       <nav className="ms-tabs" aria-label={t.nav.label}>
         {(['desk', 'agents'] as const).map((item) => <button key={item} type="button" className="ms-tab" aria-current={tab === item ? 'page' : undefined} onClick={() => setTab(item)}>
           {t.nav[item]}{item === 'desk' && board && badgeCount(board.needs_you) > 0 && <span className="ms-count" aria-label={t.needs.title}>{badgeCount(board.needs_you)}</span>}
@@ -366,7 +368,7 @@ export default function AgentSpaceMultica() {
         {connected && <button type="button" className={`ms-button ms-topbar__launch${board && setupState(board).next === 'launch' ? ' ms-button--primary' : ''}`} onClick={(event) => openLaunch(event.currentTarget)}>{t.launch.title}</button>}
       </div>
     </header>
-    {board && connection?.status !== 'not_connected' && <SyncBar connection={board.connection} syncing={syncBusy} onSyncNow={sync} onInterval={(seconds) => void changeInterval(seconds)} onFeedbackRounds={(rounds) => void changeFeedbackRounds(rounds)} />}
+    {board && connection?.status !== 'not_connected' && <SyncBar connection={board.connection} syncing={syncBusy} onSyncNow={sync} onInterval={(seconds) => void changeInterval(seconds)} onFeedback={(on) => void changeFeedback(on)} />}
 
     <div className="ms-body">
       <main className="ms-main">
@@ -428,7 +430,7 @@ export default function AgentSpaceMultica() {
     {consent && (consentWords && consent.action !== 'disconnect'
       ? <ConfirmDialog title={consentWords.title(consent.task.title)} body={consentBody(t, consent)} yes={consentWords.yes} danger={consent.action === 'cancel'} onYes={() => void agree()} onNo={() => setConsent(null)} />
       : <ConfirmDialog title={t.connect.dangerTitle} body={t.connect.disconnectConfirm} yes={t.connect.dangerTitle} danger onYes={() => void agree()} onNo={() => setConsent(null)} />)}
-    {feedbackFor && <FeedbackDialog task={feedbackFor} agentcore={board?.agents.find((item) => item.id === feedbackFor.agent.id)?.runtime?.kind === 'agentcore'} onSend={(text) => void sendFeedback(text)} onNo={() => setFeedbackFor(null)} />}
+    {feedbackFor && <FeedbackDialog task={feedbackFor} agentcore={board?.agents.find((item) => item.id === feedbackFor.agent.id)?.runtime?.kind === 'agentcore'} onSend={(text, stageIds) => void sendFeedback(text, stageIds)} onNo={() => setFeedbackFor(null)} />}
     <div className="ms-toasts" aria-live="polite" aria-atomic="false">{toasts.map((item) => <div key={item.id} className="ms-toast" data-tone={item.tone} role="status"><span className="ms-dot" aria-hidden="true" />{item.text}</div>)}</div>
   </div>
 }

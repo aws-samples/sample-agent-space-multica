@@ -2,11 +2,11 @@
   "name": "agent-space-multica-ui",
   "private": true,
   "license": "MIT-0",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/copy.test.ts tests/board.test.ts tests/fromzero.test.ts tests/deploywizard.test.ts tests/aisetup.test.ts tests/recipesetup.test.ts",
+    "test": "node --test tests/copy.test.ts tests/board.test.ts tests/fromzero.test.ts tests/deploywizard.test.ts tests/aisetup.test.ts tests/recipesetup.test.ts tests/attachments.test.ts",
     "build": "vite build"
   },
   "devDependencies": {

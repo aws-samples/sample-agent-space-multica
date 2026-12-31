@@ -3,7 +3,7 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
   Multica v0.11.0 control plane on one EC2 instance (Docker Compose: Postgres, backend, web), reference template
-  for Agent Space. Private by default (no inbound, reach it with SSM port forwarding). ExposureMode=public adds an
+  for Agent Farm. Private by default (no inbound, reach it with SSM port forwarding). ExposureMode=public adds an
   HTTPS-only internet-facing ALB with your ACM certificate; the instance still accepts traffic from the ALB only.
   Secrets are generated into Secrets Manager and read by the instance at boot; none are in UserData or this file.
 
@@ -573,7 +573,7 @@ Outputs:
   Region:
     Value: !Ref AWS::Region
   MulticaUrl:
-    Description: What Agent Space's Connect page asks for as the Multica address.
+    Description: What Agent Farm's Connect page asks for as the Multica address.
     Value: !If [IsPublic, !Sub 'https://${DomainName}', 'http://127.0.0.1:8080']
   WebUrl:
     Description: The Multica web app. Private mode - open it after starting SSM port forwarding for 3000.

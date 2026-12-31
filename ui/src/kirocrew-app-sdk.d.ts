@@ -7,6 +7,8 @@ declare module '@kirocrew/app-sdk' {
     post<T = unknown>(path: string, body?: unknown, init?: RequestInit): Promise<T>
     /** Unparsed response for downloads (host SDK); HTTP failures throw AppApiError. Feature-detected: older hosts lack it. */
     raw?(path: string, init?: RequestInit): Promise<Response>
+    /** JSON response; the body is passed through unchanged (attachments phase 1 sends a File). Feature-detected. */
+    request?<T = unknown>(path: string, init?: RequestInit): Promise<T>
   }
   export interface AppApiError extends Error { readonly status: number; readonly body: string }
   export function useAppApi(): AppApi

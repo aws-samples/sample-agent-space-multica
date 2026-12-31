@@ -129,10 +129,12 @@ function edgeState(from: LaneNode, to: LaneNode, retry: boolean): EdgeState {
   return 'pending'
 }
 
-/** The node the work is at now: the first moving or stuck one, else the first not reached, else the last. */
+/** The node the work is at now: the first moving or stuck one, else the last that stopped, else the first not reached,
+ *  else the last. A run that failed before the assigned agent's newest run is history (your feedback went on from it). */
 export function currentLaneNode(nodes: readonly LaneNode[]): string | null {
+  const newest = nodes.reduce((last, node, index) => (node.step === 'run' && node.role !== 'collaborator' ? index : last), 0)
   return (nodes.find((node) => ['active', 'running', 'stalled'].includes(node.state))
-    ?? [...nodes].reverse().find((node) => node.state === 'failed' || node.state === 'cancelled')
+    ?? nodes.slice(newest).reverse().find((node) => node.state === 'failed' || node.state === 'cancelled')
     ?? nodes.find((node) => node.state === 'waiting')
     ?? nodes.at(-1))?.id ?? null
 }

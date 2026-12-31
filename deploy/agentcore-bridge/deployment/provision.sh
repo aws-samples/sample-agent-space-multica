@@ -9,7 +9,7 @@
 #   PLATFORM=ec2        stack A + b3 + the EC2 runner stack (../../ec2-runner/stack-runner.yaml);
 #                       device ec2-<DEPLOYMENT_NAME>-rt-<PURPOSE>
 #
-# The files ship with the Agent Space app (apps/agent-space-multica/deploy/). Copy agentcore-bridge/ and ec2-runner/
+# The files ship with the Agent Farm app (apps/agent-space-multica/deploy/). Copy agentcore-bridge/ and ec2-runner/
 # out of the app folder into a folder of your own (the App's wizard shows the command), and run everything there.
 #
 # Run it yourself, in your own terminal, with your own AWS profile (AWS_PROFILE in the parameter file). Every AWS

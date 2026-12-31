@@ -4,7 +4,7 @@
 # Adapt it to your own needs; see ../HOW_IT_WORKS.md. Owner and environment tags come from the stack-level tags.
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
-  Agent Space for Multica AgentCore bridge - execution role, AgentCore Runtime (Claude Code on Bedrock) and an optional
+  Agent Farm for Multica AgentCore bridge - execution role, AgentCore Runtime (Claude Code on Bedrock) and an optional
   invoke/stop policy on an existing instance role (reference template). Least privilege, one runtime ARN.
 
 Parameters:

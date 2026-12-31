@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { columns, connectRequest, feedbackTextProblem, formWebUrl, isBoard, isLoopbackUrl, loginNeedsWebUrl, loginOrigin, NEEDS_CONSENT, needsButtons, safeUrl, TONE, type Board, type StatusCode } from '../src/board.ts'
+import { columns, connectRequest, feedbackTextProblem, formWebUrl, isBoard, isLoopbackUrl, launchGaps, loginNeedsWebUrl, loginOrigin, NEEDS_CONSENT, needsButtons, safeUrl, TONE, type Board, type StatusCode } from '../src/board.ts'
 import { CATALOGS, createText } from '../src/copy.ts'
 import { FLOW_STEPS, stepView } from '../src/wizardPlan.ts'
 
@@ -17,6 +17,17 @@ test('the backend example is a board the page accepts', () => {
   assert.ok(isBoard(board))
   assert.equal(isBoard({ tasks: [] }), false)
   assert.equal(isBoard(null), false)
+})
+
+test('an empty description is pointed out once the form is ready, and never blocks the hand-off', () => {
+  assert.deepEqual(launchGaps({ title: '', description: '', agentId: '' }), { missing: ['title', 'agent'], emptyDescription: false })
+  assert.deepEqual(launchGaps({ title: 'Check it', description: ' \n', agentId: '' }), { missing: ['agent'], emptyDescription: false })
+  assert.deepEqual(launchGaps({ title: 'Check it', description: ' \n', agentId: 'a1' }), { missing: [], emptyDescription: true })
+  assert.deepEqual(launchGaps({ title: 'Check it', description: 'What to do', agentId: 'a1' }), { missing: [], emptyDescription: false })
+  const form = readFileSync(new URL('../src/Launch.tsx', import.meta.url), 'utf8')
+  assert.match(form, /disabled=\{busy \|\| waiting\}/)  // the button waits for missing fields and files only
+  assert.match(form, /const waiting = missing\.length > 0 \|\| staging/)
+  assert.match(form, /t\.launch\.descriptionEmpty/)
 })
 
 test('every status code has a label, a meaning and a next step in both languages, and a tone', () => {
@@ -106,7 +117,8 @@ test('failure codes in the example read as plain words with a next action', () =
   const table = doc.slice(doc.indexOf('### 3.10'), doc.indexOf('**② App 自己的码**'))
   const multica = table.split('\n').filter((line) => line.startsWith('| ') && line.includes('`')).flatMap((line) => [...line.split('|')[2].matchAll(/`([a-z_.]+)`/g)].map((m) => m[1]))
   assert.equal(multica.length, 30)
-  const app = ['runtime_offline_task_running', 'no_attempt_result', 'line_too_long', 'invalid_json', 'unknown_schema_version', 'missing_fields', 'invalid_field', 'no_sha', 'attempt_id_mismatch', 'create_outcome_unknown', 'conclusion_no_sha']
+  const app = ['runtime_offline_task_running', 'no_attempt_result', 'line_too_long', 'invalid_json', 'unknown_schema_version', 'missing_fields', 'invalid_field', 'no_sha', 'attempt_id_mismatch', 'create_outcome_unknown', 'launch_interrupted_before_issue', 'conclusion_no_sha']
+  assert.ok(doc.slice(doc.indexOf('**② App 自己的码**')).includes('`launch_interrupted_before_issue`'))
   assert.deepEqual(new Set(Object.keys(CATALOGS.en.failure).filter((code) => !app.includes(code) && code !== 'launch_failed')), new Set(multica)) // table = code, no 31st value
   for (const code of [...multica, ...app]) for (const text of [zh, en]) assert.ok(!text.failureText(code).why.includes(code.replace(/^conclusion_/, '')), code)
   assert.match(zh.failureText('create_issue_duplicate_title').why, /./)
@@ -1201,7 +1213,7 @@ test('0.4.10 continue with feedback: the same text rules as the backend, a conse
   assert.deepEqual(edges.find((edge) => edge.to === next.id), { from: feedback.id, to: next.id, state: 'done', call: true })
   // the round the feedback continued from is marked as replaced (#43 recheck suggestion 3)
   const { retiredByFeedback } = await import('../src/board.ts')
-  const retired = { ...fed, feedback: { ...(task.feedback ?? { rounds_used: 1, rounds_max: 3, available: false, final_task_id: null, reason: null, task_count: 2, many_tasks: false }), retired_task_ids: [first.task_id] } }
+  const retired = { ...fed, feedback: { ...(task.feedback ?? { rounds_used: 1, available: false, final_task_id: null, reason: null, task_count: 2, many_tasks: false }), retired_task_ids: [first.task_id] } }
   assert.equal(retiredByFeedback(retired, first.task_id), true)
   assert.equal(retiredByFeedback(retired, 'next'), false)
   assert.equal(retiredByFeedback(task, first.task_id), Boolean(task.feedback?.retired_task_ids?.includes(first.task_id)))
@@ -1219,6 +1231,46 @@ test('0.4.10 continue with feedback: the same text rules as the backend, a conse
   for (const lang of ['en', 'zh-CN'] as const) {
     for (const code of ['feedback_empty', 'feedback_too_long', 'feedback_note_prefix', 'feedback_off', 'feedback_rounds_used', 'feedback_not_now', 'feedback_agent_busy', 'feedback_already_sent', 'feedback_already_pending', 'feedback_stale', 'feedback_blocked', 'resumption_feedback_continued', 'invalid_feedback_rounds']) assert.ok(CATALOGS[lang].errors[code], `${lang} ${code}`)
   }
+})
+
+test('continue with feedback is on or off, with no limit on the rounds, whichever version the backend is', async () => {
+  const { feedbackOn, FEEDBACK_ON, nextRound } = await import('../src/board.ts')
+  // this backend sends 0 or 10; an older one the number of rounds it was set to; one before 0.5.0 nothing (no setting shown)
+  assert.deepEqual([0, 1, 3, 10].map((feedback_rounds) => feedbackOn({ feedback_rounds })), [false, true, true, true])
+  assert.equal(feedbackOn({}), null)
+  assert.equal(feedbackOn(board.connection), true)
+  assert.ok(FEEDBACK_ON >= 1 && FEEDBACK_ON <= 10)  // what an older backend accepts for "on"
+  // the page never judges the rounds itself: with an older backend's "3 of 3 used" it is `available` that decides
+  const used = { rounds_used: 3, rounds_max: 3, available: false, reason: 'feedback_rounds_used', final_task_id: null, task_count: 4, many_tasks: false }
+  assert.equal(nextRound(used), 5)
+  for (const file of ['App.tsx', 'Connect.tsx', 'Shared.tsx', 'Detail.tsx', 'LaneFlow.tsx', 'Flow.tsx']) {
+    assert.doesNotMatch(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'), /rounds_max|max_feedback_rounds/, file)
+  }
+  // the setting and the dialog, in both languages: on / off and the round's number, never a total
+  const zh = CATALOGS['zh-CN'].feedback; const en = CATALOGS.en.feedback
+  assert.deepEqual([zh.title, zh.on, zh.off, en.title, en.on, en.off], ['提意见继续', '开', '关', 'Continue with feedback', 'On', 'Off'])
+  // the number the dialog gives is the one the card then shows (round 1 is the hand-off)
+  assert.equal(nextRound({ rounds_used: 0 }), 2)
+  assert.equal(zh.starts(nextRound({ rounds_used: 11 })), '发出后开始第 13 轮。')
+  assert.equal(en.starts(13), 'This starts round 13.')
+})
+
+test('a task with 12 rounds: every round drawn once with its feedback, and the node to look at is yours, not an old failure', async () => {
+  const { laneFlow, currentLaneNode, columnTracks } = await import('../src/lanes.ts')
+  const task = board.tasks.find((item) => item.status_code === 'needs_confirm' && (item.attempts ?? []).length === 1)!
+  const first = task.attempts![0]
+  const rounds = Array.from({ length: 12 }, (_, index) => (index === 0 ? first : { ...first, task_id: `r${index + 1}`, attempt: index + 1, feedback_round: index + 1,
+    status: [3, 7].includes(index + 1) ? 'failed' : 'completed', trigger: { kind: 'feedback', by_agent_id: null, by_name: null } }))
+  const { nodes, edges } = laneFlow({ ...task, attempts: rounds })
+  assert.deepEqual(nodes.filter((node) => node.step === 'run').map((node) => node.attempt?.task_id), rounds.map((round) => round.task_id))
+  assert.deepEqual(nodes.filter((node) => node.step === 'feedback').map((node) => node.taskId), rounds.slice(1).map((round) => round.task_id))
+  assert.equal(new Set(nodes.map((node) => node.id)).size, nodes.length)
+  assert.equal(edges.length, nodes.length - 1)
+  assert.equal(columnTracks(nodes).split(' ').length, nodes.length)
+  assert.equal(currentLaneNode(nodes), 'resume')  // was run:7, a round your feedback went on from
+  // the newest round failed: that is where it stopped
+  const failed = laneFlow({ ...task, attempts: rounds.slice(0, 7) }).nodes.filter((node) => node.step !== 'conclusion')
+  assert.equal(currentLaneNode(failed), 'run:7')
 })
 
 test('0.5.1 no rerun while another agent still works on the issue: greyed with why, in both languages', async () => {
@@ -1353,7 +1405,7 @@ test('0.5.4 the status card and the flow step show feedback only for a round you
   const base = board.tasks[0]
   const attempt = (task_id: string, feedback_round: number | null, role: 'assignee' | 'collaborator' = 'assignee') =>
     ({ task_id, attempt: 1, status: 'completed', failure_reason: null, started_at: null, completed_at: null, superseded_by: null, runtime_status: null, messages: [], role, feedback_round })
-  const round = { ...base, feedback: { rounds_used: 2, rounds_max: 3, available: true, final_task_id: null, reason: null, task_count: 3, many_tasks: false, current_round: 3 },
+  const round = { ...base, feedback: { rounds_used: 2, available: true, final_task_id: null, reason: null, task_count: 3, many_tasks: false, current_round: 3 },
     attempts: [attempt('r1', null), attempt('r2', 2), attempt('r3', 3), attempt('c3', 3, 'collaborator'), attempt('r3-rerun', 3)] }
   assert.equal(feedbackRoundTaskId(round), 'r3-rerun')  // the round's newest run of the assigned agent, a rerun included
   assert.equal(feedbackRoundTaskId({ ...round, feedback: { ...round.feedback, current_round: null } }), null)

@@ -47,7 +47,8 @@ def request_target(op: str, args: dict[str, Any]) -> tuple[str, str, dict[str, A
             raise ValueError("task_id must be a Multica task id")
         return method, target.format(task_id=task_id), {key: args[key] for key in ("user_confirmed",) if key in args}
     body = {key: args[key] for key in ("idempotency_key", "local_step_id", "title", "description", "agent_id", "parent_ref", "flow_title",
-                                       "correlation_id", "final_task_id", "local_ref", "ref", "text", "user_confirmed") if key in args}
+                                       "correlation_id", "final_task_id", "local_ref", "ref", "text", "user_confirmed",
+                                       "stage_ids") if key in args}  # stage_ids: attachments phase 1 (launch, feedback)
     return method, target, body
 
 
